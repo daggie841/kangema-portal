@@ -82,6 +82,21 @@ function attempt_login(string $username, string $password): bool {
             if ($attempts >= MAX_LOGIN_ATTEMPTS) {
                 $lockedUntil = date('Y-m-d H:i:s', strtotime('+' . LOCKOUT_MINUTES . ' minutes'));
                 khs_log('security', "Account locked after $attempts failed attempts for '$username'", ['ip' => $ip]);
+                notify_admins(
+                    "Admin account locked: '$username'",
+                    "Locked after $attempts failed password attempts from IP $ip.",
+                    'security',
+                    '/admin/users/list.php',
+                    'super_admin'
+                );
+            } elseif ($attempts >= 3) {
+                notify_admins(
+                    "Failed admin logins: '$username'",
+                    "$attempts wrong password attempts from IP $ip.",
+                    'security',
+                    '/admin/users/list.php',
+                    'super_admin'
+                );
             }
             db_query('UPDATE users SET failed_login_attempts = ?, locked_until = ? WHERE id = ?',
                 [$attempts, $lockedUntil, $user['id']]);

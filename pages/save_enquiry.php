@@ -72,7 +72,12 @@ try {
     $enquiryId = (int) db()->lastInsertId();
     wf_record_intake('enquiry', $enquiryId);
     $typeLabel = $enquiryType === 'transfer' ? 'Transfer' : 'New Joiner';
-    notify_admins('New admissions enquiry (' . $typeLabel . ')', "$studentName — $typeLabel, Term $intendedTerm " . ($intendedYear ?: date('Y')) . ", Form " . ($intendedForm ?: '?') . " — from {$parentName} <{$email}>.\nOpen the admin panel: Admissions Enquiries.");
+    notify_admins(
+        'New admissions enquiry (' . $typeLabel . ')',
+        "$studentName — $typeLabel, Term $intendedTerm " . ($intendedYear ?: date('Y')) . ", Form " . ($intendedForm ?: '?') . " — from {$parentName} <{$email}>.",
+        'enquiry',
+        '/admin/enquiries/view.php?id=' . $enquiryId
+    );
     flash_set('success', 'Thank you — your admissions enquiry has been received. The admissions office will respond by email.');
 } catch (Throwable $e) {
     khs_log('database', 'Enquiry insert failed: ' . $e->getMessage());

@@ -112,11 +112,25 @@ function sb_active(string $key, string $active): string {
         <button class="admin-sidebar-toggle btn btn-ghost btn-sm">Menu</button>
         <h1><?= e($pageTitle) ?></h1>
       </div>
-      <div class="admin-user">
-        <div class="admin-avatar"><?= e(strtoupper(substr($user['name'] ?? '?', 0, 2))) ?></div>
-        <div>
-          <div style="font-weight:700;font-size:0.9rem;"><?= e($user['name'] ?? '') ?></div>
-          <div style="font-size:0.76rem;color:var(--color-text-muted);"><?= e($user['role'] ?? '') ?></div>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div class="notif-wrap" data-csrf="<?= e(csrf_token()) ?>" data-api="<?= e(url('/admin/notifications/api.php')) ?>">
+          <button type="button" id="notif-bell" class="notif-bell" aria-label="Notifications" aria-expanded="false">
+            &#128276;<span id="notif-count" class="notif-count" hidden>0</span>
+          </button>
+          <div id="notif-panel" class="notif-panel" hidden>
+            <div class="notif-head">
+              <strong>Notifications</strong>
+              <button type="button" id="notif-markall" class="card-link">Mark all read</button>
+            </div>
+            <div id="notif-list" class="notif-list"><p class="form-note" style="padding:12px 14px;">Loading&hellip;</p></div>
+          </div>
+        </div>
+        <div class="admin-user">
+          <div class="admin-avatar"><?= e(strtoupper(substr($user['name'] ?? '?', 0, 2))) ?></div>
+          <div>
+            <div style="font-weight:700;font-size:0.9rem;"><?= e($user['name'] ?? '') ?></div>
+            <div style="font-size:0.76rem;color:var(--color-text-muted);"><?= e($user['role'] ?? '') ?></div>
+          </div>
         </div>
       </div>
     </div>

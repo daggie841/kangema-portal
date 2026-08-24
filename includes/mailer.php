@@ -32,12 +32,30 @@ function khs_mail(string $to, string $subject, string $body): bool {
 
 /**
  * Notify the school's monitored inbox about an important event.
- * No-op unless NOTIFY_EMAIL is configured — the workflows keep working
- * without email, notifications are an extra layer, never a dependency.
+ * Always records an in-app notification (admin bell); additionally
+ * emails NOTIFY_EMAIL when configured — email is an extra layer,
+ * never a dependency.
  */
-function notify_admins(string $subject, string $body): void {
-    if (!defined('NOTIFY_EMAIL') || NOTIFY_EMAIL === '') {
-        return;
+function notify_admins(string $title, string $body = '', string $type = 'general', ?string $link = null, ?string $targetRole = null): void {
+    try {
+        // Security alerts are de-duplicated: brute-force attempts would
+        // otherwise flood the bell with identical rows.
+        if ($type === 'security') {
+            $dupe = db_query(
+                "SELECT id FROM notifications WHERE type = 'security' AND title = ? AND created_at > NOW() - INTERVAL 10 MINUTE LIMIT 1",
+                [$title]
+            )->fetch();
+            if ($dupe) return;
+        }
+        db_query(
+            'INSERT INTO notifications (type, title, body, link, target_role) VALUES (?, ?, ?, ?, ?)',
+            [$type, mb_substr($title, 0, 150), $body !== '' ? $body : null, $link, $targetRole]
+        );
+    } catch (Throwable $e) {
+        khs_log('database', 'Notification insert failed: ' . $e->getMessage(), ['type' => $type]);
     }
-    khs_mail(NOTIFY_EMAIL, "[KHS Portal] $subject", $body);
+
+    if (defined('NOTIFY_EMAIL') && NOTIFY_EMAIL !== '') {
+        khs_mail(NOTIFY_EMAIL, "[KHS Portal] $title", $body);
+    }
 }

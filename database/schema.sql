@@ -37,6 +37,23 @@ CREATE TABLE users (
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------
+-- In-app notifications (admin bell)
+-- ---------------------------------------------------------
+CREATE TABLE notifications (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  type VARCHAR(50) NOT NULL DEFAULT 'general',   -- enquiry, feedback, maintenance, message, security, general
+  title VARCHAR(150) NOT NULL,
+  body TEXT DEFAULT NULL,
+  link VARCHAR(255) DEFAULT NULL,
+  target_role VARCHAR(50) DEFAULT NULL,          -- NULL = visible to all staff roles
+  is_read TINYINT(1) NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_notif_read (is_read),
+  INDEX idx_notif_created (created_at),
+  INDEX idx_notif_role (target_role)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------
 -- School settings (single-row key content, editable in CMS)
 -- ---------------------------------------------------------
 CREATE TABLE school_settings (

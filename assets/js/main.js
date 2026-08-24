@@ -98,6 +98,104 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
+  /* ---- Admin notification bell (AJAX polling) ---- */
+  var bell = document.getElementById('notif-bell');
+  var notifPanel = document.getElementById('notif-panel');
+  var notifList = document.getElementById('notif-list');
+  var notifCount = document.getElementById('notif-count');
+  var markAllBtn = document.getElementById('notif-markall');
+  if (bell && notifPanel && notifList && notifCount) {
+    var wrap = document.querySelector('.notif-wrap');
+    var csrfToken = wrap ? (wrap.dataset.csrf || '') : '';
+    var api = wrap ? wrap.dataset.api : '';
+
+    function timeAgo(iso) {
+      var secs = Math.floor((Date.now() - new Date(iso.replace(' ', 'T')).getTime()) / 1000);
+      if (isNaN(secs)) return '';
+      if (secs < 60) return 'just now';
+      if (secs < 3600) return Math.floor(secs / 60) + ' min ago';
+      if (secs < 86400) return Math.floor(secs / 3600) + ' hr ago';
+      return Math.floor(secs / 86400) + ' day' + (secs >= 172800 ? 's' : '') + ' ago';
+    }
+
+    function renderItems(items) {
+      if (!items.length) {
+        notifList.innerHTML = '<p class="form-note" style="padding:12px 14px;">No notifications yet.</p>';
+        return;
+      }
+      notifList.innerHTML = items.map(function (n) {
+        var cls = 'notif-item' + (n.unread ? ' unread' : '');
+        var inner = '<span class="notif-type type-' + String(n.type).replace(/[^a-z]/gi, '') + '">' + n.type + '</span>' +
+          '<strong>' + n.title + '</strong>' +
+          (n.body ? '<small>' + n.body.split('\n')[0] + '</small>' : '') +
+          '<time>' + timeAgo(n.created_at) + '</time>';
+        return n.link
+          ? '<a href="' + n.link + '" class="' + cls + '" data-id="' + n.id + '"' + (n.unread ? ' data-unread="1"' : '') + '>' + inner + '</a>'
+          : '<div class="' + cls + '" data-id="' + n.id + '"' + (n.unread ? ' data-unread="1"' : '') + '>' + inner + '</div>';
+      }).join('');
+    }
+
+    function refresh() {
+      fetch(api, { headers: { 'X-Requested-With': 'fetch' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data) return;
+          notifCount.textContent = data.unread > 99 ? '99+' : data.unread;
+          notifCount.hidden = data.unread === 0;
+          renderItems(data.items || []);
+        })
+        .catch(function () { /* network hiccup — try again next poll */ });
+    }
+
+    function post(form) {
+      form.append('csrf_token', csrfToken);
+      return fetch(api, { method: 'POST', body: form })
+        .then(function (r) { return r.ok ? r.json() : null; });
+    }
+
+    bell.addEventListener('click', function () {
+      var open = notifPanel.hidden;
+      notifPanel.hidden = !open;
+      bell.setAttribute('aria-expanded', String(open));
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!notifPanel.hidden && !e.target.closest('.notif-wrap')) {
+        notifPanel.hidden = true;
+        bell.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !notifPanel.hidden) {
+        notifPanel.hidden = true;
+        bell.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    markAllBtn.addEventListener('click', function () {
+      var form = new FormData();
+      form.append('action', 'read_all');
+      post(form).then(refresh);
+    });
+
+    // Clicking an unread item marks it read, then follows its link.
+    notifList.addEventListener('click', function (e) {
+      var item = e.target.closest('[data-unread]');
+      if (!item) return;
+      e.preventDefault();
+      var form = new FormData();
+      form.append('action', 'read');
+      form.append('id', item.dataset.id);
+      post(form).then(function () {
+        if (item.tagName === 'A') window.location.href = item.href;
+        else refresh();
+      });
+    });
+
+    refresh();
+    setInterval(refresh, 30000);
+  }
+
   /* ---- Image preview on file inputs ---- */
   document.querySelectorAll('input[type="file"][data-preview]').forEach(function (input) {
     input.addEventListener('change', function () {
