@@ -75,7 +75,10 @@ CREATE TABLE IF NOT EXISTS enquiries (
   gender ENUM('male','female') DEFAULT NULL,
   current_school VARCHAR(150) DEFAULT NULL,
   intended_form TINYINT UNSIGNED DEFAULT NULL,
+  intended_term TINYINT UNSIGNED DEFAULT NULL,
   intended_year SMALLINT DEFAULT NULL,
+  enquiry_type ENUM('new_joiner','transfer') NOT NULL DEFAULT 'new_joiner',
+  result_slip_path VARCHAR(255) DEFAULT NULL,
   parent_name VARCHAR(120) NOT NULL,
   parent_email VARCHAR(150) NOT NULL,
   parent_phone VARCHAR(30) DEFAULT NULL,
@@ -206,3 +209,29 @@ ALTER TABLE development_projects
 -- ---------------------------------------------------------
 INSERT IGNORE INTO roles (name, description) VALUES
 ('operations_manager', 'Manages maintenance work orders, assets and the document centre');
+
+-- ---------------------------------------------------------
+-- v2 additions: admission type, term intake, transfer result slips.
+-- Guarded so the whole file stays safe to re-run on installs that
+-- already created enquiries without these columns.
+-- ---------------------------------------------------------
+SET @has_col = (SELECT COUNT(*) FROM information_schema.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'enquiries' AND COLUMN_NAME = 'intended_term');
+SET @ddl = IF(@has_col = 0,
+  'ALTER TABLE enquiries ADD COLUMN intended_term TINYINT UNSIGNED DEFAULT NULL AFTER intended_form',
+  'SELECT 1');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @has_col = (SELECT COUNT(*) FROM information_schema.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'enquiries' AND COLUMN_NAME = 'enquiry_type');
+SET @ddl = IF(@has_col = 0,
+  'ALTER TABLE enquiries ADD COLUMN enquiry_type ENUM(''new_joiner'',''transfer'') NOT NULL DEFAULT ''new_joiner'' AFTER intended_year',
+  'SELECT 1');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @has_col = (SELECT COUNT(*) FROM information_schema.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'enquiries' AND COLUMN_NAME = 'result_slip_path');
+SET @ddl = IF(@has_col = 0,
+  'ALTER TABLE enquiries ADD COLUMN result_slip_path VARCHAR(255) DEFAULT NULL AFTER enquiry_type',
+  'SELECT 1');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;

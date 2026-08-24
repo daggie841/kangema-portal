@@ -25,12 +25,23 @@ require __DIR__ . '/../includes/header.php';
           <li><strong>Responded</strong> &mdash; an official reply is sent to your email.</li>
           <li><strong>Closed</strong> &mdash; the enquiry is complete.</li>
         </ol>
-        <p class="form-note">Please do not submit certificates or personal documents through this form &mdash; originals are verified in person during admission.</p>
+        <p class="form-note">Transfer applicants should attach their most recent result slip or report card below &mdash; a clear photo or PDF is fine. Original certificates are verified in person during admission.</p>
       </div>
       <div>
-        <form class="form-panel" method="post" action="<?= url('/pages/save_enquiry.php') ?>">
+        <form class="form-panel" method="post" action="<?= url('/pages/save_enquiry.php') ?>" enctype="multipart/form-data">
           <?= csrf_field() ?>
           <h3 style="margin-bottom:18px;">Enquiry Form</h3>
+          <fieldset class="form-group" style="border:none;padding:0;margin:0 0 4px;">
+            <legend style="padding:0;font-size:.85rem;color:var(--color-text-muted);margin-bottom:8px;">Type of Admission</legend>
+            <div style="display:flex;gap:22px;flex-wrap:wrap;">
+              <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;">
+                <input type="radio" name="enquiry_type" value="new_joiner" checked> New Joiner
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;">
+                <input type="radio" name="enquiry_type" value="transfer"> Transfer Student
+              </label>
+            </div>
+          </fieldset>
           <div class="form-row">
             <div class="form-group"><label for="e-student">Student Full Name</label><input id="e-student" name="student_name" type="text" required></div>
             <div class="form-group"><label for="e-dob">Date of Birth</label><input id="e-dob" name="date_of_birth" type="date"></div>
@@ -51,11 +62,25 @@ require __DIR__ . '/../includes/header.php';
               </select>
             </div>
             <div class="form-group">
-              <label for="e-year">Intended Intake Year</label>
-              <select id="e-year" name="intended_year">
-                <option value="">—</option>
+              <label for="e-term">Intended Term</label>
+              <select id="e-term" name="intended_term" required>
+                <option value="">— Select term —</option>
+                <?php foreach ([1, 2, 3] as $t): ?><option value="<?= $t ?>">Term <?= $t ?></option><?php endforeach; ?>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="e-year">Intake Year</label>
+              <select id="e-year" name="intended_year" required>
+                <option value="">— Select year —</option>
                 <?php foreach ([date('Y'), date('Y') + 1] as $y): ?><option value="<?= $y ?>"><?= $y ?></option><?php endforeach; ?>
               </select>
+            </div>
+            <div id="result-slip-field" class="form-group" style="display:none;">
+              <label for="e-result-slip">Last Result Slip / Report Card <span style="color:var(--color-accent);">(required for transfers)</span></label>
+              <input id="e-result-slip" name="result_slip" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf">
+              <small class="form-note">JPG, PNG or PDF, max 5&nbsp;MB.</small>
             </div>
           </div>
           <div class="form-row">

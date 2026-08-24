@@ -77,7 +77,7 @@ function nav_class(string $key, string $active): string {
         <input type="search" name="q" placeholder="Search&hellip;" aria-label="Search the site" minlength="2">
         <button type="submit" aria-label="Search">&#128269;</button>
       </form>
-      <a href="<?= url('/admin/login.php') ?>" class="btn btn-ghost btn-sm">Admin Login</a>
+      <a href="<?= url('/admin/login.php') ?>" class="btn btn-ghost btn-sm">Login</a>
       <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false"><span></span></button>
     </div>
   </div>

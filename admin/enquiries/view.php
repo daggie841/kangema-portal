@@ -84,7 +84,19 @@ require __DIR__ . '/../../includes/admin_header.php';
           <tr><th>Date of birth</th><td><?= $enquiry['date_of_birth'] ? e(format_date($enquiry['date_of_birth'])) : '—' ?></td></tr>
           <tr><th>Gender</th><td><?= $enquiry['gender'] ? e(ucfirst($enquiry['gender'])) : '—' ?></td></tr>
           <tr><th>Current school</th><td><?= e($enquiry['current_school'] ?? '—') ?></td></tr>
-          <tr><th>Intended intake</th><td><?= $enquiry['intended_form'] ? 'Form ' . (int) $enquiry['intended_form'] : '—' ?><?= $enquiry['intended_year'] ? ', Year ' . (int) $enquiry['intended_year'] : '' ?></td></tr>
+          <tr><th>Admission type</th><td>
+            <?php if ($enquiry['enquiry_type'] === 'transfer'): ?>
+              <strong style="color:var(--color-accent);">Transfer Student</strong>
+              <?php if ($enquiry['result_slip_path']): ?>
+                <?php $ext = strtolower(pathinfo($enquiry['result_slip_path'], PATHINFO_EXTENSION)); ?>
+                &nbsp;&middot;&nbsp;<a href="<?= e(upload_url($enquiry['result_slip_path'])) ?>" target="_blank" rel="noopener">View result slip (<?= e($ext) ?>)</a>
+                <?php if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)): ?><br><a href="<?= e(upload_url($enquiry['result_slip_path'])) ?>" target="_blank" rel="noopener"><img src="<?= e(upload_url($enquiry['result_slip_path'])) ?>" style="max-width:240px;margin-top:8px;border-radius:8px;" alt="Uploaded result slip"></a><?php endif; ?>
+              <?php else: ?><span class="form-note">No result slip attached</span><?php endif; ?>
+            <?php else: ?>
+              New Joiner
+            <?php endif; ?>
+          </td></tr>
+          <tr><th>Intended intake</th><td><?= $enquiry['intended_form'] ? 'Form ' . (int) $enquiry['intended_form'] : '—' ?><?= $enquiry['intended_term'] ? ', Term ' . (int) $enquiry['intended_term'] : '' ?><?= $enquiry['intended_year'] ? ', ' . (int) $enquiry['intended_year'] : '' ?></td></tr>
           <tr><th>Parent / guardian</th><td><?= e($enquiry['parent_name']) ?></td></tr>
           <tr><th>Email</th><td><a href="mailto:<?= e($enquiry['parent_email']) ?>"><?= e($enquiry['parent_email']) ?></a></td></tr>
           <tr><th>Phone</th><td><?= e($enquiry['parent_phone'] ?? '—') ?></td></tr>

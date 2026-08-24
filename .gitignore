@@ -8,8 +8,11 @@ uploads/news/*
 uploads/facilities/*
 uploads/documents/*
 uploads/maintenance/*
+uploads/admissions/*
 !uploads/gallery/.gitkeep
 !uploads/news/.gitkeep
 !uploads/facilities/.gitkeep
 !uploads/documents/.gitkeep
+!uploads/maintenance/.gitkeep
+!uploads/admissions/.gitkeep
 .DS_Store

@@ -74,9 +74,9 @@ require __DIR__ . '/../../includes/admin_header.php';
       <tbody>
       <?php foreach ($rows as $r): ?>
         <tr>
-          <td data-label="Student"><?= e($r['student_name']) ?></td>
+          <td data-label="Student"><?= e($r['student_name']) ?><?= $r['enquiry_type'] === 'transfer' ? ' <span style="font-size:.72rem;font-weight:600;color:var(--color-accent);white-space:nowrap;">(Transfer)</span>' : '' ?></td>
           <td data-label="Parent"><?= e($r['parent_name']) ?><br><small style="color:var(--color-text-muted);"><?= e($r['parent_email']) ?></small></td>
-          <td data-label="Intake"><?= $r['intended_form'] ? 'Form ' . (int) $r['intended_form'] : '—' ?><?= $r['intended_year'] ? ', ' . (int) $r['intended_year'] : '' ?></td>
+          <td data-label="Intake"><?= $r['intended_form'] ? 'Form ' . (int) $r['intended_form'] : '—' ?><?= $r['intended_term'] ? ', Term ' . (int) $r['intended_term'] : '' ?><?= $r['intended_year'] ? ' ' . (int) $r['intended_year'] : '' ?></td>
           <td data-label="Received"><?= e(format_date($r['created_at'], 'd M Y')) ?></td>
           <td data-label="Status"><?= wf_badge($r['status']) ?></td>
           <td data-label="Assigned"><?= e($r['assignee'] ?? '—') ?></td>

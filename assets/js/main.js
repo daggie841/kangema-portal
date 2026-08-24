@@ -69,6 +69,22 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
+  /* ---- Admissions form: result slip only applies to transfers ---- */
+  var typeRadios = document.querySelectorAll('input[name="enquiry_type"]');
+  var slipField = document.getElementById('result-slip-field');
+  var slipInput = document.getElementById('e-result-slip');
+  if (typeRadios.length && slipField && slipInput) {
+    var syncSlip = function () {
+      var checked = document.querySelector('input[name="enquiry_type"]:checked');
+      var transfer = checked && checked.value === 'transfer';
+      slipField.style.display = transfer ? '' : 'none';
+      slipInput.required = !!transfer;
+      if (!transfer) slipInput.value = '';
+    };
+    typeRadios.forEach(function (r) { r.addEventListener('change', syncSlip); });
+    syncSlip();
+  }
+
   /* ---- Image preview on file inputs ---- */
   document.querySelectorAll('input[type="file"][data-preview]').forEach(function (input) {
     input.addEventListener('change', function () {
