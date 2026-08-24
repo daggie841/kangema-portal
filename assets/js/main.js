@@ -251,6 +251,7 @@ document.addEventListener('DOMContentLoaded', function () {
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
           y: { grid: { color: chartColors.border }, ticks: { color: chartColors.textMuted } },
@@ -271,6 +272,7 @@ document.addEventListener('DOMContentLoaded', function () {
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
           y: { grid: { color: chartColors.border }, ticks: { color: chartColors.textMuted } },
@@ -288,7 +290,7 @@ document.addEventListener('DOMContentLoaded', function () {
         labels: parseData(el, 'labels'),
         datasets: [{ data: parseData(el, 'values'), backgroundColor: [chartColors.primary, chartColors.accent, chartColors.border], borderWidth: 0 }]
       },
-      options: { responsive: true, cutout: '68%', plugins: { legend: { position: 'bottom', labels: { color: chartColors.textMuted, boxWidth: 10, padding: 14 } } } }
+      options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'bottom', labels: { color: chartColors.textMuted, boxWidth: 10, padding: 14 } } } }
     });
   });
 

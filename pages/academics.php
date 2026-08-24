@@ -55,17 +55,17 @@ require __DIR__ . '/../includes/header.php';
     <div class="card-grid cols-2">
       <div class="chart-panel">
         <h3>Mean Score by Year</h3>
-        <canvas data-chart="line" data-label="Mean Score" data-labels='<?= json_encode($years) ?>' data-values='<?= json_encode($scores) ?>' height="220"></canvas>
+        <div class="chart-box"><canvas data-chart="line" data-label="Mean Score" data-labels='<?= json_encode($years) ?>' data-values='<?= json_encode($scores) ?>'></canvas></div>
       </div>
       <div class="chart-panel">
         <h3>University Transition Rate</h3>
-        <canvas data-chart="bar" data-color="navy" data-label="Transition %" data-labels='<?= json_encode($years) ?>' data-values='<?= json_encode($transition) ?>' height="220"></canvas>
+        <div class="chart-box"><canvas data-chart="bar" data-color="navy" data-label="Transition %" data-labels='<?= json_encode($years) ?>' data-values='<?= json_encode($transition) ?>'></canvas></div>
       </div>
     </div>
     <?php if ($gradeLabels): ?>
     <div class="chart-panel" style="margin-top:24px;">
       <h3><?= e($latestYear) ?> Grade Distribution</h3>
-      <canvas data-chart="bar" data-label="Students" data-labels='<?= json_encode($gradeLabels) ?>' data-values='<?= json_encode($gradeValues) ?>' height="90"></canvas>
+      <div class="chart-box" style="height:280px;"><canvas data-chart="bar" data-label="Students" data-labels='<?= json_encode($gradeLabels) ?>' data-values='<?= json_encode($gradeValues) ?>'></canvas></div>
     </div>
     <?php endif; ?>
     <?php else: ?>

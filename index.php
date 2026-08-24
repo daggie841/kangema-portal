@@ -82,10 +82,11 @@ require __DIR__ . '/includes/header.php';
     <?php if ($years): ?>
     <div class="chart-panel">
       <h3>KCSE Mean Score by Year</h3>
-      <canvas data-chart="line" data-label="Mean Score"
-        data-labels='<?= json_encode($years) ?>'
-        data-values='<?= json_encode(array_map('floatval', $scores)) ?>'
-        height="90"></canvas>
+      <div class="chart-box">
+        <canvas data-chart="line" data-label="Mean Score"
+          data-labels='<?= json_encode($years) ?>'
+          data-values='<?= json_encode(array_map('floatval', $scores)) ?>'></canvas>
+      </div>
     </div>
     <?php else: ?>
       <p class="form-note">No academic performance records yet. Add them from Admin &rarr; Academics &rarr; KCSE Performance.</p>

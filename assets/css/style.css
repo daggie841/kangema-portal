@@ -254,6 +254,8 @@ button { font-family: inherit; cursor: pointer; }
 .chart-panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 26px; box-shadow: var(--shadow-sm); }
 .chart-panel h3 { font-size: 1.1rem; margin-bottom: 4px; }
 .chart-panel .chart-note { color: var(--color-text-muted); font-size: 0.85rem; margin-bottom: 18px; }
+.chart-box { position: relative; height: 360px; }
+@media (max-width: 780px) { .chart-panel { padding: 18px; } .chart-box { height: 300px; } }
 .chart-legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 
 /* =================== TABLES =================== */
@@ -279,12 +281,6 @@ table.data-table { width: 100%; border-collapse: collapse; min-width: 560px; }
 
 /* public tracking result */
 .track-result { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 26px; box-shadow: var(--shadow-sm); }
-
-/* header search box */
-.header-search { display: flex; align-items: center; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); overflow: hidden; }
-.header-search input { border: none; background: transparent; padding: 7px 4px 7px 14px; font-size: 0.85rem; width: 130px; outline: none; }
-.header-search button { border: none; background: transparent; cursor: pointer; padding: 6px 12px; font-size: 0.85rem; }
-@media (max-width: 900px) { .header-search input { width: 90px; } }
 
 /* responsive table -> cards */
 @media (max-width: 640px) {
