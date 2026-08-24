@@ -93,3 +93,9 @@ define('ALLOWED_DOCUMENT_TYPES', ['application/pdf']);
 define('SESSION_NAME', 'khs_admin_session');
 define('MAX_LOGIN_ATTEMPTS', 5);
 define('LOCKOUT_MINUTES', 15);
+
+// ---- Mail / notifications ----
+define('MAIL_FROM', env('MAIL_FROM', 'no-reply@kangemahighschool.ac.ke'));
+// Staff inbox for internal alerts (new enquiries, complaints, fault reports).
+// Leave empty to disable notifications — workflows never depend on email.
+define('NOTIFY_EMAIL', env('NOTIFY_EMAIL', ''));

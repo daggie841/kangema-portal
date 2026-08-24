@@ -44,7 +44,8 @@ try {
             if ($attempt === 4) throw $e; // give up and surface below
         }
     }
-    wf_transition('feedback', (int) db()->lastInsertId(), 'submitted');
+    wf_record_intake('feedback', (int) db()->lastInsertId());
+    notify_admins("New $type received", "Subject: $subject\nTracking code: $code\n" . ($anonymous ? 'Submitted anonymously.' : "From: $name <" . ($email ?? 'no email') . '>'));
     flash_set('success', "Your submission has been received. Your tracking code is {$code} — keep it safe to follow progress on this page.");
 } catch (Throwable $e) {
     khs_log('database', 'Feedback insert failed: ' . $e->getMessage());

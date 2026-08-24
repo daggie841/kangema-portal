@@ -1,14 +1,17 @@
-# Kangema High School — Website & Admin Dashboard
+# Kangema High School — Digital Information & Management System
 
 A complete, production-structured web application: a public school website
 backed by MySQL, and a role-based admin dashboard for managing every piece
 of content — built with PHP 8+ (PDO), MySQL, HTML5, CSS and vanilla JS
 (Chart.js for charts), per the project brief's preferred stack.
 
-This is a working full-stack application, not a static mockup: every page
-reads from the database, every admin form writes to it through validated,
-prepared-statement queries, and every error anywhere in the app is logged
-to disk automatically.
+Beyond publishing content, the system now runs **tracked workflows**
+(admissions enquiries, complaints & feedback, maintenance work orders),
+an **operations module** (asset register linked to maintenance history), a
+**document management centre** with approval pipelines and versioning, and
+**global site search**. Every status change is recorded in a shared
+`workflow_events` history and the audit log — nothing is entered twice and
+nothing disappears without a trace.
 
 ---
 
@@ -22,8 +25,12 @@ Requirements: PHP 8.1+, MySQL 8+ or MariaDB 10.4+, the `pdo_mysql` and
 mysql -u root -e "CREATE DATABASE kangema_highschool CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 mysql -u root kangema_highschool < database/schema.sql
 mysql -u root kangema_highschool < database/seed.sql
-# (Existing installs upgrading an old fees_structure table instead: run database/migration_fees_partitioned.sql)
 
+# (Existing installs from before the workflow phase: run instead)
+# mysql -u root kangema_highschool < database/migration_phase3.sql
+```
+
+```bash
 # 2. Create a dedicated app database user (recommended over using root)
 mysql -u root -e "
   CREATE USER 'khs_app'@'127.0.0.1' IDENTIFIED BY 'choose_a_strong_password';
@@ -88,19 +95,31 @@ kangema-app/
 │   ├── logger.php             Central error/exception logging (writes to /logs)
 │   ├── functions.php          CSRF, sanitisation, flash messages, uploads, settings()
 │   ├── auth.php                Session auth, login throttling, role checks, audit log
+│   ├── workflow.php            Declarative status pipelines shared by every workflow
+│   ├── mailer.php              Outbound email + internal notifications (logs/mail.log)
 │   ├── header.php / footer.php         Public site layout
 │   └── admin_header.php / admin_footer.php   Admin panel layout (sidebar, topbar)
-├── pages/                     Every public page (about, academics, news, contact, ...)
+├── pages/                     Every public page (about, academics, news, contact,
+│                              admissions, feedback, report_issue, documents, search, ...)
 ├── admin/                     Admin panel — login, dashboard, and one folder per module
 │   ├── news/ events/ gallery/ academics/ facilities/ leadership/
 │   ├── messages/ finance/ settings/ alumni/
+│   ├── enquiries/ feedback/    Workflow queues (admissions, complaints)
+│   ├── maintenance/ assets/    Operations module
+│   └── documents/              Document management centre
 ├── assets/
 │   ├── css/style.css           Single stylesheet — every color defined once in :root
 │   └── js/main.js              Nav, gallery lightbox, Chart.js wiring, confirm dialogs
 ├── uploads/                    User-uploaded files, PHP execution blocked via .htaccess
 ├── logs/                       Error/event logs, blocked from direct web access
+├── backups/                    Database dumps (web access blocked; git-ignored)
+├── scripts/
+│   └── backup-db.bat           XAMPP mysqldump backup + 30-day retention (Task Scheduler)
+├── docs/
+│   └── disaster-recovery.md    Backup schedule, restore procedure, restore testing log
 └── database/
     ├── schema.sql              Full normalized schema
+    ├── migration_phase3.sql    Additive upgrade for pre-workflow installs (idempotent)
     └── seed.sql                Roles, a working admin login, and clearly-marked sample content
 ```
 
@@ -161,12 +180,40 @@ to the relevant log file for a developer to review.
   `/uploads` blocks PHP execution via `.htaccess` even if a malicious
   file slipped through.
 - **Role-based access control**: `super_admin`, `content_manager`,
-  `academic_manager`, `finance_manager`, `editor` — each admin script
-  declares which roles may access it via `require_role([...])`.
+  `academic_manager`, `finance_manager`, `editor`, `operations_manager` —
+  each admin script declares which roles may access it via `require_role([...])`.
 - **Audit logging**: every create/update/delete/login/logout by an admin
   user is recorded in the `audit_logs` table and shown on the dashboard.
-- **Spam protection**: the public contact form uses a honeypot field in
-  addition to CSRF and server-side validation.
+- **Spam protection**: public forms use a honeypot field in addition to
+  CSRF and server-side validation.
+
+## 4b. Tracked workflows
+
+Six pipelines are declared once in `includes/workflow.php`; transitions run
+inside transactions, are validated against the pipeline map (illegal moves
+are rejected and logged to `security.log`), stamp automatic timestamps, and
+append to both `workflow_events` and the audit log:
+
+| Entity | Pipeline |
+|---|---|
+| Admissions enquiry | New → Under Review → Responded → Closed |
+| Feedback / complaint | Submitted → Assigned → Investigating → Resolved → Closed |
+| Maintenance work order | Reported → Assigned → In Progress → Completed → **Verified** |
+| Document | Draft → Reviewed → Approved → Published → Archived |
+| News article | Draft → Review → Approved → Published → Archived (editors stop at Review) |
+| Development project | Proposed → Approved → Funded → In Progress → Completed |
+
+Public submitters receive a reference/tracking code (`KHS-FB-…`, `KHS-MR-…`)
+and can follow progress on the site; internal notes stay private while
+resolution summaries become visible once resolved. The admin dashboard
+shows open counts for every queue plus overdue document reviews.
+
+## 4c. Backups
+
+Run `scripts\backup-db.bat` manually or via Task Scheduler (daily 02:00) —
+it dumps the database to `backups/` with a timestamped filename, keeps 30
+days, and logs each run. Restore steps, off-server copy rules and the
+restore-testing log live in `docs/disaster-recovery.md`.
 
 ---
 
@@ -217,10 +264,8 @@ every placeholder via the admin dashboard before going live.
 
 ## 7. What would come next for a full production rollout
 
-This build covers the full request end-to-end (schema, backend, admin
-CRUD, public pages, auth, logging, security). A few things worth adding
-before a real public launch, depending on your hosting environment:
-a proper cron/queue for outbound email (the `mail.log` channel is wired
-up and ready), image optimisation/WebP conversion on upload, an XML
-sitemap generator, and a CI step that runs `php -l` and a linter on every
-commit.
+The core roadmap (public portal, CMS, workflows, operations, documents,
+search, backups) is implemented. Remaining polish before launch: real SMTP
+transport behind `khs_mail()` (XAMPP's `mail()` needs sendmail configuration),
+image optimisation/WebP conversion on upload, an XML sitemap generator, and
+a CI step that runs `php -l` and a linter on every commit.

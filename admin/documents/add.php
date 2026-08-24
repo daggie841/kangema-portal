@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]
             );
             $newId = (int) db()->lastInsertId();
-            wf_transition('document', $newId, 'draft'); // record intake event
+            wf_record_intake('document', $newId);
             audit('create', 'documents', $newId, $title);
             flash_set('success', "Document \"{$title}\" uploaded as a draft. Send it for review when ready.");
             redirect('/admin/documents/list.php');

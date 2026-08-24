@@ -39,9 +39,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 [$title, $slug, $imagePath, $content, current_user()['id'], $categoryId, 'draft', $seoTitle ?: null, $seoDescription ?: null]
             );
             $newId = (int) db()->lastInsertId();
-            wf_transition('news', $newId, 'draft'); // record intake event
-            if ($status !== 'draft') {
-                wf_transition('news', $newId, $status, [], 'Initial submission');
+            wf_record_intake('news', $newId);
+            // Trusted publishers may fast-track straight through the pipeline.
+            if ($status === 'review') {
+                wf_transition('news', $newId, 'review', [], 'Submitted for review at creation');
+            } elseif ($status === 'approved') {
+                wf_transition('news', $newId, 'approved', [], 'Approved at creation');
+            } elseif ($status === 'published') {
+                wf_transition('news', $newId, 'approved', [], 'Published at creation');
+                wf_transition('news', $newId, 'published', [], 'Published at creation');
             }
             audit('create', 'news', $newId, $title);
             flash_set('success', 'Article created successfully.');
@@ -77,7 +83,6 @@ require __DIR__ . '/../../includes/admin_header.php';
           <?php if (has_role(['content_manager', 'super_admin'])): ?>
           <option value="approved">Approved</option>
           <option value="published">Published (live on site)</option>
-          <option value="archived">Archived</option>
           <?php endif; ?>
         </select>
         <?php if (!has_role(['content_manager', 'super_admin'])): ?><p class="form-note">Articles go live after a content manager approves them.</p><?php endif; ?>

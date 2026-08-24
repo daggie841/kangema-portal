@@ -25,13 +25,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 db_query('INSERT INTO development_projects (name, description, estimated_cost, amount_raised, status, is_public) VALUES (?,?,?,?,?,?)',
                     [$name, $description ?: null, $cost, $raised, $status, $isPublic]);
                 $projectId = (int) db()->lastInsertId();
+                wf_record_intake('project', $projectId);
                 if ($status === 'in_progress') {
                     // Log a fast-tracked start through the pipeline history.
                     wf_transition('project', $projectId, 'approved', [], 'Fast-tracked at intake');
                     wf_transition('project', $projectId, 'funded', [], 'Fast-tracked at intake');
                     wf_transition('project', $projectId, 'in_progress', [], 'Already underway when registered');
-                } else {
-                    wf_transition('project', $projectId, 'proposed');
                 }
                 audit('create', 'development_projects', $projectId, $name);
                 flash_set('success', 'Project added.');

@@ -63,7 +63,7 @@ const WF_FLOWS = [
         'table' => 'news',
         'label' => 'News Article',
         'transitions' => [
-            'draft'     => ['review'],
+            'draft'     => ['review', 'approved'], // approval may skip review for trusted publishers
             'review'    => ['approved', 'draft'],
             'approved'  => ['published', 'draft'],
             'published' => ['archived'],
@@ -130,6 +130,31 @@ function news_allowed_statuses(): array {
 /** Generate a unique public reference code, e.g. KHS-FB-7K2Q9. */
 function make_reference_code(string $prefix): string {
     return sprintf('KHS-%s-%s', strtoupper(substr($prefix, 0, 2)), substr(str_shuffle('23456789ABCDEFGHJKMNPQRSTUVWXYZ'), 0, 5));
+}
+
+/**
+ * Record the creation of a workflow item. Rows are born in their initial
+ * status via column defaults; this writes the matching intake event so
+ * the history shows the complete lifecycle from submission.
+ */
+function wf_record_intake(string $entityType, int $id, string $note = ''): bool {
+    $flow = WF_FLOWS[$entityType] ?? null;
+    if (!$flow) return false;
+    $initial = array_key_first($flow['transitions']);
+    try {
+        db_query(
+            'INSERT INTO workflow_events (entity_type, entity_id, from_status, to_status, note, actor_id, ip_address)
+             VALUES (?, ?, NULL, ?, ?, ?, ?)',
+            [$entityType, $id, $initial,
+             $note !== '' ? mb_substr($note, 0, 500) : null,
+             current_user()['id'] ?? null,
+             $_SERVER['REMOTE_ADDR'] ?? null]
+        );
+        return true;
+    } catch (Throwable $e) {
+        khs_log('database', 'wf_record_intake failed: ' . $e->getMessage(), ['entity' => $entityType, 'id' => $id]);
+        return false;
+    }
 }
 
 /**

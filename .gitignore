@@ -1,9 +1,13 @@
 .env
 logs/*.log
+backups/*
+!backups/.htaccess
+!backups/index.php
 uploads/gallery/*
 uploads/news/*
 uploads/facilities/*
 uploads/documents/*
+uploads/maintenance/*
 !uploads/gallery/.gitkeep
 !uploads/news/.gitkeep
 !uploads/facilities/.gitkeep

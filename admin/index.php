@@ -15,11 +15,17 @@ try {
         'published_results' => db_query("SELECT COUNT(*) c FROM results_publication WHERE is_published=1")->fetch()['c'],
         'facilities' => db_query("SELECT COUNT(*) c FROM facilities")->fetch()['c'],
         'projects' => db_query("SELECT COUNT(*) c FROM development_projects WHERE status='in_progress'")->fetch()['c'],
+        // Work queues (open items per tracked pipeline)
+        'enquiries_open' => db_query("SELECT COUNT(*) c FROM enquiries WHERE status IN ('new','under_review')")->fetch()['c'],
+        'feedback_open' => db_query("SELECT COUNT(*) c FROM feedback_submissions WHERE status IN ('submitted','assigned','investigating')")->fetch()['c'],
+        'workorders_open' => db_query("SELECT COUNT(*) c FROM maintenance_reports WHERE status != 'verified'")->fetch()['c'],
+        'assets_attention' => db_query("SELECT COUNT(*) c FROM assets WHERE condition_state IN ('poor','condemned') AND status != 'disposed'")->fetch()['c'],
+        'docs_review_overdue' => db_query("SELECT COUNT(*) c FROM documents WHERE status != 'archived' AND review_date IS NOT NULL AND review_date < CURDATE()")->fetch()['c'],
     ];
 
     $newsStatus = db_query("SELECT status, COUNT(*) c FROM news GROUP BY status")->fetchAll();
-    $statusMap = ['draft' => 0, 'published' => 0, 'archived' => 0];
-    foreach ($newsStatus as $row) { $statusMap[$row['status']] = (int) $row['c']; }
+    $statusMap = ['draft' => 0, 'review' => 0, 'approved' => 0, 'published' => 0, 'archived' => 0];
+    foreach ($newsStatus as $row) { if (isset($statusMap[$row['status']])) $statusMap[$row['status']] = (int) $row['c']; }
 
     $recentMessages = db_query("SELECT full_name, subject, status, created_at FROM contact_messages ORDER BY created_at DESC LIMIT 5")->fetchAll();
     $recentAudit = db_query(
@@ -28,11 +34,17 @@ try {
     $activityByDay = db_query(
         "SELECT DATE(created_at) d, COUNT(*) c FROM audit_logs WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY) GROUP BY DATE(created_at) ORDER BY d"
     )->fetchAll();
+
+    // Latest movement across every workflow pipeline
+    $recentWorkflows = db_query(
+        "SELECT entity_type, entity_id, to_status, note, created_at
+         FROM workflow_events ORDER BY created_at DESC, id DESC LIMIT 8"
+    )->fetchAll();
 } catch (Throwable $e) {
     khs_log('app', 'Dashboard query failed: ' . $e->getMessage());
-    $counts = ['news'=>0,'events'=>0,'gallery'=>0,'messages_unread'=>0,'academic_records'=>0,'published_results'=>0,'facilities'=>0,'projects'=>0];
-    $statusMap = ['draft'=>0,'published'=>0,'archived'=>0];
-    $recentMessages = $recentAudit = $activityByDay = [];
+    $counts = ['news'=>0,'events'=>0,'gallery'=>0,'messages_unread'=>0,'academic_records'=>0,'published_results'=>0,'facilities'=>0,'projects'=>0,'enquiries_open'=>0,'feedback_open'=>0,'workorders_open'=>0,'assets_attention'=>0,'docs_review_overdue'=>0];
+    $statusMap = ['draft'=>0,'review'=>0,'approved'=>0,'published'=>0,'archived'=>0];
+    $recentMessages = $recentAudit = $activityByDay = $recentWorkflows = [];
 }
 
 $activityLabels = [];
@@ -59,12 +71,42 @@ require __DIR__ . '/../includes/admin_header.php';
 
 <div class="admin-grid-2">
   <div class="panel">
-    <div class="panel-head"><h3>Audit activity (last 7 days)</h3></div>
-    <canvas data-chart="line" data-label="Actions" data-labels='<?= json_encode($activityLabels) ?>' data-values='<?= json_encode($activityValues) ?>' height="110"></canvas>
+    <div class="panel-head"><h3>Work queues &mdash; open items</h3></div>
+    <div class="table-wrap" style="border:none;">
+      <table class="data-table responsive-cards">
+        <thead><tr><th>Queue</th><th>Open</th><th></th></tr></thead>
+        <tbody>
+          <tr><td data-label="Queue">Admissions enquiries</td><td data-label="Open"><strong><?= (int)$counts['enquiries_open'] ?></strong></td><td><a href="<?= url('/admin/enquiries/list.php?status=new') ?>" class="card-link">Open &rarr;</a></td></tr>
+          <tr><td data-label="Queue">Feedback &amp; complaints</td><td data-label="Open"><strong><?= (int)$counts['feedback_open'] ?></strong></td><td><a href="<?= url('/admin/feedback/list.php?status=submitted') ?>" class="card-link">Open &rarr;</a></td></tr>
+          <tr><td data-label="Queue">Maintenance work orders</td><td data-label="Open"><strong><?= (int)$counts['workorders_open'] ?></strong></td><td><a href="<?= url('/admin/maintenance/list.php') ?>" class="card-link">Open &rarr;</a></td></tr>
+          <tr><td data-label="Queue">Assets needing attention</td><td data-label="Open"><strong><?= (int)$counts['assets_attention'] ?></strong></td><td><a href="<?= url('/admin/assets/list.php?cond=poor') ?>" class="card-link">Open &rarr;</a></td></tr>
+          <tr><td data-label="Queue">Documents past review date</td><td data-label="Open"><strong><?= (int)$counts['docs_review_overdue'] ?></strong></td><td><a href="<?= url('/admin/documents/list.php') ?>" class="card-link">Open &rarr;</a></td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Latest workflow movement</h3></div>
+    <?php if ($recentWorkflows): foreach ($recentWorkflows as $w): ?>
+      <div class="activity-item">
+        <div class="activity-dot">&#128257;</div>
+        <div><div class="activity-text"><?= wf_badge($w['to_status']) ?> <span style="color:var(--color-text-muted);"><?= e(ucfirst(rtrim($w['entity_type'], 's'))) ?> #<?= (int) $w['entity_id'] ?></span><?= $w['note'] ? ' &mdash; ' . e(mb_substr($w['note'], 0, 60)) : '' ?></div><div class="activity-time"><?= e(format_date($w['created_at'], 'd M Y, g:i A')) ?></div></div>
+      </div>
+    <?php endforeach; else: ?>
+      <p class="form-note">No workflow activity recorded yet.</p>
+    <?php endif; ?>
+  </div>
+</div>
+
+<div class="admin-grid-2">
   <div class="panel">
     <div class="panel-head"><h3>News status</h3></div>
-    <canvas data-chart="doughnut" data-labels='<?= json_encode(['Published','Draft','Archived']) ?>' data-values='<?= json_encode([$statusMap['published'],$statusMap['draft'],$statusMap['archived']]) ?>' height="180"></canvas>
+    <canvas data-chart="doughnut" data-labels='<?= json_encode(['Published','Approved','Review','Draft','Archived']) ?>' data-values='<?= json_encode([$statusMap['published'],$statusMap['approved'],$statusMap['review'],$statusMap['draft'],$statusMap['archived']]) ?>' height="180"></canvas>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Audit activity (last 7 days)</h3></div>
+    <canvas data-chart="line" data-label="Actions" data-labels='<?= json_encode($activityLabels) ?>' data-values='<?= json_encode($activityValues) ?>' height="110"></canvas>
   </div>
 </div>
 

@@ -44,7 +44,8 @@ try {
         ]
     );
     $enquiryId = (int) db()->lastInsertId();
-    wf_transition('enquiry', $enquiryId, 'new'); // record the intake event
+    wf_record_intake('enquiry', $enquiryId);
+    notify_admins('New admissions enquiry', "$studentName (Form " . ($intendedForm ?: '?') . ") — from {$parentName} <{$email}>.\nOpen the admin panel: Admissions Enquiries.");
     flash_set('success', 'Thank you — your admissions enquiry has been received. The admissions office will respond by email.');
 } catch (Throwable $e) {
     khs_log('database', 'Enquiry insert failed: ' . $e->getMessage());
