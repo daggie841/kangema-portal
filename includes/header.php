@@ -58,6 +58,7 @@ function nav_class(string $key, string $active): string {
           <a href="<?= url('/pages/admissions.php') ?>" class="<?= nav_class('services', $activeNav) ?>">Services</a>
           <ul class="dropdown">
             <li><a href="<?= url('/pages/admissions.php') ?>">Admissions Enquiries</a></li>
+            <li><a href="<?= url('/pages/feedback.php') ?>">Feedback &amp; Complaints</a></li>
           </ul>
         </li>
         <li><a href="<?= url('/pages/academics.php') ?>" class="<?= nav_class('academics', $activeNav) ?>">Academics</a></li>

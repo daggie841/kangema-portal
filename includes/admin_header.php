@@ -72,6 +72,7 @@ function sb_active(string $key, string $active): string {
           <li><a href="<?= url('/admin/news/list.php') ?>" class="<?= sb_active('news', $activeSidebar) ?>"><span class="dot"></span>News</a></li>
           <li><a href="<?= url('/admin/messages/list.php') ?>" class="<?= sb_active('messages', $activeSidebar) ?>"><span class="dot"></span>Contact Messages</a></li>
           <li><a href="<?= url('/admin/enquiries/list.php') ?>" class="<?= sb_active('enquiries', $activeSidebar) ?>"><span class="dot"></span>Admissions Enquiries</a></li>
+          <li><a href="<?= url('/admin/feedback/list.php') ?>" class="<?= sb_active('feedback', $activeSidebar) ?>"><span class="dot"></span>Feedback &amp; Complaints</a></li>
         </ul>
       </div>
       <div class="admin-nav-group">
