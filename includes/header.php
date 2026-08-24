@@ -25,19 +25,22 @@ function nav_class(string $key, string $active): string {
 <meta property="og:title" content="<?= e($pageTitle) ?> | <?= e($schoolName) ?>">
 <meta property="og:description" content="<?= e($pageDescription) ?>">
 <meta property="og:type" content="website">
+<meta property="og:image" content="<?= e(APP_URL . upload_url('logo.webp')) ?>">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"School","name":<?= json_encode($schoolName) ?>,"description":<?= json_encode($pageDescription) ?>}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="64x64" href="<?= e(upload_url('favicon.png')) ?>">
+<link rel="apple-touch-icon" href="<?= e(upload_url('apple-touch-icon.png')) ?>">
 <link rel="stylesheet" href="<?= url('/assets/css/style.css') ?>">
 </head>
 <body>
 <header class="site-header">
   <div class="container header-inner">
     <a href="<?= url('/index.php') ?>" class="brand">
-      <span class="brand-mark">KHS</span>
+      <img src="<?= e(upload_url('logo-mark.png')) ?>" alt="<?= e($schoolName) ?> crest" class="brand-logo">
       <span class="brand-text">
         <span class="brand-name"><?= e($schoolName) ?></span>
         <span class="brand-tagline"><?= e($schoolTagline) ?></span>

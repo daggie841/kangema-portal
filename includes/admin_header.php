@@ -28,7 +28,7 @@ function sb_active(string $key, string $active): string {
 <div class="admin-shell">
   <aside class="admin-sidebar">
     <div class="admin-brand">
-      <span class="brand-mark">KHS</span>
+      <img src="<?= e(upload_url('logo-mark.png')) ?>" alt="KHS crest" class="brand-logo brand-logo-sm">
       <div><strong>Kangema HS</strong><span>Admin Panel</span></div>
     </div>
     <nav class="admin-nav">

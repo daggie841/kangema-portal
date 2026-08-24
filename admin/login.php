@@ -29,13 +29,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <title>Admin Login | Kangema High School</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="64x64" href="<?= e(upload_url('favicon.png')) ?>">
+<link rel="apple-touch-icon" href="<?= e(upload_url('apple-touch-icon.png')) ?>">
 <link rel="stylesheet" href="<?= url('/assets/css/style.css') ?>">
 </head>
 <body class="admin-body">
 <div class="admin-login-page">
   <div class="admin-login-card">
     <a href="<?= url('/index.php') ?>" class="brand">
-      <span class="brand-mark">KHS</span>
+      <img src="<?= e(upload_url('logo-mark.png')) ?>" alt="KHS crest" class="brand-logo">
       <span class="brand-text">
         <span class="brand-name">Kangema High School</span>
         <span class="brand-tagline">Admin Dashboard</span>
