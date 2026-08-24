@@ -106,7 +106,9 @@ kangema-app/
 │   ├── messages/ finance/ settings/ alumni/
 │   ├── enquiries/ feedback/    Workflow queues (admissions, complaints)
 │   ├── maintenance/ assets/    Operations module
-│   └── documents/              Document management centre
+│   ├── documents/              Document management centre
+│   └── users/                  Staff accounts (super admin only; super-admin
+│                               accounts themselves are database-managed)
 ├── assets/
 │   ├── css/style.css           Single stylesheet — every color defined once in :root
 │   └── js/main.js              Nav, gallery lightbox, Chart.js wiring, confirm dialogs

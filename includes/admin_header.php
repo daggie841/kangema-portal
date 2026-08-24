@@ -89,6 +89,14 @@ function sb_active(string $key, string $active): string {
           <li><a href="<?= url('/admin/alumni/list.php') ?>" class="<?= sb_active('alumni', $activeSidebar) ?>"><span class="dot"></span>Alumni</a></li>
         </ul>
       </div>
+      <?php if (has_role(['super_admin'])): ?>
+      <div class="admin-nav-group">
+        <div class="admin-nav-label">Administration</div>
+        <ul>
+          <li><a href="<?= url('/admin/users/list.php') ?>" class="<?= sb_active('users', $activeSidebar) ?>"><span class="dot"></span>Users &amp; Access</a></li>
+        </ul>
+      </div>
+      <?php endif; ?>
       <div class="admin-nav-group">
         <div class="admin-nav-label">Account</div>
         <ul>
