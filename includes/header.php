@@ -58,7 +58,15 @@ function nav_class(string $key, string $active): string {
           </ul>
         </li>
         <li><a href="<?= url('/pages/academics.php') ?>" class="<?= nav_class('academics', $activeNav) ?>">Academics</a></li>
-        <li><a href="<?= url('/pages/admissions.php') ?>" class="<?= nav_class('services', $activeNav) ?>">Admissions</a></li>
+        <li class="has-dropdown">
+          <a href="<?= url('/pages/admissions.php') ?>" class="<?= nav_class('services', $activeNav) ?>">Services</a>
+          <ul class="dropdown">
+            <li><a href="<?= url('/pages/admissions.php') ?>">Admissions Enquiries</a></li>
+            <li><a href="<?= url('/pages/feedback.php') ?>">Feedback &amp; Complaints</a></li>
+            <li><a href="<?= url('/pages/report_issue.php') ?>">Report an Issue</a></li>
+            <li><a href="<?= url('/pages/documents.php') ?>">Document Centre</a></li>
+          </ul>
+        </li>
         <li><a href="<?= url('/pages/news.php') ?>" class="<?= nav_class('news', $activeNav) ?>">News &amp; Events</a></li>
         <li class="has-dropdown">
           <a href="<?= url('/pages/facilities.php') ?>" class="<?= nav_class('more', $activeNav) ?>">More</a>
@@ -67,9 +75,6 @@ function nav_class(string $key, string $active): string {
             <li><a href="<?= url('/pages/finance.php') ?>">Finance</a></li>
             <li><a href="<?= url('/pages/gallery.php') ?>">Gallery</a></li>
             <li><a href="<?= url('/pages/alumni.php') ?>">Alumni</a></li>
-            <li><a href="<?= url('/pages/feedback.php') ?>">Feedback &amp; Complaints</a></li>
-            <li><a href="<?= url('/pages/report_issue.php') ?>">Report an Issue</a></li>
-            <li><a href="<?= url('/pages/documents.php') ?>">Document Centre</a></li>
           </ul>
         </li>
         <li><a href="<?= url('/pages/contact.php') ?>" class="<?= nav_class('contact', $activeNav) ?>">Contact</a></li>
