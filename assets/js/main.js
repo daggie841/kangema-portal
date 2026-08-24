@@ -3,14 +3,27 @@
    rendered by PHP, so no numbers are hardcoded here. */
 document.addEventListener('DOMContentLoaded', function () {
 
-  /* ---- Mobile nav toggle ---- */
+  /* ---- Mobile nav toggle (closes on outside tap, scroll or link tap) ---- */
   var navToggle = document.querySelector('.nav-toggle');
   var mainNav = document.querySelector('.main-nav');
   if (navToggle && mainNav) {
+    var setNav = function (open) {
+      mainNav.classList.toggle('open', open);
+      navToggle.setAttribute('aria-expanded', String(open));
+    };
     navToggle.addEventListener('click', function () {
-      mainNav.classList.toggle('open');
-      navToggle.setAttribute('aria-expanded', mainNav.classList.contains('open'));
+      setNav(!mainNav.classList.contains('open'));
     });
+    // Tap anywhere outside the drawer closes it.
+    document.addEventListener('click', function (e) {
+      if (mainNav.classList.contains('open') && !e.target.closest('.main-nav') && !e.target.closest('.nav-toggle')) {
+        setNav(false);
+      }
+    });
+    // Any scroll closes it.
+    window.addEventListener('scroll', function () {
+      if (mainNav.classList.contains('open')) setNav(false);
+    }, { passive: true });
   }
 
   /* ---- Admin sidebar toggle (mobile) ---- */
