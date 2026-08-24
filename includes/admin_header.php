@@ -12,6 +12,57 @@ $user = current_user();
 function sb_active(string $key, string $active): string {
     return $key === $active ? 'active' : '';
 }
+
+/**
+ * Sidebar visibility mirrors each module's require_role() guards exactly;
+ * super_admin bypasses every check (see require_role()).
+ * roles: '*' = every staff role, array = those roles only, [] = super admin only.
+ */
+$ADMIN_NAV = [
+    ['key' => 'dashboard', 'url' => '/admin/index.php', 'label' => 'Dashboard', 'roles' => '*'],
+    ['label' => 'Website Content', 'items' => [
+        ['key' => 'leadership', 'url' => '/admin/leadership/list.php', 'label' => 'History &amp; Leadership', 'roles' => ['content_manager', 'editor']],
+    ]],
+    ['label' => 'Academics', 'items' => [
+        ['key' => 'academics', 'url' => '/admin/academics/performance_list.php', 'label' => 'KCSE Performance', 'roles' => ['academic_manager']],
+        ['key' => 'results', 'url' => '/admin/academics/results_list.php', 'label' => 'Results Publishing', 'roles' => ['academic_manager']],
+        ['key' => 'grades', 'url' => '/admin/academics/results_grades.php', 'label' => 'Grade Distribution', 'roles' => ['academic_manager']],
+        ['key' => 'subjects', 'url' => '/admin/academics/subjects.php', 'label' => 'Subjects', 'roles' => ['academic_manager']],
+        ['key' => 'achievements', 'url' => '/admin/academics/achievements.php', 'label' => 'Achievements', 'roles' => ['academic_manager', 'content_manager']],
+    ]],
+    ['label' => 'School', 'items' => [
+        ['key' => 'facilities', 'url' => '/admin/facilities/list.php', 'label' => 'Facilities', 'roles' => ['content_manager', 'editor']],
+        ['key' => 'gallery', 'url' => '/admin/gallery/list.php', 'label' => 'Gallery', 'roles' => ['content_manager', 'editor']],
+        ['key' => 'events', 'url' => '/admin/events/list.php', 'label' => 'Events', 'roles' => ['content_manager', 'editor']],
+    ]],
+    ['label' => 'Operations', 'items' => [
+        ['key' => 'maintenance', 'url' => '/admin/maintenance/list.php', 'label' => 'Maintenance', 'roles' => ['operations_manager']],
+        ['key' => 'assets', 'url' => '/admin/assets/list.php', 'label' => 'Assets &amp; Inventory', 'roles' => ['operations_manager']],
+        ['key' => 'documents', 'url' => '/admin/documents/list.php', 'label' => 'Document Centre', 'roles' => ['operations_manager', 'content_manager']],
+    ]],
+    ['label' => 'Finance', 'items' => [
+        ['key' => 'finance', 'url' => '/admin/finance/index.php', 'label' => 'Fees &amp; Projects', 'roles' => ['finance_manager']],
+    ]],
+    ['label' => 'Communication', 'items' => [
+        ['key' => 'news', 'url' => '/admin/news/list.php', 'label' => 'News', 'roles' => ['content_manager', 'editor']],
+        ['key' => 'messages', 'url' => '/admin/messages/list.php', 'label' => 'Contact Messages', 'roles' => ['content_manager', 'editor']],
+        ['key' => 'enquiries', 'url' => '/admin/enquiries/list.php', 'label' => 'Admissions Enquiries', 'roles' => ['content_manager', 'editor']],
+        ['key' => 'feedback', 'url' => '/admin/feedback/list.php', 'label' => 'Feedback &amp; Complaints', 'roles' => ['content_manager', 'editor']],
+    ]],
+    ['label' => 'Alumni', 'items' => [
+        ['key' => 'alumni', 'url' => '/admin/alumni/list.php', 'label' => 'Alumni', 'roles' => ['content_manager', 'editor']],
+    ]],
+    ['label' => 'Administration', 'items' => [
+        ['key' => 'settings', 'url' => '/admin/settings/general.php', 'label' => 'Homepage &amp; Settings', 'roles' => []],
+        ['key' => 'users', 'url' => '/admin/users/list.php', 'label' => 'Users &amp; Access', 'roles' => []],
+    ]],
+];
+
+function sb_can_view($roles): bool {
+    if ($roles === '*') return true;
+    if (has_role(['super_admin'])) return true; // super admin sees everything
+    return (array) $roles !== [] && has_role((array) $roles);
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -33,76 +84,31 @@ function sb_active(string $key, string $active): string {
     </div>
     <nav class="admin-nav">
       <ul>
-        <li><a href="<?= url('/admin/index.php') ?>" class="<?= sb_active('dashboard', $activeSidebar) ?>"><span class="dot"></span>Dashboard</a></li>
+        <?php foreach ($ADMIN_NAV as $group0): ?>
+          <?php if (isset($group0['items'])): ?>
+            <?php
+              $visibleItems = array_values(array_filter($group0['items'], fn($it) => sb_can_view($it['roles'])));
+              if (!$visibleItems) continue;
+            ?>
+            <div class="admin-nav-group">
+              <div class="admin-nav-label"><?= $group0['label'] ?></div>
+              <ul>
+                <?php foreach ($visibleItems as $item): ?>
+                  <li><a href="<?= url($item['url']) ?>" class="<?= sb_active($item['key'], $activeSidebar) ?>"><span class="dot"></span><?= $item['label'] ?></a></li>
+                <?php endforeach; ?>
+              </ul>
+            </div>
+          <?php else: ?>
+            <li><a href="<?= url($group0['url']) ?>" class="<?= sb_active($group0['key'], $activeSidebar) ?>"><span class="dot"></span><?= $group0['label'] ?></a></li>
+          <?php endif; ?>
+        <?php endforeach; ?>
+        <div class="admin-nav-group">
+          <div class="admin-nav-label">Account</div>
+          <ul>
+            <li><a href="<?= url('/admin/logout.php') ?>"><span class="dot"></span>Log Out</a></li>
+          </ul>
+        </div>
       </ul>
-      <div class="admin-nav-group">
-        <div class="admin-nav-label">Website Content</div>
-        <ul>
-          <li><a href="<?= url('/admin/settings/general.php') ?>" class="<?= sb_active('settings', $activeSidebar) ?>"><span class="dot"></span>Homepage &amp; Settings</a></li>
-          <li><a href="<?= url('/admin/leadership/list.php') ?>" class="<?= sb_active('leadership', $activeSidebar) ?>"><span class="dot"></span>History &amp; Leadership</a></li>
-        </ul>
-      </div>
-      <div class="admin-nav-group">
-        <div class="admin-nav-label">Academics</div>
-        <ul>
-          <li><a href="<?= url('/admin/academics/performance_list.php') ?>" class="<?= sb_active('academics', $activeSidebar) ?>"><span class="dot"></span>KCSE Performance</a></li>
-          <li><a href="<?= url('/admin/academics/results_list.php') ?>" class="<?= sb_active('results', $activeSidebar) ?>"><span class="dot"></span>Results Publishing</a></li>
-          <li><a href="<?= url('/admin/academics/results_grades.php') ?>" class="<?= sb_active('grades', $activeSidebar) ?>"><span class="dot"></span>Grade Distribution</a></li>
-          <li><a href="<?= url('/admin/academics/subjects.php') ?>" class="<?= sb_active('subjects', $activeSidebar) ?>"><span class="dot"></span>Subjects</a></li>
-          <li><a href="<?= url('/admin/academics/achievements.php') ?>" class="<?= sb_active('achievements', $activeSidebar) ?>"><span class="dot"></span>Achievements</a></li>
-        </ul>
-      </div>
-      <div class="admin-nav-group">
-        <div class="admin-nav-label">School</div>
-        <ul>
-          <li><a href="<?= url('/admin/facilities/list.php') ?>" class="<?= sb_active('facilities', $activeSidebar) ?>"><span class="dot"></span>Facilities</a></li>
-          <li><a href="<?= url('/admin/gallery/list.php') ?>" class="<?= sb_active('gallery', $activeSidebar) ?>"><span class="dot"></span>Gallery</a></li>
-          <li><a href="<?= url('/admin/events/list.php') ?>" class="<?= sb_active('events', $activeSidebar) ?>"><span class="dot"></span>Events</a></li>
-        </ul>
-      </div>
-      <div class="admin-nav-group">
-        <div class="admin-nav-label">Operations</div>
-        <ul>
-          <li><a href="<?= url('/admin/maintenance/list.php') ?>" class="<?= sb_active('maintenance', $activeSidebar) ?>"><span class="dot"></span>Maintenance</a></li>
-          <li><a href="<?= url('/admin/assets/list.php') ?>" class="<?= sb_active('assets', $activeSidebar) ?>"><span class="dot"></span>Assets &amp; Inventory</a></li>
-          <li><a href="<?= url('/admin/documents/list.php') ?>" class="<?= sb_active('documents', $activeSidebar) ?>"><span class="dot"></span>Document Centre</a></li>
-        </ul>
-      </div>
-      <div class="admin-nav-group">
-        <div class="admin-nav-label">Finance</div>
-        <ul>
-          <li><a href="<?= url('/admin/finance/index.php') ?>" class="<?= sb_active('finance', $activeSidebar) ?>"><span class="dot"></span>Fees &amp; Projects</a></li>
-        </ul>
-      </div>
-      <div class="admin-nav-group">
-        <div class="admin-nav-label">Communication</div>
-        <ul>
-          <li><a href="<?= url('/admin/news/list.php') ?>" class="<?= sb_active('news', $activeSidebar) ?>"><span class="dot"></span>News</a></li>
-          <li><a href="<?= url('/admin/messages/list.php') ?>" class="<?= sb_active('messages', $activeSidebar) ?>"><span class="dot"></span>Contact Messages</a></li>
-          <li><a href="<?= url('/admin/enquiries/list.php') ?>" class="<?= sb_active('enquiries', $activeSidebar) ?>"><span class="dot"></span>Admissions Enquiries</a></li>
-          <li><a href="<?= url('/admin/feedback/list.php') ?>" class="<?= sb_active('feedback', $activeSidebar) ?>"><span class="dot"></span>Feedback &amp; Complaints</a></li>
-        </ul>
-      </div>
-      <div class="admin-nav-group">
-        <div class="admin-nav-label">Alumni</div>
-        <ul>
-          <li><a href="<?= url('/admin/alumni/list.php') ?>" class="<?= sb_active('alumni', $activeSidebar) ?>"><span class="dot"></span>Alumni</a></li>
-        </ul>
-      </div>
-      <?php if (has_role(['super_admin'])): ?>
-      <div class="admin-nav-group">
-        <div class="admin-nav-label">Administration</div>
-        <ul>
-          <li><a href="<?= url('/admin/users/list.php') ?>" class="<?= sb_active('users', $activeSidebar) ?>"><span class="dot"></span>Users &amp; Access</a></li>
-        </ul>
-      </div>
-      <?php endif; ?>
-      <div class="admin-nav-group">
-        <div class="admin-nav-label">Account</div>
-        <ul>
-          <li><a href="<?= url('/admin/logout.php') ?>"><span class="dot"></span>Log Out</a></li>
-        </ul>
-      </div>
     </nav>
   </aside>
 

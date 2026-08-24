@@ -40,7 +40,7 @@ function nav_class(string $key, string $active): string {
 <header class="site-header">
   <div class="container header-inner">
     <a href="<?= url('/index.php') ?>" class="brand">
-      <img src="<?= e(upload_url('logo-mark.png')) ?>" alt="<?= e($schoolName) ?> crest" class="brand-logo">
+      <img src="<?= e(upload_url('logo.webp')) ?>" alt="<?= e($schoolName) ?> crest" class="brand-logo">
       <span class="brand-text">
         <span class="brand-name"><?= e($schoolName) ?></span>
         <span class="brand-tagline"><?= e($schoolTagline) ?></span>
