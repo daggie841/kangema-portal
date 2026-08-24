@@ -11,7 +11,8 @@ INSERT INTO roles (name, description) VALUES
 ('content_manager', 'Manages news, events, gallery, homepage content'),
 ('academic_manager', 'Manages academic performance, results, achievements'),
 ('finance_manager', 'Manages fees, financial reports, development projects'),
-('editor', 'Can create and edit content, cannot manage administrators');
+('editor', 'Can create and edit content, cannot manage administrators'),
+('operations_manager', 'Manages maintenance work orders, assets and the document centre');
 
 -- Default super admin
 -- Username: admin   Password: ChangeMe!2026   (CHANGE THIS IMMEDIATELY AFTER FIRST LOGIN)
@@ -49,6 +50,11 @@ INSERT INTO seo_settings (page_slug, seo_title, meta_description) VALUES
 -- News categories
 INSERT INTO news_categories (name) VALUES
 ('Academic'), ('Sports'), ('Events'), ('Announcements'), ('Achievements'), ('Alumni'), ('School News');
+
+-- Document centre categories (public document types)
+INSERT INTO document_categories (name) VALUES
+('School Calendar'), ('Joining Instructions'), ('Fee Structure'), ('Application Forms'),
+('Circulars'), ('Policies'), ('Financial Reports'), ('School Rules');
 
 -- Gallery categories
 INSERT INTO gallery_categories (name) VALUES

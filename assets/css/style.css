@@ -273,6 +273,17 @@ table.data-table { width: 100%; border-collapse: collapse; min-width: 560px; }
 .badge-warning { background: var(--color-warning-tint); color: var(--color-warning); }
 .badge-info { background: var(--color-info-tint); color: var(--color-info); }
 .badge-danger { background: var(--color-danger-tint); color: var(--color-danger); }
+.badge-neutral { background: rgba(128,128,128,0.14); color: var(--color-text-muted); }
+
+/* workflow status tabs + transition history (admin) */
+.status-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.wf-history { display: flex; flex-direction: column; gap: 14px; }
+.wf-history-item { border-left: 3px solid var(--color-primary-tint); padding: 2px 0 2px 14px; }
+.wf-history-item .wf-history-note { font-size: 0.9rem; margin-top: 4px; color: var(--color-text); }
+.wf-history-item .wf-history-from, .wf-history-item .activity-time { font-size: 0.78rem; color: var(--color-text-muted); }
+
+/* public tracking result */
+.track-result { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 26px; box-shadow: var(--shadow-sm); }
 
 /* responsive table -> cards */
 @media (max-width: 640px) {
