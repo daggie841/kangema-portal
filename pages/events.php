@@ -23,14 +23,17 @@ require __DIR__ . '/../includes/header.php';
     <?php if ($events): ?>
     <div class="card-grid cols-3">
       <?php foreach ($events as $ev): ?>
-        <div class="card"><div class="card-body">
-          <span class="card-tag">Event</span>
-          <h3><?= e($ev['name']) ?></h3>
-          <p><?= e($ev['description']) ?></p>
-          <div class="card-meta"><span>&#128197; <?= e(format_date($ev['event_date'])) ?></span><?php if ($ev['start_time']): ?><span>&#128337; <?= e(date('g:i A', strtotime($ev['start_time']))) ?></span><?php endif; ?></div>
-          <?php if ($ev['venue']): ?><div class="card-meta" style="border-top:none;padding-top:0;"><span>&#128205; <?= e($ev['venue']) ?></span></div><?php endif; ?>
-          <?php if ($ev['registration_info']): ?><p class="form-note"><?= e($ev['registration_info']) ?></p><?php endif; ?>
-        </div></div>
+        <div class="card">
+          <div class="card-media"><img src="<?= e(upload_url($ev['featured_image'] ?: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=600&q=70')) ?>" alt="<?= e($ev['name']) ?>"></div>
+          <div class="card-body">
+            <span class="card-tag">Event</span>
+            <h3><?= e($ev['name']) ?></h3>
+            <p><?= e($ev['description']) ?></p>
+            <div class="card-meta"><span>&#128197; <?= e(format_date($ev['event_date'])) ?></span><?php if ($ev['start_time']): ?><span>&#128337; <?= e(date('g:i A', strtotime($ev['start_time']))) ?></span><?php endif; ?></div>
+            <?php if ($ev['venue']): ?><div class="card-meta" style="border-top:none;padding-top:0;"><span>&#128205; <?= e($ev['venue']) ?></span></div><?php endif; ?>
+            <?php if ($ev['registration_info']): ?><p class="form-note"><?= e($ev['registration_info']) ?></p><?php endif; ?>
+          </div>
+        </div>
       <?php endforeach; ?>
     </div>
     <?php else: ?>

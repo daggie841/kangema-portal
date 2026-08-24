@@ -79,7 +79,7 @@ function sb_can_view($roles): bool {
 <div class="admin-shell">
   <aside class="admin-sidebar">
     <div class="admin-brand">
-      <img src="<?= e(upload_url('logo-mark.png')) ?>" alt="KHS crest" class="brand-logo brand-logo-sm">
+      <img src="<?= e(upload_url('uploads/images.png')) ?>" alt="KHS crest" class="brand-logo brand-logo-sm">
       <div><strong>Kangema HS</strong><span>Admin Panel</span></div>
     </div>
     <nav class="admin-nav">

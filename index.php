@@ -14,7 +14,7 @@ try {
          WHERE n.status = 'published' ORDER BY n.published_at DESC LIMIT 2"
     )->fetchAll();
     $upcomingEvents = db_query(
-        'SELECT name, event_date, start_time, venue FROM events WHERE event_date >= CURDATE() ORDER BY event_date ASC LIMIT 2'
+        'SELECT name, event_date, start_time, venue, featured_image FROM events WHERE event_date >= CURDATE() ORDER BY event_date ASC LIMIT 2'
     )->fetchAll();
     $achievements = db_query('SELECT title, description FROM achievements ORDER BY created_at DESC LIMIT 4')->fetchAll();
     $facilities = db_query('SELECT name, description, cover_image FROM facilities WHERE status != "planned" ORDER BY created_at DESC LIMIT 3')->fetchAll();
@@ -150,9 +150,12 @@ require __DIR__ . '/includes/header.php';
         <?php if ($upcomingEvents): ?>
           <div class="card-grid cols-1" style="gap:16px;">
             <?php foreach ($upcomingEvents as $ev): ?>
-              <div class="card-body panel" style="padding:18px;">
-                <div class="flex-between"><h3 style="font-size:1rem;margin:0;"><?= e($ev['name']) ?></h3><span class="badge badge-info"><?= e(format_date($ev['event_date'], 'd M')) ?></span></div>
-                <p style="margin:8px 0 0;font-size:0.9rem;"><?= e($ev['venue']) ?><?= $ev['start_time'] ? ' · ' . e(format_date($ev['event_date'] . ' ' . $ev['start_time'], 'g:i A')) : '' ?></p>
+              <div class="card" style="display:flex;flex-direction:row;">
+                <div class="card-media" style="width:96px;height:auto;flex-shrink:0;"><img src="<?= e(upload_url($ev['featured_image'] ?: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=400&q=70')) ?>" alt="<?= e($ev['name']) ?>"></div>
+                <div class="card-body panel" style="padding:14px 16px;flex:1;">
+                  <div class="flex-between"><h3 style="font-size:1rem;margin:0;"><?= e($ev['name']) ?></h3><span class="badge badge-info"><?= e(format_date($ev['event_date'], 'd M')) ?></span></div>
+                  <p style="margin:8px 0 0;font-size:0.9rem;"><?= e($ev['venue']) ?><?= $ev['start_time'] ? ' · ' . e(format_date($ev['event_date'] . ' ' . $ev['start_time'], 'g:i A')) : '' ?></p>
+                </div>
               </div>
             <?php endforeach; ?>
           </div>
