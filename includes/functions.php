@@ -9,6 +9,24 @@ function e(?string $value): string {
     return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8');
 }
 
+/**
+ * Build a friendly filename for the `download` attribute.
+ * Files stay stored under random names; this only controls what the
+ * browser names the file when the user saves it, e.g.
+ * "Form 4 Term 3 2026 Fees.pdf".
+ */
+function download_filename(string $label, string $storedPath): string {
+    $ext = strtolower((string) pathinfo($storedPath, PATHINFO_EXTENSION));
+    if (!preg_match('/^[a-z0-9]{1,5}$/', $ext)) {
+        $ext = '';
+    }
+    $base = trim(preg_replace('/\s+/', ' ', preg_replace('/[^A-Za-z0-9 _-]/', '', $label)));
+    if ($base === '') {
+        $base = 'document';
+    }
+    return $base . ($ext !== '' ? '.' . $ext : '');
+}
+
 /** Trim + strip tags from user-submitted text input. */
 function clean(?string $value): string {
     return trim(strip_tags($value ?? ''));

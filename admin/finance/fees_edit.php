@@ -134,7 +134,7 @@ require __DIR__ . '/../../includes/admin_header.php';
     <div class="form-group">
       <label style="display:flex;align-items:center;gap:8px;font-weight:400;color:var(--color-text-muted);">
         <input type="checkbox" name="remove_document" value="1" style="width:auto;"> Remove current PDF
-        (<a href="<?= e(upload_url($fee['document_path'])) ?>" target="_blank" rel="noopener" download>view current</a>)
+        (<a href="<?= e(upload_url($fee['document_path'])) ?>" target="_blank" rel="noopener" download="<?= e(download_filename('Form ' . (int) $fee['form_level'] . ' ' . ($termLabel[(int) $fee['term']] ?? ('Term ' . $fee['term'])) . ' ' . (int) $fee['year'] . ' Fees', $fee['document_path'])) ?>">view current</a>)
       </label>
     </div>
     <?php endif; ?>

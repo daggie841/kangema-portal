@@ -62,7 +62,7 @@ require __DIR__ . '/../includes/header.php';
             <td data-label="Category"><?= e($d['category'] ?? '—') ?></td>
             <td data-label="Version">v<?= (int) $d['version'] ?></td>
             <td data-label="Published"><?= e(format_date($d['published_at'] ?: $d['uploaded_at'])) ?></td>
-            <td><a href="<?= e(upload_url($d['file_path'])) ?>" target="_blank" rel="noopener" download class="card-link">Download &darr;</a></td>
+            <td><a href="<?= e(upload_url($d['file_path'])) ?>" target="_blank" rel="noopener" download="<?= e(download_filename(trim($d['title'] . ' v' . (int) $d['version']), $d['file_path'])) ?>" class="card-link">Download &darr;</a></td>
           </tr>
           <?php endforeach; ?>
         </tbody>

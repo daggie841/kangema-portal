@@ -88,7 +88,8 @@ require __DIR__ . '/../includes/header.php';
               <td data-label="Amount" style="color:var(--color-primary);font-weight:700;"><?= e(money_kes((float)$f['amount'])) ?></td>
               <td data-label="Download">
                 <?php if ($f['document_path']): ?>
-                  <a href="<?= e(upload_url($f['document_path'])) ?>" class="card-link" download>Download PDF &rarr;</a>
+                  <?php $feeLabel = 'Form ' . (int) $f['form_level'] . ' ' . ($termLabel[(int) $f['term']] ?? ('Term ' . $f['term'])) . ' ' . (int) $f['year'] . ' Fees'; ?>
+                  <a href="<?= e(upload_url($f['document_path'])) ?>" class="card-link" download="<?= e(download_filename($feeLabel, $f['document_path'])) ?>">Download PDF &rarr;</a>
                 <?php else: ?><span class="form-note">Not uploaded yet</span><?php endif; ?>
               </td>
             </tr>
@@ -130,7 +131,7 @@ require __DIR__ . '/../includes/header.php';
         <thead><tr><th>Report</th><th>Period</th><th>Published</th><th>Document</th></tr></thead>
         <tbody>
         <?php foreach ($documents as $d): ?>
-          <tr><td data-label="Report"><?= e($d['title']) ?></td><td data-label="Period"><?= e($d['period']) ?></td><td data-label="Published"><?= e(format_date($d['uploaded_at'])) ?></td><td data-label="Document"><a href="<?= e(upload_url($d['file_path'])) ?>" class="card-link" download>Download &rarr;</a></td></tr>
+          <tr><td data-label="Report"><?= e($d['title']) ?></td><td data-label="Period"><?= e($d['period']) ?></td><td data-label="Published"><?= e(format_date($d['uploaded_at'])) ?></td><td data-label="Document"><a href="<?= e(upload_url($d['file_path'])) ?>" class="card-link" download="<?= e(download_filename(trim($d['title'] . ' - ' . $d['period']), $d['file_path'])) ?>">Download &rarr;</a></td></tr>
         <?php endforeach; ?>
         </tbody>
       </table>

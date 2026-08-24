@@ -129,7 +129,7 @@ require __DIR__ . '/../../includes/admin_header.php';
           <td data-label="Amount"><strong><?= e(money_kes((float) $f['amount'])) ?></strong></td>
           <td data-label="PDF">
             <?php if ($f['document_path']): ?>
-              <a href="<?= e(upload_url($f['document_path'])) ?>" target="_blank" rel="noopener" download>View PDF</a>
+              <a href="<?= e(upload_url($f['document_path'])) ?>" target="_blank" rel="noopener" download="<?= e(download_filename('Form ' . (int) $f['form_level'] . ' ' . ($termLabel[(int) $f['term']] ?? ('Term ' . $f['term'])) . ' ' . (int) $f['year'] . ' Fees', $f['document_path'])) ?>">View PDF</a>
             <?php else: ?><span class="badge badge-warning">None</span><?php endif; ?>
           </td>
           <td data-label="Actions" style="display:flex;gap:8px;">
