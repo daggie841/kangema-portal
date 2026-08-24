@@ -1,0 +1,8 @@
+# Uploaded files are served as static assets only — never executed as PHP.
+<FilesMatch "\.(php|phtml|php3|php4|php5|pht)$">
+  Require all denied
+  Order deny,allow
+  Deny from all
+</FilesMatch>
+Options -ExecCGI
+AddHandler cgi-script .php .phtml .pl .py .cgi

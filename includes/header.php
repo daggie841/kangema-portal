@@ -1,0 +1,79 @@
+<?php
+/**
+ * includes/header.php
+ * Expects $pageTitle, $pageDescription, $activeNav (optional) to be set
+ * by the including page before this file is required.
+ */
+$pageTitle = $pageTitle ?? APP_NAME;
+$pageDescription = $pageDescription ?? setting('school_intro', APP_NAME);
+$activeNav = $activeNav ?? '';
+$schoolName = setting('school_name', 'Kangema High School');
+$schoolTagline = setting('school_tagline', 'Excellence · Discipline · Service');
+
+function nav_class(string $key, string $active): string {
+    return $key === $active ? 'active' : '';
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><?= e($pageTitle) ?> | <?= e($schoolName) ?></title>
+<meta name="description" content="<?= e($pageDescription) ?>">
+<link rel="canonical" href="<?= e(APP_URL . $_SERVER['REQUEST_URI']) ?>">
+<meta property="og:title" content="<?= e($pageTitle) ?> | <?= e($schoolName) ?>">
+<meta property="og:description" content="<?= e($pageDescription) ?>">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"School","name":<?= json_encode($schoolName) ?>,"description":<?= json_encode($pageDescription) ?>}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="<?= url('/assets/css/style.css') ?>">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="<?= url('/index.php') ?>" class="brand">
+      <span class="brand-mark">KHS</span>
+      <span class="brand-text">
+        <span class="brand-name"><?= e($schoolName) ?></span>
+        <span class="brand-tagline"><?= e($schoolTagline) ?></span>
+      </span>
+    </a>
+    <nav class="main-nav" aria-label="Primary">
+      <ul>
+        <li><a href="<?= url('/index.php') ?>" class="<?= nav_class('home', $activeNav) ?>">Home</a></li>
+        <li class="has-dropdown">
+          <a href="<?= url('/pages/about.php') ?>" class="<?= nav_class('about', $activeNav) ?>">About</a>
+          <ul class="dropdown">
+            <li><a href="<?= url('/pages/about.php') ?>">Overview &amp; Vision</a></li>
+            <li><a href="<?= url('/pages/history.php') ?>">Our History</a></li>
+            <li><a href="<?= url('/pages/leadership.php') ?>">Leadership</a></li>
+          </ul>
+        </li>
+        <li><a href="<?= url('/pages/academics.php') ?>" class="<?= nav_class('academics', $activeNav) ?>">Academics</a></li>
+        <li><a href="<?= url('/pages/facilities.php') ?>" class="<?= nav_class('facilities', $activeNav) ?>">Facilities</a></li>
+        <li><a href="<?= url('/pages/finance.php') ?>" class="<?= nav_class('finance', $activeNav) ?>">Finance</a></li>
+        <li><a href="<?= url('/pages/news.php') ?>" class="<?= nav_class('news', $activeNav) ?>">News &amp; Events</a></li>
+        <li><a href="<?= url('/pages/gallery.php') ?>" class="<?= nav_class('gallery', $activeNav) ?>">Gallery</a></li>
+        <li><a href="<?= url('/pages/alumni.php') ?>" class="<?= nav_class('alumni', $activeNav) ?>">Alumni</a></li>
+        <li><a href="<?= url('/pages/contact.php') ?>" class="<?= nav_class('contact', $activeNav) ?>">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <a href="<?= url('/admin/login.php') ?>" class="btn btn-ghost btn-sm">Admin Login</a>
+      <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false"><span></span></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<?php foreach (flash_all() as $flash): ?>
+  <div class="container" style="padding-top:20px;">
+    <div class="alert show alert-<?= e($flash['type']) ?>" style="<?= $flash['type'] === 'error' ? 'background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);' : '' ?>">
+      <?= e($flash['message']) ?>
+    </div>
+  </div>
+<?php endforeach; ?>

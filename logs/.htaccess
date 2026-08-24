@@ -1,0 +1,4 @@
+# Deny all direct access to log files from the web
+Require all denied
+Order deny,allow
+Deny from all

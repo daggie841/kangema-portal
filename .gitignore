@@ -1,0 +1,11 @@
+.env
+logs/*.log
+uploads/gallery/*
+uploads/news/*
+uploads/facilities/*
+uploads/documents/*
+!uploads/gallery/.gitkeep
+!uploads/news/.gitkeep
+!uploads/facilities/.gitkeep
+!uploads/documents/.gitkeep
+.DS_Store
