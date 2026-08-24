@@ -61,6 +61,13 @@ function sb_active(string $key, string $active): string {
         </ul>
       </div>
       <div class="admin-nav-group">
+        <div class="admin-nav-label">Operations</div>
+        <ul>
+          <li><a href="<?= url('/admin/maintenance/list.php') ?>" class="<?= sb_active('maintenance', $activeSidebar) ?>"><span class="dot"></span>Maintenance</a></li>
+          <li><a href="<?= url('/admin/assets/list.php') ?>" class="<?= sb_active('assets', $activeSidebar) ?>"><span class="dot"></span>Assets &amp; Inventory</a></li>
+        </ul>
+      </div>
+      <div class="admin-nav-group">
         <div class="admin-nav-label">Finance</div>
         <ul>
           <li><a href="<?= url('/admin/finance/index.php') ?>" class="<?= sb_active('finance', $activeSidebar) ?>"><span class="dot"></span>Fees &amp; Projects</a></li>
