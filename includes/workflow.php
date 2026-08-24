@@ -116,6 +116,17 @@ function wf_next(string $entityType, string $currentStatus): array {
     return WF_FLOWS[$entityType]['transitions'][$currentStatus] ?? [];
 }
 
+/**
+ * Statuses a user may set directly on the article form. Editors can
+ * draft and submit for review; approval/publication happens through
+ * the review pipeline by content managers and super admins only.
+ */
+function news_allowed_statuses(): array {
+    return has_role(['content_manager', 'super_admin'])
+        ? ['draft', 'review', 'approved', 'published', 'archived']
+        : ['draft', 'review'];
+}
+
 /** Generate a unique public reference code, e.g. KHS-FB-7K2Q9. */
 function make_reference_code(string $prefix): string {
     return sprintf('KHS-%s-%s', strtoupper(substr($prefix, 0, 2)), substr(str_shuffle('23456789ABCDEFGHJKMNPQRSTUVWXYZ'), 0, 5));

@@ -32,7 +32,7 @@ try {
     $articles = []; $total = 0;
 }
 $totalPages = max(1, (int) ceil($total / $perPage));
-$statusBadge = ['draft' => 'badge-warning', 'published' => 'badge-success', 'archived' => 'badge-info'];
+$statusBadge = ['draft' => 'badge-neutral', 'review' => 'badge-warning', 'approved' => 'badge-info', 'published' => 'badge-success', 'archived' => 'badge-neutral'];
 
 require __DIR__ . '/../../includes/admin_header.php';
 ?>

@@ -60,6 +60,7 @@ function nav_class(string $key, string $active): string {
             <li><a href="<?= url('/pages/admissions.php') ?>">Admissions Enquiries</a></li>
             <li><a href="<?= url('/pages/feedback.php') ?>">Feedback &amp; Complaints</a></li>
             <li><a href="<?= url('/pages/report_issue.php') ?>">Report an Issue</a></li>
+            <li><a href="<?= url('/pages/documents.php') ?>">Document Centre</a></li>
           </ul>
         </li>
         <li><a href="<?= url('/pages/academics.php') ?>" class="<?= nav_class('academics', $activeNav) ?>">Academics</a></li>

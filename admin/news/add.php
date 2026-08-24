@@ -18,7 +18,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = clean($_POST['title'] ?? '');
     $content = clean($_POST['content'] ?? '');
     $categoryId = (int) ($_POST['category_id'] ?? 0) ?: null;
-    $status = in_array($_POST['status'] ?? '', ['draft', 'published', 'archived'], true) ? $_POST['status'] : 'draft';
+    $allowedStatuses = news_allowed_statuses();
+    $status = in_array($_POST['status'] ?? '', $allowedStatuses, true) ? $_POST['status'] : 'draft';
     $seoTitle = clean($_POST['seo_title'] ?? '');
     $seoDescription = clean($_POST['seo_description'] ?? '');
 
@@ -30,16 +31,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $slug = slugify($title) . '-' . substr(bin2hex(random_bytes(3)), 0, 6);
         $image = handle_upload('featured_image', 'news', ALLOWED_IMAGE_TYPES);
         $imagePath = $image ? UPLOAD_URL . '/' . $image : null;
-        $publishedAt = $status === 'published' ? date('Y-m-d H:i:s') : null;
 
         try {
             db_query(
-                'INSERT INTO news (title, slug, featured_image, content, author_id, category_id, status, seo_title, seo_description, published_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                [$title, $slug, $imagePath, $content, current_user()['id'], $categoryId, $status, $seoTitle ?: null, $seoDescription ?: null, $publishedAt]
+                'INSERT INTO news (title, slug, featured_image, content, author_id, category_id, status, seo_title, seo_description)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [$title, $slug, $imagePath, $content, current_user()['id'], $categoryId, 'draft', $seoTitle ?: null, $seoDescription ?: null]
             );
-            $newId = db()->lastInsertId();
-            audit('create', 'news', (int) $newId, $title);
+            $newId = (int) db()->lastInsertId();
+            wf_transition('news', $newId, 'draft'); // record intake event
+            if ($status !== 'draft') {
+                wf_transition('news', $newId, $status, [], 'Initial submission');
+            }
+            audit('create', 'news', $newId, $title);
             flash_set('success', 'Article created successfully.');
             redirect('/admin/news/list.php');
         } catch (Throwable $e) {
@@ -68,9 +72,15 @@ require __DIR__ . '/../../includes/admin_header.php';
       <div class="form-group">
         <label for="status">Status</label>
         <select id="status" name="status">
-          <option value="draft">Draft</option>
-          <option value="published">Published</option>
+          <option value="draft">Draft (save privately)</option>
+          <option value="review">Submit for review</option>
+          <?php if (has_role(['content_manager', 'super_admin'])): ?>
+          <option value="approved">Approved</option>
+          <option value="published">Published (live on site)</option>
+          <option value="archived">Archived</option>
+          <?php endif; ?>
         </select>
+        <?php if (!has_role(['content_manager', 'super_admin'])): ?><p class="form-note">Articles go live after a content manager approves them.</p><?php endif; ?>
       </div>
     </div>
     <div class="form-group"><label for="featured_image">Featured Image</label><input id="featured_image" name="featured_image" type="file" accept="image/jpeg,image/png,image/webp" data-preview="#preview"><img id="preview" style="display:none;max-width:220px;margin-top:10px;border-radius:8px;"></div>

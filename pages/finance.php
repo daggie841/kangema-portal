@@ -43,7 +43,6 @@ if (!in_array($currentYear, $yearOptions, true)) { $yearOptions[] = $currentYear
 if (!in_array($searchYear, $yearOptions, true)) { $yearOptions[] = $searchYear; }
 rsort($yearOptions);
 
-$statusLabel = ['planned' => 'Planned', 'in_progress' => 'In Progress', 'completed' => 'Completed'];
 $termLabel = [1 => 'Term 1', 2 => 'Term 2', 3 => 'Term 3'];
 require __DIR__ . '/../includes/header.php';
 ?>
@@ -110,7 +109,7 @@ require __DIR__ . '/../includes/header.php';
     <div class="card-grid cols-3">
       <?php foreach ($projects as $p): $pct = $p['estimated_cost'] > 0 ? min(100, round(($p['amount_raised'] / $p['estimated_cost']) * 100)) : 0; ?>
         <div class="card"><div class="card-body">
-          <span class="card-tag"><?= e($statusLabel[$p['status']] ?? $p['status']) ?></span>
+          <span class="card-tag"><?= e(wf_label($p['status'])) ?></span>
           <h3><?= e($p['name']) ?></h3>
           <p><?= e($p['description']) ?></p>
           <div class="progress-track"><div class="progress-fill" data-percent="<?= (int)$pct ?>"></div></div>

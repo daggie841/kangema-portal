@@ -25,7 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = clean($_POST['title'] ?? '');
     $content = clean($_POST['content'] ?? '');
     $categoryId = (int) ($_POST['category_id'] ?? 0) ?: null;
-    $status = in_array($_POST['status'] ?? '', ['draft', 'published', 'archived'], true) ? $_POST['status'] : 'draft';
+    $allowedStatuses = news_allowed_statuses();
+    $requestedStatus = in_array($_POST['status'] ?? '', $allowedStatuses, true) ? $_POST['status'] : 'draft';
     $seoTitle = clean($_POST['seo_title'] ?? '');
     $seoDescription = clean($_POST['seo_description'] ?? '');
 
@@ -39,19 +40,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($newImage) {
             $imagePath = UPLOAD_URL . '/' . $newImage;
         }
-        $publishedAt = $article['published_at'];
-        if ($status === 'published' && !$publishedAt) {
-            $publishedAt = date('Y-m-d H:i:s');
-        }
 
         try {
+            // Save content with the current status, then run any status
+            // change through the pipeline so it is validated and logged.
             db_query(
-                'UPDATE news SET title=?, featured_image=?, content=?, category_id=?, status=?, seo_title=?, seo_description=?, published_at=? WHERE id=?',
-                [$title, $imagePath, $content, $categoryId, $status, $seoTitle ?: null, $seoDescription ?: null, $publishedAt, $id]
+                'UPDATE news SET title=?, featured_image=?, content=?, category_id=?, seo_title=?, seo_description=? WHERE id=?',
+                [$title, $imagePath, $content, $categoryId, $seoTitle ?: null, $seoDescription ?: null, $id]
             );
-            audit('update', 'news', $id, $title);
-            flash_set('success', 'Article updated successfully.');
-            redirect('/admin/news/list.php');
+            if ($requestedStatus !== $article['status']) {
+                if (!wf_transition('news', $id, $requestedStatus, [], 'Changed via article editor')) {
+                    $errors[] = 'That status change was rejected (illegal from "' . wf_label($article['status']) . '" or insufficient rights).';
+                }
+            }
+            if (!$errors) {
+                audit('update', 'news', $id, $title);
+                flash_set('success', 'Article updated successfully.');
+                redirect('/admin/news/list.php');
+            }
         } catch (Throwable $e) {
             khs_log('database', 'News update failed: ' . $e->getMessage());
             $errors[] = 'Could not update the article. The error has been logged.';
@@ -78,12 +84,14 @@ require __DIR__ . '/../../includes/admin_header.php';
         </select>
       </div>
       <div class="form-group">
-        <label for="status">Status</label>
+        <label for="status">Status — current: <?= wf_badge($article['status']) ?></label>
+        <?php $allowedStatuses = news_allowed_statuses(); ?>
         <select id="status" name="status">
-          <option value="draft" <?= $article['status'] === 'draft' ? 'selected' : '' ?>>Draft</option>
-          <option value="published" <?= $article['status'] === 'published' ? 'selected' : '' ?>>Published</option>
-          <option value="archived" <?= $article['status'] === 'archived' ? 'selected' : '' ?>>Archived</option>
+          <?php foreach ($allowedStatuses as $s): ?>
+            <option value="<?= e($s) ?>" <?= $article['status'] === $s ? 'selected' : '' ?>><?= in_array($s, wf_next('news', $article['status']), true) ? '→ ' : '' ?><?= e(wf_label($s)) ?></option>
+          <?php endforeach; ?>
         </select>
+        <p class="form-note">Pipeline: Draft &rarr; Review &rarr; Approved &rarr; Published &rarr; Archived. Only legal next steps are applied; everything else is rejected and logged.</p>
       </div>
     </div>
     <div class="form-group">

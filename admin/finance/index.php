@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $description = clean($_POST['description'] ?? '');
         $cost = (float) ($_POST['estimated_cost'] ?? 0);
         $raised = (float) ($_POST['amount_raised'] ?? 0);
-        $status = in_array($_POST['status'] ?? '', ['planned', 'in_progress', 'completed'], true) ? $_POST['status'] : 'planned';
+        $status = in_array($_POST['status'] ?? '', ['proposed', 'in_progress'], true) ? $_POST['status'] : 'proposed';
         $isPublic = isset($_POST['is_public']) ? 1 : 0;
 
         if ($name === '') {
@@ -24,13 +24,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 db_query('INSERT INTO development_projects (name, description, estimated_cost, amount_raised, status, is_public) VALUES (?,?,?,?,?,?)',
                     [$name, $description ?: null, $cost, $raised, $status, $isPublic]);
-                audit('create', 'development_projects', (int) db()->lastInsertId(), $name);
+                $projectId = (int) db()->lastInsertId();
+                if ($status === 'in_progress') {
+                    // Log a fast-tracked start through the pipeline history.
+                    wf_transition('project', $projectId, 'approved', [], 'Fast-tracked at intake');
+                    wf_transition('project', $projectId, 'funded', [], 'Fast-tracked at intake');
+                    wf_transition('project', $projectId, 'in_progress', [], 'Already underway when registered');
+                } else {
+                    wf_transition('project', $projectId, 'proposed');
+                }
+                audit('create', 'development_projects', $projectId, $name);
                 flash_set('success', 'Project added.');
             } catch (Throwable $e) {
                 khs_log('database', 'Project insert failed: ' . $e->getMessage());
                 $errors[] = 'Could not save the project. The error has been logged.';
             }
         }
+    }
+
+    if ($action === 'advance_project') {
+        $projectId = (int) ($_POST['project_id'] ?? 0);
+        try {
+            $project = db_query('SELECT id, name, status FROM development_projects WHERE id = ?', [$projectId])->fetch();
+            if ($project && in_array($_POST['to_status'] ?? '', wf_next('project', $project['status']), true)) {
+                wf_transition('project', $projectId, $_POST['to_status'], [], clean($_POST['note'] ?? ''));
+                flash_set('success', 'Project "' . $project['name'] . '" moved to "' . wf_label($_POST['to_status']) . '".');
+            } else {
+                flash_set('error', 'That project stage change was rejected.');
+            }
+        } catch (Throwable $e) {
+            khs_log('database', 'Project advance failed: ' . $e->getMessage());
+            flash_set('error', 'Could not update the project. The error has been logged.');
+        }
+        redirect('/admin/finance/index.php');
     }
 
     if (!$errors) {
@@ -128,14 +154,28 @@ require __DIR__ . '/../../includes/admin_header.php';
   <?php if ($projects): ?>
   <div class="table-wrap" style="border:none;margin-bottom:24px;">
     <table class="data-table responsive-cards">
-      <thead><tr><th>Project</th><th>Status</th><th>Raised / Target</th><th>Public</th></tr></thead>
+      <thead><tr><th>Project</th><th>Status</th><th>Raised / Target</th><th>Public</th><th>Advance stage</th></tr></thead>
       <tbody>
       <?php foreach ($projects as $p): ?>
         <tr>
           <td data-label="Project"><?= e($p['name']) ?></td>
-          <td data-label="Status"><?= e(ucwords(str_replace('_', ' ', $p['status']))) ?></td>
+          <td data-label="Status"><?= wf_badge($p['status']) ?></td>
           <td data-label="Raised/Target"><?= e(money_kes((float)$p['amount_raised'])) ?> / <?= e(money_kes((float)$p['estimated_cost'])) ?></td>
           <td data-label="Public"><span class="badge <?= $p['is_public'] ? 'badge-success' : 'badge-warning' ?>"><?= $p['is_public'] ? 'Public' : 'Hidden' ?></span></td>
+          <td data-label="Advance">
+            <?php $nexts = wf_next('project', $p['status']); ?>
+            <?php if ($nexts): ?>
+            <form method="post" class="form-row" style="gap:6px;">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="advance_project">
+              <input type="hidden" name="project_id" value="<?= (int) $p['id'] ?>">
+              <select name="to_status" style="width:auto;font-size:0.85rem;padding:6px 10px;">
+                <?php foreach ($nexts as $n): ?><option value="<?= e($n) ?>">&rarr; <?= e(wf_label($n)) ?></option><?php endforeach; ?>
+              </select>
+              <button type="submit" class="btn btn-ghost btn-sm">Move</button>
+            </form>
+            <?php else: ?><span class="form-note">Complete</span><?php endif; ?>
+          </td>
         </tr>
       <?php endforeach; ?>
       </tbody>
@@ -155,12 +195,12 @@ require __DIR__ . '/../../includes/admin_header.php';
     </div>
     <div class="form-row">
       <div class="form-group">
-        <label for="status">Status</label>
+        <label for="status">Starting Stage</label>
         <select id="status" name="status">
-          <option value="planned">Planned</option>
-          <option value="in_progress">In Progress</option>
-          <option value="completed">Completed</option>
+          <option value="proposed">Proposed (enters approval pipeline)</option>
+          <option value="in_progress">Already underway (fast-tracked)</option>
         </select>
+        <p class="form-note">Lifecycle: Proposed &rarr; Approved &rarr; Funded &rarr; In Progress &rarr; Completed.</p>
       </div>
       <div class="form-group" style="align-self:flex-end;">
         <label style="display:flex;align-items:center;gap:8px;font-weight:400;color:var(--color-text-muted);">
