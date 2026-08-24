@@ -85,6 +85,19 @@ document.addEventListener('DOMContentLoaded', function () {
     syncSlip();
   }
 
+  /* ---- Password visibility toggles ---- */
+  document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var input = document.getElementById(btn.dataset.togglePassword);
+      if (!input) return;
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+      btn.setAttribute('aria-pressed', String(show));
+      input.focus({ preventScroll: true });
+    });
+  });
+
   /* ---- Image preview on file inputs ---- */
   document.querySelectorAll('input[type="file"][data-preview]').forEach(function (input) {
     input.addEventListener('change', function () {

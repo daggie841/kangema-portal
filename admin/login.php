@@ -54,12 +54,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       </div>
       <div class="form-group">
         <label for="password">Password</label>
-        <input id="password" name="password" type="password" required autocomplete="current-password">
+        <div class="password-wrap">
+          <input id="password" name="password" type="password" required autocomplete="current-password">
+          <button type="button" class="password-toggle" data-toggle-password="password" aria-pressed="false">Show</button>
+        </div>
       </div>
       <button type="submit" class="btn btn-primary btn-block">Sign In</button>
     </form>
     <p class="divider-note">Protected by session security, CSRF tokens and login-attempt throttling.</p>
   </div>
 </div>
+<script src="<?= url('/assets/js/main.js') ?>"></script>
 </body>
 </html>

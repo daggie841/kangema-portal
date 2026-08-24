@@ -43,10 +43,6 @@ require __DIR__ . '/../../includes/admin_header.php';
     <a href="<?= url('/admin/users/add.php') ?>" class="btn btn-primary btn-sm">+ Add User</a>
   </div>
 
-  <p class="form-note" style="margin-bottom:14px;">
-    <strong>Super Admin accounts are protected.</strong> They cannot be edited, deactivated or deleted from the panel — manage them directly in the database to avoid losing access.
-  </p>
-
   <form method="get" class="form-row" style="margin-bottom:18px;max-width:560px;">
     <div class="admin-search" style="flex:1;">
       <span>&#128269;</span>

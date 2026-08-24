@@ -93,12 +93,24 @@ require __DIR__ . '/../../includes/admin_header.php';
             <option value="<?= (int) $r['id'] ?>" <?= $values['role_id'] == $r['id'] ? 'selected' : '' ?>><?= e(ucwords(str_replace('_', ' ', $r['name']))) ?></option>
           <?php endforeach; ?>
         </select>
-        <small class="form-note">Super Admin accounts are managed in the database only.</small>
+        <small class="form-note">Super Admin accounts are protected.</small>
       </div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label for="u-pass">Password</label><input id="u-pass" name="password" type="password" required minlength="8"></div>
-      <div class="form-group"><label for="u-pass2">Confirm Password</label><input id="u-pass2" name="password_confirm" type="password" required minlength="8"></div>
+      <div class="form-group">
+        <label for="u-pass">Password</label>
+        <div class="password-wrap">
+          <input id="u-pass" name="password" type="password" required minlength="8">
+          <button type="button" class="password-toggle" data-toggle-password="u-pass" aria-pressed="false">Show</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="u-pass2">Confirm Password</label>
+        <div class="password-wrap">
+          <input id="u-pass2" name="password_confirm" type="password" required minlength="8">
+          <button type="button" class="password-toggle" data-toggle-password="u-pass2" aria-pressed="false">Show</button>
+        </div>
+      </div>
     </div>
     <div class="form-group" style="display:flex;align-items:center;gap:8px;">
       <input id="u-active" name="is_active" type="checkbox" value="1" <?= $values['is_active'] === '1' ? 'checked' : '' ?>>

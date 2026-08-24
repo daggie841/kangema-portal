@@ -118,8 +118,20 @@ require __DIR__ . '/../../includes/admin_header.php';
       </div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label for="u-pass">New Password</label><input id="u-pass" name="password" type="password" minlength="8" placeholder="Leave blank to keep current"></div>
-      <div class="form-group"><label for="u-pass2">Confirm New Password</label><input id="u-pass2" name="password_confirm" type="password" minlength="8"></div>
+      <div class="form-group">
+        <label for="u-pass">New Password</label>
+        <div class="password-wrap">
+          <input id="u-pass" name="password" type="password" minlength="8" placeholder="Leave blank to keep current">
+          <button type="button" class="password-toggle" data-toggle-password="u-pass" aria-pressed="false">Show</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="u-pass2">Confirm New Password</label>
+        <div class="password-wrap">
+          <input id="u-pass2" name="password_confirm" type="password" minlength="8">
+          <button type="button" class="password-toggle" data-toggle-password="u-pass2" aria-pressed="false">Show</button>
+        </div>
+      </div>
     </div>
     <div class="form-group" style="display:flex;align-items:center;gap:8px;">
       <input id="u-active" name="is_active" type="checkbox" value="1" <?= !empty($account['is_active']) ? 'checked' : '' ?>>
