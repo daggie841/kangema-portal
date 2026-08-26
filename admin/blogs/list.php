@@ -14,7 +14,7 @@ try {
     if ($search !== '') {
         $total = db_query("SELECT COUNT(*) c FROM blogs WHERE title LIKE ?", ["%$search%"])->fetch()['c'];
         $rows = db_query(
-            "SELECT b.id, b.title, b.status, b.published_at, b.created_at, u.name AS author
+            "SELECT b.id, b.title, b.status, b.published_at, b.created_at, u.full_name AS author
              FROM blogs b LEFT JOIN users u ON u.id = b.author_id
              WHERE b.title LIKE ? ORDER BY b.created_at DESC LIMIT $perPage OFFSET $offset",
             ["%$search%"]
@@ -22,7 +22,7 @@ try {
     } else {
         $total = db_query("SELECT COUNT(*) c FROM blogs")->fetch()['c'];
         $rows = db_query(
-            "SELECT b.id, b.title, b.status, b.published_at, b.created_at, u.name AS author
+            "SELECT b.id, b.title, b.status, b.published_at, b.created_at, u.full_name AS author
              FROM blogs b LEFT JOIN users u ON u.id = b.author_id
              ORDER BY b.created_at DESC LIMIT $perPage OFFSET $offset"
         )->fetchAll();

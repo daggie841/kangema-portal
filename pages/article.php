@@ -5,7 +5,7 @@ $slug = trim($_GET['slug'] ?? '');
 
 try {
     $post = db_query(
-        "SELECT b.*, u.name AS author FROM blogs b LEFT JOIN users u ON u.id = b.author_id WHERE b.slug = ? AND b.status = 'published'",
+        "SELECT b.*, u.full_name AS author FROM blogs b LEFT JOIN users u ON u.id = b.author_id WHERE b.slug = ? AND b.status = 'published'",
         [$slug]
     )->fetch();
 } catch (Throwable $e) {

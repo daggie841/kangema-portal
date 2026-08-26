@@ -32,7 +32,7 @@ try {
         $bestStudentsOther = [];
     }
     $latestBlogs = db_query(
-        "SELECT b.id, b.title, b.slug, b.excerpt, b.featured_image, b.published_at, u.name AS author
+        "SELECT b.id, b.title, b.slug, b.excerpt, b.featured_image, b.published_at, u.full_name AS author
          FROM blogs b LEFT JOIN users u ON u.id = b.author_id
          WHERE b.status = 'published' ORDER BY b.published_at DESC LIMIT 3"
     )->fetchAll();
