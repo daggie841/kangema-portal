@@ -28,6 +28,7 @@ $ADMIN_NAV = [
         ['key' => 'results', 'url' => '/admin/academics/results_list.php', 'label' => 'Results Publishing', 'roles' => ['academic_manager']],
         ['key' => 'grades', 'url' => '/admin/academics/results_grades.php', 'label' => 'Grade Distribution', 'roles' => ['academic_manager']],
         ['key' => 'subjects', 'url' => '/admin/academics/subjects.php', 'label' => 'Subjects', 'roles' => ['academic_manager']],
+        ['key' => 'best_students', 'url' => '/admin/academics/best_students.php', 'label' => 'Best Students', 'roles' => ['academic_manager']],
         ['key' => 'achievements', 'url' => '/admin/academics/achievements.php', 'label' => 'Achievements', 'roles' => ['academic_manager', 'content_manager']],
     ]],
     ['label' => 'School', 'items' => [

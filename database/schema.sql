@@ -517,4 +517,22 @@ CREATE TABLE maintenance_reports (
   INDEX idx_maint_created (created_at)
 ) ENGINE=InnoDB;
 
+-- ---------------------------------------------------------
+-- Best KCSE Students
+-- ---------------------------------------------------------
+CREATE TABLE best_students (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(100) NOT NULL,
+  year SMALLINT UNSIGNED NOT NULL,
+  grade VARCHAR(3) NOT NULL,
+  points DECIMAL(4,1) DEFAULT NULL,
+  course VARCHAR(120) DEFAULT NULL,
+  photo_path VARCHAR(255) DEFAULT NULL,
+  description TEXT DEFAULT NULL,
+  sort_order TINYINT UNSIGNED DEFAULT 0,
+  is_featured TINYINT(1) DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_bs_year (year)
+) ENGINE=InnoDB;
+
 SET FOREIGN_KEY_CHECKS = 1;

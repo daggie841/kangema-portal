@@ -18,9 +18,12 @@ try {
     )->fetchAll();
     $achievements = db_query('SELECT title, description FROM achievements ORDER BY created_at DESC LIMIT 4')->fetchAll();
     $facilities = db_query('SELECT name, description, cover_image FROM facilities WHERE status != "planned" ORDER BY created_at DESC LIMIT 3')->fetchAll();
+    $bestStudents = db_query(
+        'SELECT full_name, year, grade, points, course, photo_path, description FROM best_students WHERE is_featured = 1 ORDER BY year DESC, sort_order, full_name LIMIT 4'
+    )->fetchAll();
 } catch (Throwable $e) {
     khs_log('app', 'Homepage query failure: ' . $e->getMessage());
-    $performance = $latestNews = $upcomingEvents = $achievements = $facilities = [];
+    $performance = $latestNews = $upcomingEvents = $achievements = $facilities = $bestStudents = [];
 }
 
 $years = array_column($performance, 'year');
@@ -104,6 +107,33 @@ require __DIR__ . '/includes/header.php';
     <div class="card-grid cols-4">
       <?php foreach ($achievements as $a): ?>
         <div class="card icon-card"><div class="icon-badge">&#127942;</div><h3><?= e($a['title']) ?></h3><p><?= e($a['description']) ?></p></div>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
+<?php if ($bestStudents): ?>
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">Excellence</span><h2>Best KCSE Students</h2></div>
+    <div class="card-grid cols-4">
+      <?php foreach ($bestStudents as $bs): ?>
+        <div class="card" style="text-align:center;">
+          <div style="padding:24px 16px 0;">
+            <?php if ($bs['photo_path']): ?>
+              <img src="<?= e(upload_url($bs['photo_path'])) ?>" alt="<?= e($bs['full_name']) ?>" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--color-primary);">
+            <?php else: ?>
+              <div style="width:80px;height:80px;border-radius:50%;background:var(--color-primary-tint);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:1.8rem;border:3px solid var(--color-primary);">&#127891;</div>
+            <?php endif; ?>
+          </div>
+          <div class="card-body" style="padding-top:12px;">
+            <h3 style="margin:0;font-size:1rem;"><?= e($bs['full_name']) ?></h3>
+            <div style="margin:6px 0;"><span class="badge badge-success" style="font-size:0.9rem;"><?= e($bs['grade']) ?></span><?php if ($bs['points'] !== null): ?><span style="margin-left:6px;color:var(--color-primary);font-weight:700;"><?= e(number_format($bs['points'], 1)) ?> pts</span><?php endif; ?></div>
+            <?php if ($bs['course']): ?><p style="font-size:0.85rem;margin:4px 0 0;"><?= e($bs['course']) ?></p><?php endif; ?>
+            <div class="card-meta" style="border:none;justify-content:center;padding:0;margin-top:4px;"><span>&#127891; <?= e($bs['year']) ?></span></div>
+          </div>
+        </div>
       <?php endforeach; ?>
     </div>
   </div>
