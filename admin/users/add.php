@@ -80,8 +80,8 @@ require __DIR__ . '/../../includes/admin_header.php';
   <form method="post" style="max-width:640px;">
     <?= csrf_field() ?>
     <div class="form-row">
-      <div class="form-group"><label for="u-name">Full Name</label><input id="u-name" name="full_name" type="text" required value="<?= e($values['full_name']) ?>"></div>
-      <div class="form-group"><label for="u-username">Username</label><input id="u-username" name="username" type="text" required value="<?= e($values['username']) ?>" placeholder="e.g. j.mwangi"></div>
+      <div class="form-group"><label for="u-name">Full Name</label><input id="u-name" name="full_name" type="text" maxlength="80" required value="<?= e($values['full_name']) ?>"></div>
+      <div class="form-group"><label for="u-username">Username</label><input id="u-username" name="username" type="text" maxlength="30" required value="<?= e($values['username']) ?>" placeholder="e.g. j.mwangi"></div>
     </div>
     <div class="form-row">
       <div class="form-group"><label for="u-email">Email Address</label><input id="u-email" name="email" type="email" required value="<?= e($values['email']) ?>"></div>

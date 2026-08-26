@@ -139,7 +139,7 @@ require __DIR__ . '/../../includes/admin_header.php';
               <?php foreach ($nexts as $n): ?><option value="<?= e($n) ?>"><?= e(wf_label($n)) ?></option><?php endforeach; ?>
             </select>
           </div>
-          <div class="form-group"><label for="note">Note / response summary</label><textarea id="note" name="note" rows="4"></textarea></div>
+          <div class="form-group"><label for="note">Note / response summary</label><textarea id="note" name="note" rows="4" maxlength="300"></textarea></div>
           <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
         </form>
       </div>

@@ -103,8 +103,8 @@ require __DIR__ . '/../../includes/admin_header.php';
     <?= csrf_field() ?>
     <input type="hidden" name="id" value="<?= (int) $id ?>">
     <div class="form-row">
-      <div class="form-group"><label for="u-name">Full Name</label><input id="u-name" name="full_name" type="text" required value="<?= e($account['full_name'] ?? '') ?>"></div>
-      <div class="form-group"><label for="u-username">Username</label><input id="u-username" name="username" type="text" required value="<?= e($account['username'] ?? '') ?>"></div>
+      <div class="form-group"><label for="u-name">Full Name</label><input id="u-name" name="full_name" type="text" maxlength="80" required value="<?= e($account['full_name'] ?? '') ?>"></div>
+      <div class="form-group"><label for="u-username">Username</label><input id="u-username" name="username" type="text" maxlength="30" required value="<?= e($account['username'] ?? '') ?>"></div>
     </div>
     <div class="form-row">
       <div class="form-group"><label for="u-email">Email Address</label><input id="u-email" name="email" type="email" required value="<?= e($account['email'] ?? '') ?>"></div>

@@ -39,8 +39,8 @@ require __DIR__ . '/../../includes/admin_header.php';
   <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
   <form method="post" enctype="multipart/form-data" style="max-width:560px;">
     <?= csrf_field() ?>
-    <div class="form-group"><label for="name">Facility Name</label><input id="name" name="name" type="text" required></div>
-    <div class="form-group"><label for="description">Description</label><textarea id="description" name="description" rows="4"></textarea></div>
+    <div class="form-group"><label for="name">Facility Name</label><input id="name" name="name" type="text" maxlength="80" required></div>
+    <div class="form-group"><label for="description">Description</label><textarea id="description" name="description" rows="4" maxlength="300"></textarea></div>
     <div class="form-row">
       <div class="form-group">
         <label for="status">Status</label>

@@ -90,11 +90,11 @@ require __DIR__ . '/../../includes/admin_header.php';
   <form method="post" style="max-width:560px;">
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="add">
-    <div class="form-group"><label for="title">Title</label><input id="title" name="title" type="text" required placeholder="e.g. Top 3 in County"></div>
-    <div class="form-group"><label for="description">Description</label><textarea id="description" name="description" rows="3"></textarea></div>
+    <div class="form-group"><label for="title">Title</label><input id="title" name="title" type="text" maxlength="100" required placeholder="e.g. Top 3 in County"></div>
+    <div class="form-group"><label for="description">Description</label><textarea id="description" name="description" rows="3" maxlength="300"></textarea></div>
     <div class="form-row">
       <div class="form-group"><label for="year">Year (optional)</label><input id="year" name="year" type="number" min="1980" max="2100"></div>
-      <div class="form-group"><label for="category">Category (optional)</label><input id="category" name="category" type="text" placeholder="e.g. academic, sports, stem"></div>
+      <div class="form-group"><label for="category">Category (optional)</label><input id="category" name="category" type="text" maxlength="50" placeholder="e.g. academic, sports, stem"></div>
     </div>
     <button type="submit" class="btn btn-primary">Add Achievement</button>
   </form>

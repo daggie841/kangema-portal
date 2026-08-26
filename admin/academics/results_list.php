@@ -56,7 +56,7 @@ require __DIR__ . '/../../includes/admin_header.php';
       </div>
       <div class="form-group" style="margin-top:14px;">
         <label>Principal's Remarks</label>
-        <textarea name="principal_remarks" rows="2"><?= e($r['principal_remarks'] ?? '') ?></textarea>
+        <textarea name="principal_remarks" rows="2" maxlength="200"><?= e($r['principal_remarks'] ?? '') ?></textarea>
       </div>
       <label style="display:flex;align-items:center;gap:8px;font-weight:400;color:var(--color-text-muted);margin-bottom:12px;">
         <input type="checkbox" name="publish" style="width:auto;" <?= $r['is_published'] ? 'checked' : '' ?>> Publish this year's results to the public site

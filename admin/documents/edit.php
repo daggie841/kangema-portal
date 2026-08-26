@@ -111,7 +111,7 @@ require __DIR__ . '/../../includes/admin_header.php';
         <?= csrf_field() ?>
         <input type="hidden" name="id" value="<?= (int) $id ?>">
         <input type="hidden" name="action" value="save">
-        <div class="form-group"><label for="d-title">Title</label><input id="d-title" name="title" type="text" required value="<?= e($doc['title']) ?>"></div>
+        <div class="form-group"><label for="d-title">Title</label><input id="d-title" name="title" type="text" maxlength="120" required value="<?= e($doc['title']) ?>"></div>
         <div class="form-row">
           <div class="form-group">
             <label for="d-cat">Category</label>
@@ -133,7 +133,7 @@ require __DIR__ . '/../../includes/admin_header.php';
           <div class="form-group"><label for="d-review">Review due date</label><input id="d-review" name="review_date" type="date" value="<?= e($doc['review_date'] ?? '') ?>"></div>
           <div class="form-group"><label for="d-expiry">Expiry date</label><input id="d-expiry" name="expiry_date" type="date" value="<?= e($doc['expiry_date'] ?? '') ?>"></div>
         </div>
-        <div class="form-group"><label for="d-desc">Description</label><textarea id="d-desc" name="description" rows="3"><?= e($doc['description'] ?? '') ?></textarea></div>
+        <div class="form-group"><label for="d-desc">Description</label><textarea id="d-desc" name="description" rows="3" maxlength="200"><?= e($doc['description'] ?? '') ?></textarea></div>
         <div class="form-group">
           <label for="d-file">Replace PDF (current: <a href="<?= e(upload_url($doc['file_path'])) ?>" target="_blank" rel="noopener">view file</a>)</label>
           <input id="d-file" name="document_file" type="file" accept="application/pdf">

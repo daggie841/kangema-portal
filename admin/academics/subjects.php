@@ -110,8 +110,8 @@ require __DIR__ . '/../../includes/admin_header.php';
     <input type="hidden" name="action" value="add">
     <input type="hidden" name="year" value="<?= $selectedYear ?>">
     <div class="form-row">
-      <div class="form-group"><label for="name">Subject Name</label><input id="name" name="name" type="text" required placeholder="e.g. Mathematics"></div>
-      <div class="form-group"><label for="mean_grade">Mean Grade</label><input id="mean_grade" name="mean_grade" type="text" required placeholder="e.g. B+"></div>
+      <div class="form-group"><label for="name">Subject Name</label><input id="name" name="name" type="text" maxlength="60" required placeholder="e.g. Mathematics"></div>
+      <div class="form-group"><label for="mean_grade">Mean Grade</label><input id="mean_grade" name="mean_grade" type="text" maxlength="5" required placeholder="e.g. B+"></div>
     </div>
     <div class="form-group">
       <label for="trend">Trend</label>

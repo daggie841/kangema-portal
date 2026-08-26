@@ -57,8 +57,8 @@ require __DIR__ . '/../../includes/admin_header.php';
     <?= csrf_field() ?>
     <input type="hidden" name="id" value="<?= (int) $id ?>">
     <div class="form-row">
-      <div class="form-group"><label for="full_name">Full Name</label><input id="full_name" name="full_name" type="text" required value="<?= e($leader['full_name']) ?>"></div>
-      <div class="form-group"><label for="position">Position</label><input id="position" name="position" type="text" required value="<?= e($leader['position']) ?>"></div>
+      <div class="form-group"><label for="full_name">Full Name</label><input id="full_name" name="full_name" type="text" maxlength="80" required value="<?= e($leader['full_name']) ?>"></div>
+      <div class="form-group"><label for="position">Position</label><input id="position" name="position" type="text" maxlength="80" required value="<?= e($leader['position']) ?>"></div>
     </div>
     <div class="form-row">
       <div class="form-group">
@@ -76,7 +76,7 @@ require __DIR__ . '/../../includes/admin_header.php';
       <?php if ($leader['photo_path']): ?><img src="<?= e(upload_url($leader['photo_path'])) ?>" style="max-width:120px;border-radius:50%;margin-bottom:10px;display:block;"><?php endif; ?>
       <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
     </div>
-    <div class="form-group"><label for="biography">Biography</label><textarea id="biography" name="biography" rows="4"><?= e($leader['biography'] ?? '') ?></textarea></div>
+    <div class="form-group"><label for="biography">Biography</label><textarea id="biography" name="biography" rows="4" maxlength="500"><?= e($leader['biography'] ?? '') ?></textarea></div>
     <label style="display:flex;align-items:center;gap:8px;font-weight:400;color:var(--color-text-muted);margin-bottom:16px;">
       <input type="checkbox" name="is_active" style="width:auto;" <?= $leader['is_active'] ? 'checked' : '' ?>> Visible on public site
     </label>

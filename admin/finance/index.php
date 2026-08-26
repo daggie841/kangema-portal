@@ -186,8 +186,8 @@ require __DIR__ . '/../../includes/admin_header.php';
   <form method="post" style="max-width:560px;">
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="add_project">
-    <div class="form-group"><label for="name">Project Name</label><input id="name" name="name" type="text" required></div>
-    <div class="form-group"><label for="description">Description</label><textarea id="description" name="description" rows="3"></textarea></div>
+    <div class="form-group"><label for="name">Project Name</label><input id="name" name="name" type="text" maxlength="100" required></div>
+    <div class="form-group"><label for="description">Description</label><textarea id="description" name="description" rows="3" maxlength="300"></textarea></div>
     <div class="form-row">
       <div class="form-group"><label for="estimated_cost">Estimated Cost (KES)</label><input id="estimated_cost" name="estimated_cost" type="number" step="0.01" min="0"></div>
       <div class="form-group"><label for="amount_raised">Amount Raised (KES)</label><input id="amount_raised" name="amount_raised" type="number" step="0.01" min="0"></div>

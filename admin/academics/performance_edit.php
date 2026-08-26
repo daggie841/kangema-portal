@@ -60,11 +60,11 @@ require __DIR__ . '/../../includes/admin_header.php';
       <div class="form-group"><label for="mean_score">Mean Score</label><input id="mean_score" name="mean_score" type="number" step="0.01" min="0" max="12" required value="<?= e($record['mean_score']) ?>"></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label for="mean_grade">Mean Grade</label><input id="mean_grade" name="mean_grade" type="text" required value="<?= e($record['mean_grade']) ?>"></div>
+      <div class="form-group"><label for="mean_grade">Mean Grade</label><input id="mean_grade" name="mean_grade" type="text" maxlength="5" required value="<?= e($record['mean_grade']) ?>"></div>
       <div class="form-group"><label for="candidates">Number of Candidates</label><input id="candidates" name="candidates" type="number" min="1" required value="<?= e($record['candidates']) ?>"></div>
     </div>
     <div class="form-group"><label for="university_transition_rate">University Transition Rate (%)</label><input id="university_transition_rate" name="university_transition_rate" type="number" step="0.01" min="0" max="100" value="<?= e($record['university_transition_rate'] ?? '') ?>"></div>
-    <div class="form-group"><label for="notes">Notes</label><textarea id="notes" name="notes" rows="3"><?= e($record['notes'] ?? '') ?></textarea></div>
+    <div class="form-group"><label for="notes">Notes</label><textarea id="notes" name="notes" rows="3" maxlength="300"><?= e($record['notes'] ?? '') ?></textarea></div>
     <button type="submit" class="btn btn-primary">Update Record</button>
   </form>
 </div>

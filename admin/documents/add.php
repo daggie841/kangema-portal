@@ -63,7 +63,7 @@ require __DIR__ . '/../../includes/admin_header.php';
 
   <form method="post" enctype="multipart/form-data" style="max-width:640px;">
     <?= csrf_field() ?>
-    <div class="form-group"><label for="d-title">Title</label><input id="d-title" name="title" type="text" required value="<?= e($title ?? '') ?>"></div>
+    <div class="form-group"><label for="d-title">Title</label><input id="d-title" name="title" type="text" maxlength="120" required value="<?= e($title ?? '') ?>"></div>
     <div class="form-row">
       <div class="form-group">
         <label for="d-cat">Category</label>
@@ -85,7 +85,7 @@ require __DIR__ . '/../../includes/admin_header.php';
       <div class="form-group"><label for="d-review">Review due date (optional)</label><input id="d-review" name="review_date" type="date"></div>
       <div class="form-group"><label for="d-expiry">Expiry date (optional)</label><input id="d-expiry" name="expiry_date" type="date"></div>
     </div>
-    <div class="form-group"><label for="d-desc">Description</label><textarea id="d-desc" name="description" rows="3"></textarea></div>
+    <div class="form-group"><label for="d-desc">Description</label><textarea id="d-desc" name="description" rows="3" maxlength="200"></textarea></div>
     <div class="form-group"><label for="d-file">PDF file</label><input id="d-file" name="document_file" type="file" accept="application/pdf" required></div>
     <button type="submit" class="btn btn-primary">Upload Document</button>
     <p class="form-note">New uploads start as Draft and follow the pipeline: Draft &rarr; Reviewed &rarr; Approved &rarr; Published. Only published public documents appear on the website.</p>

@@ -72,12 +72,12 @@ require __DIR__ . '/../../includes/admin_header.php';
     <?= csrf_field() ?>
     <input type="hidden" name="id" value="<?= (int) $id ?>">
     <div class="form-row">
-      <div class="form-group"><label for="a-tag">Asset Tag</label><input id="a-tag" name="asset_tag" type="text" required value="<?= e($asset['asset_tag']) ?>"></div>
-      <div class="form-group"><label for="a-serial">Serial Number</label><input id="a-serial" name="serial_number" type="text" value="<?= e($asset['serial_number'] ?? '') ?>"></div>
+      <div class="form-group"><label for="a-tag">Asset Tag</label><input id="a-tag" name="asset_tag" type="text" maxlength="30" required value="<?= e($asset['asset_tag']) ?>"></div>
+      <div class="form-group"><label for="a-serial">Serial Number</label><input id="a-serial" name="serial_number" type="text" maxlength="50" value="<?= e($asset['serial_number'] ?? '') ?>"></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label for="a-name">Asset Name</label><input id="a-name" name="name" type="text" required value="<?= e($asset['name']) ?>"></div>
-      <div class="form-group"><label for="a-cat">Category</label><input id="a-cat" name="category" type="text" list="cat-list" required value="<?= e($asset['category']) ?>">
+      <div class="form-group"><label for="a-name">Asset Name</label><input id="a-name" name="name" type="text" maxlength="100" required value="<?= e($asset['name']) ?>"></div>
+      <div class="form-group"><label for="a-cat">Category</label><input id="a-cat" name="category" type="text" list="cat-list" maxlength="50" required value="<?= e($asset['category']) ?>">
         <datalist id="cat-list">
           <option value="Furniture"><option value="ICT Equipment"><option value="Laboratory"><option value="Kitchen">
           <option value="Transport"><option value="Sports"><option value="Generator / Power"><option value="Water Systems"><option value="Farm"><option value="Other">
@@ -92,7 +92,7 @@ require __DIR__ . '/../../includes/admin_header.php';
           <?php foreach ($facilities as $f): ?><option value="<?= (int) $f['id'] ?>" <?= $asset['facility_id'] == $f['id'] ? 'selected' : '' ?>><?= e($f['name']) ?></option><?php endforeach; ?>
         </select>
       </div>
-      <div class="form-group"><label for="a-location">Location Detail</label><input id="a-location" name="location_text" type="text" value="<?= e($asset['location_text'] ?? '') ?>"></div>
+      <div class="form-group"><label for="a-location">Location Detail</label><input id="a-location" name="location_text" type="text" maxlength="80" value="<?= e($asset['location_text'] ?? '') ?>"></div>
     </div>
     <div class="form-row">
       <div class="form-group">
@@ -120,7 +120,7 @@ require __DIR__ . '/../../includes/admin_header.php';
         </select>
       </div>
     </div>
-    <div class="form-group"><label for="a-notes">Notes</label><textarea id="a-notes" name="notes" rows="3"><?= e($asset['notes'] ?? '') ?></textarea></div>
+    <div class="form-group"><label for="a-notes">Notes</label><textarea id="a-notes" name="notes" rows="3" maxlength="300"><?= e($asset['notes'] ?? '') ?></textarea></div>
     <button type="submit" class="btn btn-primary">Save Changes</button>
   </form>
 

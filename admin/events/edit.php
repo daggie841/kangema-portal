@@ -60,11 +60,11 @@ require __DIR__ . '/../../includes/admin_header.php';
   <form method="post" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <input type="hidden" name="id" value="<?= (int) $id ?>">
-    <div class="form-group"><label for="name">Event Name</label><input id="name" name="name" type="text" required value="<?= e($event['name']) ?>"></div>
-    <div class="form-group"><label for="description">Description</label><textarea id="description" name="description" rows="4"><?= e($event['description']) ?></textarea></div>
+    <div class="form-group"><label for="name">Event Name</label><input id="name" name="name" type="text" maxlength="80" required value="<?= e($event['name']) ?>"></div>
+    <div class="form-group"><label for="description">Description</label><textarea id="description" name="description" rows="4" maxlength="500"><?= e($event['description']) ?></textarea></div>
     <div class="form-row">
       <div class="form-group"><label for="event_date">Date</label><input id="event_date" name="event_date" type="date" required value="<?= e($event['event_date']) ?>"></div>
-      <div class="form-group"><label for="venue">Venue</label><input id="venue" name="venue" type="text" value="<?= e($event['venue'] ?? '') ?>"></div>
+      <div class="form-group"><label for="venue">Venue</label><input id="venue" name="venue" type="text" maxlength="100" value="<?= e($event['venue'] ?? '') ?>"></div>
     </div>
     <div class="form-row">
       <div class="form-group"><label for="start_time">Start Time</label><input id="start_time" name="start_time" type="time" value="<?= e($event['start_time'] ?? '') ?>"></div>
@@ -75,7 +75,7 @@ require __DIR__ . '/../../includes/admin_header.php';
       <?php if ($event['featured_image']): ?><img src="<?= e(upload_url($event['featured_image'])) ?>" style="max-width:200px;border-radius:8px;margin-bottom:10px;display:block;"><?php endif; ?>
       <input id="featured_image" name="featured_image" type="file" accept="image/jpeg,image/png,image/webp">
     </div>
-    <div class="form-group"><label for="registration_info">Registration Info (optional)</label><textarea id="registration_info" name="registration_info" rows="2"><?= e($event['registration_info'] ?? '') ?></textarea></div>
+    <div class="form-group"><label for="registration_info">Registration Info (optional)</label><textarea id="registration_info" name="registration_info" rows="2" maxlength="200"><?= e($event['registration_info'] ?? '') ?></textarea></div>
     <button type="submit" class="btn btn-primary">Update Event</button>
   </form>
 </div>

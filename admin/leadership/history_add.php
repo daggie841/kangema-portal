@@ -38,11 +38,11 @@ require __DIR__ . '/../../includes/admin_header.php';
   <form method="post" style="max-width:560px;">
     <?= csrf_field() ?>
     <div class="form-row">
-      <div class="form-group"><label for="era_label">Era Label</label><input id="era_label" name="era_label" type="text" placeholder="e.g. 1962 or Founding Years" required></div>
+      <div class="form-group"><label for="era_label">Era Label</label><input id="era_label" name="era_label" type="text" maxlength="40" placeholder="e.g. 1962 or Founding Years" required></div>
       <div class="form-group"><label for="sort_order">Display Order</label><input id="sort_order" name="sort_order" type="number" value="0"></div>
     </div>
-    <div class="form-group"><label for="title">Title</label><input id="title" name="title" type="text" required></div>
-    <div class="form-group"><label for="description">Description</label><textarea id="description" name="description" rows="4" required></textarea></div>
+    <div class="form-group"><label for="title">Title</label><input id="title" name="title" type="text" maxlength="100" required></div>
+    <div class="form-group"><label for="description">Description</label><textarea id="description" name="description" rows="4" maxlength="800" required></textarea></div>
     <button type="submit" class="btn btn-primary">Save Milestone</button>
   </form>
 </div>

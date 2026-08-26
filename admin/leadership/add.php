@@ -41,8 +41,8 @@ require __DIR__ . '/../../includes/admin_header.php';
   <form method="post" enctype="multipart/form-data" style="max-width:560px;">
     <?= csrf_field() ?>
     <div class="form-row">
-      <div class="form-group"><label for="full_name">Full Name</label><input id="full_name" name="full_name" type="text" required></div>
-      <div class="form-group"><label for="position">Position</label><input id="position" name="position" type="text" required></div>
+      <div class="form-group"><label for="full_name">Full Name</label><input id="full_name" name="full_name" type="text" maxlength="80" required></div>
+      <div class="form-group"><label for="position">Position</label><input id="position" name="position" type="text" maxlength="80" required></div>
     </div>
     <div class="form-row">
       <div class="form-group">
@@ -56,7 +56,7 @@ require __DIR__ . '/../../includes/admin_header.php';
       <div class="form-group"><label for="sort_order">Display Order</label><input id="sort_order" name="sort_order" type="number" value="0"></div>
     </div>
     <div class="form-group"><label for="photo">Photo</label><input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" data-preview="#preview"><img id="preview" style="display:none;max-width:160px;margin-top:10px;border-radius:50%;"></div>
-    <div class="form-group"><label for="biography">Biography</label><textarea id="biography" name="biography" rows="4"></textarea></div>
+    <div class="form-group"><label for="biography">Biography</label><textarea id="biography" name="biography" rows="4" maxlength="500"></textarea></div>
     <button type="submit" class="btn btn-primary">Save Profile</button>
   </form>
 </div>

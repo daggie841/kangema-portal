@@ -66,7 +66,7 @@ require __DIR__ . '/../../includes/admin_header.php';
   <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
   <form method="post" enctype="multipart/form-data">
     <?= csrf_field() ?>
-    <div class="form-group"><label for="title">Title</label><input id="title" name="title" type="text" required value="<?= e($_POST['title'] ?? '') ?>"></div>
+    <div class="form-group"><label for="title">Title</label><input id="title" name="title" type="text" maxlength="120" required value="<?= e($_POST['title'] ?? '') ?>"></div>
     <div class="form-row">
       <div class="form-group">
         <label for="category_id">Category</label>
@@ -89,10 +89,10 @@ require __DIR__ . '/../../includes/admin_header.php';
       </div>
     </div>
     <div class="form-group"><label for="featured_image">Featured Image</label><input id="featured_image" name="featured_image" type="file" accept="image/jpeg,image/png,image/webp" data-preview="#preview"><img id="preview" style="display:none;max-width:220px;margin-top:10px;border-radius:8px;"></div>
-    <div class="form-group"><label for="content">Content</label><textarea id="content" name="content" rows="10" required><?= e($_POST['content'] ?? '') ?></textarea></div>
+    <div class="form-group"><label for="content">Content</label><textarea id="content" name="content" rows="10" maxlength="5000" required><?= e($_POST['content'] ?? '') ?></textarea></div>
     <div class="form-row">
-      <div class="form-group"><label for="seo_title">SEO Title (optional)</label><input id="seo_title" name="seo_title" type="text"></div>
-      <div class="form-group"><label for="seo_description">SEO Description (optional)</label><input id="seo_description" name="seo_description" type="text"></div>
+      <div class="form-group"><label for="seo_title">SEO Title (optional)</label><input id="seo_title" name="seo_title" type="text" maxlength="70"></div>
+      <div class="form-group"><label for="seo_description">SEO Description (optional)</label><input id="seo_description" name="seo_description" type="text" maxlength="160"></div>
     </div>
     <button type="submit" class="btn btn-primary">Save Article</button>
   </form>

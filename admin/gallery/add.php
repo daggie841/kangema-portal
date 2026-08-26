@@ -50,7 +50,7 @@ require __DIR__ . '/../../includes/admin_header.php';
   <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
   <form method="post" enctype="multipart/form-data" style="max-width:520px;">
     <?= csrf_field() ?>
-    <div class="form-group"><label for="title">Title</label><input id="title" name="title" type="text" required></div>
+    <div class="form-group"><label for="title">Title</label><input id="title" name="title" type="text" maxlength="100" required></div>
     <div class="form-group">
       <label for="category_id">Category</label>
       <select id="category_id" name="category_id">
@@ -58,7 +58,7 @@ require __DIR__ . '/../../includes/admin_header.php';
         <?php foreach ($categories as $c): ?><option value="<?= (int) $c['id'] ?>"><?= e($c['name']) ?></option><?php endforeach; ?>
       </select>
     </div>
-    <div class="form-group"><label for="description">Description (optional)</label><input id="description" name="description" type="text"></div>
+    <div class="form-group"><label for="description">Description (optional)</label><input id="description" name="description" type="text" maxlength="120"></div>
     <div class="form-group"><label for="image">Image File</label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" required data-preview="#preview"><img id="preview" style="display:none;max-width:240px;margin-top:10px;border-radius:8px;"></div>
     <button type="submit" class="btn btn-primary">Upload</button>
   </form>

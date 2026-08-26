@@ -74,7 +74,7 @@ require __DIR__ . '/../../includes/admin_header.php';
   <form method="post" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <input type="hidden" name="id" value="<?= (int) $id ?>">
-    <div class="form-group"><label for="title">Title</label><input id="title" name="title" type="text" required value="<?= e($article['title']) ?>"></div>
+    <div class="form-group"><label for="title">Title</label><input id="title" name="title" type="text" maxlength="120" required value="<?= e($article['title']) ?>"></div>
     <div class="form-row">
       <div class="form-group">
         <label for="category_id">Category</label>
@@ -99,10 +99,10 @@ require __DIR__ . '/../../includes/admin_header.php';
       <?php if ($article['featured_image']): ?><img src="<?= e(upload_url($article['featured_image'])) ?>" style="max-width:220px;border-radius:8px;margin-bottom:10px;display:block;"><?php endif; ?>
       <input id="featured_image" name="featured_image" type="file" accept="image/jpeg,image/png,image/webp" data-preview="#preview"><img id="preview" style="display:none;max-width:220px;margin-top:10px;border-radius:8px;">
     </div>
-    <div class="form-group"><label for="content">Content</label><textarea id="content" name="content" rows="10" required><?= e($article['content']) ?></textarea></div>
+    <div class="form-group"><label for="content">Content</label><textarea id="content" name="content" rows="10" maxlength="5000" required><?= e($article['content']) ?></textarea></div>
     <div class="form-row">
-      <div class="form-group"><label for="seo_title">SEO Title (optional)</label><input id="seo_title" name="seo_title" type="text" value="<?= e($article['seo_title'] ?? '') ?>"></div>
-      <div class="form-group"><label for="seo_description">SEO Description (optional)</label><input id="seo_description" name="seo_description" type="text" value="<?= e($article['seo_description'] ?? '') ?>"></div>
+      <div class="form-group"><label for="seo_title">SEO Title (optional)</label><input id="seo_title" name="seo_title" type="text" maxlength="70" value="<?= e($article['seo_title'] ?? '') ?>"></div>
+      <div class="form-group"><label for="seo_description">SEO Description (optional)</label><input id="seo_description" name="seo_description" type="text" maxlength="160" value="<?= e($article['seo_description'] ?? '') ?>"></div>
     </div>
     <button type="submit" class="btn btn-primary">Update Article</button>
   </form>

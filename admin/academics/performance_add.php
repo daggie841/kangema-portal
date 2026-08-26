@@ -186,6 +186,7 @@ require __DIR__ . '/../../includes/admin_header.php';
         id="notes"
         name="notes"
         rows="3"
+        maxlength="300"
       ><?= e($_POST['notes'] ?? '') ?></textarea>
     </div>
 
