@@ -181,13 +181,27 @@ function handle_upload(string $inputName, string $subfolder, array $allowedTypes
         return null;
     }
 
-    $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-    $safeExt = preg_replace('/[^a-zA-Z0-9]/', '', $ext);
-    $newName = bin2hex(random_bytes(16)) . '.' . strtolower($safeExt);
+    $ext = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', pathinfo($file['name'], PATHINFO_EXTENSION)));
+    if ($ext === '') {
+        $ext = 'bin';
+    }
 
+    $base = pathinfo($file['name'], PATHINFO_FILENAME);
+    $base = trim(preg_replace('/[^a-zA-Z0-9]+/', '-', $base), '-');
+    if ($base === '') {
+        $base = bin2hex(random_bytes(6));
+    }
+    $base = substr($base, 0, 60);
+
+    $newName = $base . '.' . $ext;
     $destDir = UPLOAD_PATH . '/' . $subfolder;
+
     if (!is_dir($destDir)) {
-        mkdir($destDir, 0750, true);
+        mkdir($destDir, 0755, true);
+    }
+
+    if (file_exists($destDir . '/' . $newName)) {
+        $newName = $base . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
     }
     $destPath = $destDir . '/' . $newName;
 
