@@ -102,11 +102,11 @@ require __DIR__ . '/../includes/admin_header.php';
 <div class="admin-grid-2">
   <div class="panel">
     <div class="panel-head"><h3>News status</h3></div>
-    <canvas data-chart="doughnut" data-labels='<?= json_encode(['Published','Approved','Review','Draft','Archived']) ?>' data-values='<?= json_encode([$statusMap['published'],$statusMap['approved'],$statusMap['review'],$statusMap['draft'],$statusMap['archived']]) ?>' height="180"></canvas>
+    <div class="chart-box" style="height:240px;"><canvas data-chart="doughnut" data-labels='<?= json_encode(['Published','Approved','Review','Draft','Archived']) ?>' data-values='<?= json_encode([$statusMap['published'],$statusMap['approved'],$statusMap['review'],$statusMap['draft'],$statusMap['archived']]) ?>'></canvas></div>
   </div>
   <div class="panel">
     <div class="panel-head"><h3>Audit activity (last 7 days)</h3></div>
-    <canvas data-chart="line" data-label="Actions" data-labels='<?= json_encode($activityLabels) ?>' data-values='<?= json_encode($activityValues) ?>' height="110"></canvas>
+    <div class="chart-box" style="height:240px;"><canvas data-chart="line" data-label="Actions" data-labels='<?= json_encode($activityLabels) ?>' data-values='<?= json_encode($activityValues) ?>'></canvas></div>
   </div>
 </div>
 
