@@ -29,10 +29,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!$errors) {
             $photo = handle_upload('photo_path', 'students', ALLOWED_IMAGE_TYPES);
+            $photoPath = $photo ?: null;
             try {
                 db_query(
                     'INSERT INTO best_students (full_name, year, grade, points, course, photo_path, description, sort_order) VALUES (?,?,?,?,?,?,?,?)',
-                    [$fullName, $year, $grade, $points, $course ?: null, $photo, $description ?: null, $sortOrder]
+                    [$fullName, $year, $grade, $points, $course ?: null, $photoPath, $description ?: null, $sortOrder]
                 );
                 audit('create', 'best_students', (int) db()->lastInsertId(), "$fullName $year");
                 flash_set('success', 'Student added.');

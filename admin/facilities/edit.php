@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$errors) {
         $imagePath = $facility['cover_image'];
         $newImage = handle_upload('cover_image', 'facilities', ALLOWED_IMAGE_TYPES);
-        if ($newImage) $imagePath = UPLOAD_URL . '/' . $newImage;
+        if ($newImage) $imagePath = $newImage;
         try {
             db_query('UPDATE facilities SET name=?, description=?, status=?, cover_image=?, date_added=? WHERE id=?',
                 [$name, $description ?: null, $status, $imagePath, $dateAdded, $id]);

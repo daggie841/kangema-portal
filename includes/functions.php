@@ -210,5 +210,5 @@ function handle_upload(string $inputName, string $subfolder, array $allowedTypes
         return null;
     }
 
-    return $subfolder . '/' . $newName;
+    return UPLOAD_URL . '/' . $subfolder . '/' . $newName;
 }

@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$errors) {
         $imagePath = $event['featured_image'];
         $newImage = handle_upload('featured_image', 'news', ALLOWED_IMAGE_TYPES);
-        if ($newImage) $imagePath = UPLOAD_URL . '/' . $newImage;
+        if ($newImage) $imagePath = $newImage;
 
         try {
             db_query(

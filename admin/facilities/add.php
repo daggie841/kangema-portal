@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$errors) {
         $image = handle_upload('cover_image', 'facilities', ALLOWED_IMAGE_TYPES);
-        $imagePath = $image ? UPLOAD_URL . '/' . $image : null;
+        $imagePath = $image ?: null;
         try {
             db_query('INSERT INTO facilities (name, description, status, cover_image, date_added) VALUES (?,?,?,?,?)',
                 [$name, $description ?: null, $status, $imagePath, $dateAdded]);

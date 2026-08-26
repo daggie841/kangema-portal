@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$errors) {
         $photoPath = $leader['photo_path'];
         $newImage = handle_upload('photo', 'facilities', ALLOWED_IMAGE_TYPES);
-        if ($newImage) $photoPath = UPLOAD_URL . '/' . $newImage;
+        if ($newImage) $photoPath = $newImage;
         try {
             db_query('UPDATE leadership SET full_name=?, position=?, category=?, photo_path=?, biography=?, sort_order=?, is_active=? WHERE id=?',
                 [$name, $position, $category, $photoPath, $bio ?: null, $sortOrder, $isActive, $id]);

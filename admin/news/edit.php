@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $imagePath = $article['featured_image'];
         $newImage = handle_upload('featured_image', 'news', ALLOWED_IMAGE_TYPES);
         if ($newImage) {
-            $imagePath = UPLOAD_URL . '/' . $newImage;
+            $imagePath = $newImage;
         }
 
         try {

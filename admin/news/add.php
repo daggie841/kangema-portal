@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$errors) {
         $slug = slugify($title) . '-' . substr(bin2hex(random_bytes(3)), 0, 6);
         $image = handle_upload('featured_image', 'news', ALLOWED_IMAGE_TYPES);
-        $imagePath = $image ? UPLOAD_URL . '/' . $image : null;
+        $imagePath = $image ?: null;
 
         try {
             db_query(

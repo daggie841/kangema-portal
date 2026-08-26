@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $publishedAt = $doc['status'] === 'published' ? null : $doc['published_at']; // re-approval will re-stamp
                     db_query(
                         'UPDATE documents SET file_path=?, version=?, status=?, published_at=? WHERE id=?',
-                        [UPLOAD_URL . '/' . $newFile, $version, $status, $publishedAt, $id]
+                        [$newFile, $version, $status, $publishedAt, $id]
                     );
                     wf_transition('document', $id, 'reviewed', [], "New version v$version uploaded; re-review required.");
                     audit('upload_version', 'documents', $id, "v$version");

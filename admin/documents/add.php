@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                  VALUES (?, ?, ?, ?, 1, \'draft\', ?, ?, ?, ?)',
                 [
                     $title, $categoryId, current_user()['id'] ?? null,
-                    UPLOAD_URL . '/' . $filePath,
+                    $filePath,
                     $accessLevel, $description ?: null,
                     $reviewDate !== '' && strtotime($reviewDate) ? date('Y-m-d', strtotime($reviewDate)) : null,
                     $expiryDate !== '' && strtotime($expiryDate) ? date('Y-m-d', strtotime($expiryDate)) : null,

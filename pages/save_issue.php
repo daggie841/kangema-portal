@@ -40,7 +40,7 @@ try {
                 'INSERT INTO maintenance_reports (reference_code, source, reporter_name, reporter_phone, facility_id, location_text, title, description, photo_path, priority, ip_address)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [$ref, 'public', $name, $phone, $facilityId, $location, $title, $description,
-                 $photoPath ? UPLOAD_URL . '/' . $photoPath : null, $priority, $_SERVER['REMOTE_ADDR'] ?? null]
+                 $photoPath, $priority, $_SERVER['REMOTE_ADDR'] ?? null]
             );
             break;
         } catch (RuntimeException $e) {

@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 db_query(
                     'INSERT INTO fees_structure (form_level, year, term, amount, document_path) VALUES (?,?,?,?,?)',
-                    [$formLevel, $year, $term, $amount, $document ? UPLOAD_URL . '/' . $document : null]
+                    [$formLevel, $year, $term, $amount, $document]
                 );
                 audit('create', 'fees_structure', (int) db()->lastInsertId(), "Form {$formLevel} Y{$year} T{$term} = {$amount}");
                 flash_set('success', "Fee entry for Form {$formLevel}, Term {$term} of {$year} added.");

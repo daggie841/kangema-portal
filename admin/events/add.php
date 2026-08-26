@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$errors) {
         $image = handle_upload('featured_image', 'news', ALLOWED_IMAGE_TYPES);
-        $imagePath = $image ? UPLOAD_URL . '/' . $image : null;
+        $imagePath = $image ?: null;
         try {
             db_query(
                 'INSERT INTO events (name, description, event_date, start_time, end_time, venue, featured_image, registration_info) VALUES (?,?,?,?,?,?,?,?)',

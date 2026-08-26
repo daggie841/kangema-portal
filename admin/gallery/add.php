@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             db_query(
                 'INSERT INTO gallery (title, description, image_path, category_id, uploaded_by) VALUES (?,?,?,?,?)',
-                [$title, $description ?: null, UPLOAD_URL . '/' . $image, $categoryId, current_user()['id']]
+                [$title, $description ?: null, $image, $categoryId, current_user()['id']]
             );
             audit('create', 'gallery', (int) db()->lastInsertId(), $title);
             flash_set('success', 'Photo uploaded.');

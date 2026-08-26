@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $oldDocument = $fee['document_path'];
             $newPath = $fee['document_path'];
             if ($document) {
-                $newPath = UPLOAD_URL . '/' . $document;   // replaces any existing PDF
+                $newPath = $document;
             } elseif ($removeDocument) {
                 $newPath = null;
             }

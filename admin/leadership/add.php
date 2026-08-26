@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$errors) {
         $image = handle_upload('photo', 'facilities', ALLOWED_IMAGE_TYPES);
-        $photoPath = $image ? UPLOAD_URL . '/' . $image : null;
+        $photoPath = $image ?: null;
         try {
             db_query('INSERT INTO leadership (full_name, position, category, photo_path, biography, sort_order) VALUES (?,?,?,?,?,?)',
                 [$name, $position, $category, $photoPath, $bio ?: null, $sortOrder]);
