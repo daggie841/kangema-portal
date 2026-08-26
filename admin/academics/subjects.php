@@ -6,6 +6,38 @@ $pageTitle = 'Subjects';
 $activeSidebar = 'academics';
 $errors = [];
 
+$grades = ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'E'];
+
+$kcseSubjects = [
+    'English',
+    'Kiswahili',
+    'Mathematics',
+    'Biology',
+    'Chemistry',
+    'Physics',
+    'Computer Studies',
+    'Agriculture',
+    'Business Studies',
+    'Home Science',
+    'History',
+    'Geography',
+    'Christian Religious Education',
+    'Islamic Religious Education',
+    'Social Studies',
+    'Art & Design',
+    'Music',
+    'French',
+    'German',
+    'Arabic',
+    'Kenyan Sign Language',
+    'Aviation Technology',
+    'Building Construction',
+    'Electricity',
+    'Metal Work',
+    'Power Mechanics',
+    'Wood Work',
+];
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_csrf();
     $action = $_POST['action'] ?? '';
@@ -16,8 +48,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $meanGrade = clean($_POST['mean_grade'] ?? '');
         $trend = in_array($_POST['trend'] ?? '', ['up', 'stable', 'down'], true) ? $_POST['trend'] : 'stable';
 
-        if ($name === '' || $year < 1980 || $meanGrade === '') {
-            $errors[] = 'Please provide a subject name, year and mean grade.';
+        if ($name === '' || !in_array($name, $kcseSubjects, true) || $year < 1980 || $meanGrade === '' || !in_array($meanGrade, $grades, true)) {
+            $errors[] = 'Please select a valid subject name, year and mean grade.';
         } else {
             try {
                 db_query('INSERT INTO subjects (name, year, mean_grade, trend) VALUES (?,?,?,?)', [$name, $year, $meanGrade, $trend]);
@@ -110,8 +142,24 @@ require __DIR__ . '/../../includes/admin_header.php';
     <input type="hidden" name="action" value="add">
     <input type="hidden" name="year" value="<?= $selectedYear ?>">
     <div class="form-row">
-      <div class="form-group"><label for="name">Subject Name</label><input id="name" name="name" type="text" maxlength="60" required placeholder="e.g. Mathematics"></div>
-      <div class="form-group"><label for="mean_grade">Mean Grade</label><input id="mean_grade" name="mean_grade" type="text" maxlength="5" required placeholder="e.g. B+"></div>
+      <div class="form-group">
+        <label for="name">Subject Name</label>
+        <select id="name" name="name" required>
+          <option value="">-- Select Subject --</option>
+          <?php foreach ($kcseSubjects as $subj): ?>
+            <option value="<?= e($subj) ?>" <?= (($_POST['name'] ?? '') === $subj) ? 'selected' : '' ?>><?= e($subj) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="mean_grade">Mean Grade</label>
+        <select id="mean_grade" name="mean_grade" required>
+          <option value="">-- Select Grade --</option>
+          <?php foreach ($grades as $grade): ?>
+            <option value="<?= e($grade) ?>" <?= (($_POST['mean_grade'] ?? '') === $grade) ? 'selected' : '' ?>><?= e($grade) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
     </div>
     <div class="form-group">
       <label for="trend">Trend</label>
