@@ -68,6 +68,7 @@ function nav_class(string $key, string $active): string {
           </ul>
         </li>
         <li><a href="<?= url('/pages/news.php') ?>" class="<?= nav_class('news', $activeNav) ?>">News &amp; Events</a></li>
+        <li><a href="<?= url('/pages/blog.php') ?>" class="<?= nav_class('blog', $activeNav) ?>">Blog</a></li>
         <li class="has-dropdown">
           <a href="<?= url('/pages/facilities.php') ?>" class="<?= nav_class('more', $activeNav) ?>">More</a>
           <ul class="dropdown">

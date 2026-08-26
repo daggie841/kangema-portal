@@ -31,9 +31,14 @@ try {
     } else {
         $bestStudentsOther = [];
     }
+    $latestBlogs = db_query(
+        "SELECT b.id, b.title, b.slug, b.excerpt, b.featured_image, b.published_at, u.name AS author
+         FROM blogs b LEFT JOIN users u ON u.id = b.author_id
+         WHERE b.status = 'published' ORDER BY b.published_at DESC LIMIT 3"
+    )->fetchAll();
 } catch (Throwable $e) {
     khs_log('app', 'Homepage query failure: ' . $e->getMessage());
-    $performance = $latestNews = $upcomingEvents = $achievements = $facilities = $bestStudents = $bestStudentsOther = [];
+    $performance = $latestNews = $upcomingEvents = $achievements = $facilities = $bestStudents = $bestStudentsOther = $latestBlogs = [];
     $bestOtherYear = null;
 }
 
@@ -233,6 +238,33 @@ require __DIR__ . '/includes/header.php';
     </div>
   </div>
 </section>
+
+<?php if ($latestBlogs): ?>
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">From Our Blog</span><h2>Latest Stories</h2></div>
+    <div class="card-grid cols-3">
+      <?php foreach ($latestBlogs as $blog): ?>
+        <a href="<?= url('/pages/article.php?slug=' . urlencode($blog['slug'])) ?>" class="card" style="text-decoration:none;color:inherit;overflow:hidden;">
+          <div style="aspect-ratio:16/9;background:var(--color-surface-alt);overflow:hidden;">
+            <?php if ($blog['featured_image']): ?>
+              <img src="<?= e(upload_url($blog['featured_image'])) ?>" alt="<?= e($blog['title']) ?>" style="width:100%;height:100%;object-fit:cover;display:block;">
+            <?php else: ?>
+              <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><span style="font-size:2.5rem;">&#128221;</span></div>
+            <?php endif; ?>
+          </div>
+          <div style="padding:20px;">
+            <div style="font-size:0.8rem;color:var(--color-text-muted);margin-bottom:6px;"><?= e(format_date($blog['published_at'])) ?><?php if ($blog['author']): ?> &middot; <?= e($blog['author']) ?><?php endif; ?></div>
+            <h3 style="margin:0 0 8px;font-size:1.05rem;"><?= e($blog['title']) ?></h3>
+            <?php if ($blog['excerpt']): ?><p style="font-size:0.9rem;color:var(--color-text-muted);margin:0;"><?= e(mb_strimwidth($blog['excerpt'], 0, 120, '...')) ?></p><?php endif; ?>
+          </div>
+        </a>
+      <?php endforeach; ?>
+    </div>
+    <div class="text-center" style="margin-top:28px;"><a href="<?= url('/pages/blog.php') ?>" class="btn btn-ghost">Read More &rarr;</a></div>
+  </div>
+</section>
+<?php endif; ?>
 
 <section class="section section-primary">
   <div class="container card-grid cols-2" style="align-items:center;">

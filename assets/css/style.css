@@ -536,3 +536,26 @@ body.admin-body { background: var(--color-surface-alt); }
   .map-frame { height: 250px; }
   .form-panel { padding: 20px; }
 }
+
+/* =================== BLOG ARTICLE CONTENT =================== */
+.blog-content .blog-text {
+  font-size: 1.05rem;
+  line-height: 1.75;
+  margin-bottom: 20px;
+}
+.blog-content .blog-text p { margin-bottom: 14px; }
+.blog-content .blog-figure {
+  margin: 28px 0;
+  text-align: center;
+}
+.blog-content .blog-figure img {
+  width: 100%;
+  border-radius: var(--radius-md);
+  display: block;
+}
+.blog-content .blog-figure figcaption {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-top: 8px;
+  font-style: italic;
+}

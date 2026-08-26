@@ -535,4 +535,26 @@ CREATE TABLE best_students (
   INDEX idx_bs_year (year)
 ) ENGINE=InnoDB;
 
+-- ---------------------------------------------------------
+-- Blogs
+-- ---------------------------------------------------------
+CREATE TABLE blogs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(150) NOT NULL,
+  slug VARCHAR(180) NOT NULL UNIQUE,
+  excerpt VARCHAR(300) DEFAULT NULL,
+  content_blocks JSON DEFAULT NULL,
+  featured_image VARCHAR(255) DEFAULT NULL,
+  author_id INT DEFAULT NULL,
+  status ENUM('draft','published') DEFAULT 'draft',
+  seo_title VARCHAR(70) DEFAULT NULL,
+  seo_description VARCHAR(160) DEFAULT NULL,
+  published_at DATETIME DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_blogs_status (status),
+  INDEX idx_blogs_published (published_at)
+) ENGINE=InnoDB;
+
 SET FOREIGN_KEY_CHECKS = 1;

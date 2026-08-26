@@ -22,6 +22,7 @@ $ADMIN_NAV = [
     ['key' => 'dashboard', 'url' => '/admin/index.php', 'label' => 'Dashboard', 'roles' => '*'],
     ['label' => 'Website Content', 'items' => [
         ['key' => 'leadership', 'url' => '/admin/leadership/list.php', 'label' => 'History &amp; Leadership', 'roles' => ['content_manager', 'editor']],
+        ['key' => 'blogs', 'url' => '/admin/blogs/list.php', 'label' => 'Blog', 'roles' => ['content_manager', 'editor']],
     ]],
     ['label' => 'Academics', 'items' => [
         ['key' => 'academics', 'url' => '/admin/academics/performance_list.php', 'label' => 'KCSE Performance', 'roles' => ['academic_manager']],
