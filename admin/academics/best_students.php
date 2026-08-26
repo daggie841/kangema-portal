@@ -57,11 +57,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         redirect('/admin/academics/best_students.php?year=' . $year);
     }
+
+    if ($action === 'edit') {
+        $id = (int) ($_POST['id'] ?? 0);
+        $fullName = clean($_POST['full_name'] ?? '');
+        $year = (int) ($_POST['year'] ?? 0);
+        $grade = clean($_POST['grade'] ?? '');
+        $points = $_POST['points'] !== '' ? (float) $_POST['points'] : null;
+        $course = clean($_POST['course'] ?? '');
+        $description = clean($_POST['description'] ?? '');
+        $sortOrder = (int) ($_POST['sort_order'] ?? 0);
+        $removePhoto = !empty($_POST['remove_photo']);
+
+        if ($fullName === '' || $year < 1980 || $grade === '') {
+            $errors[] = 'Please provide a name, year and grade.';
+        } elseif (!in_array($grade, $grades, true)) {
+            $errors[] = 'Please select a valid grade.';
+        }
+
+        if (!$errors) {
+            $existing = db_query('SELECT photo_path FROM best_students WHERE id = ?', [$id])->fetch();
+            $photo = handle_upload('photo_path', 'students', ALLOWED_IMAGE_TYPES);
+            if (!$photo && $removePhoto) {
+                $photo = null;
+            } elseif (!$photo && $existing) {
+                $photo = $existing['photo_path'];
+            }
+            try {
+                db_query(
+                    'UPDATE best_students SET full_name=?, year=?, grade=?, points=?, course=?, photo_path=?, description=?, sort_order=? WHERE id=?',
+                    [$fullName, $year, $grade, $points, $course ?: null, $photo, $description ?: null, $sortOrder, $id]
+                );
+                audit('update', 'best_students', $id, "$fullName $year");
+                flash_set('success', 'Student updated.');
+                redirect('/admin/academics/best_students.php?year=' . $year);
+            } catch (Throwable $e) {
+                khs_log('database', 'Best student update failed: ' . $e->getMessage());
+                $errors[] = 'Could not update the record. The error has been logged.';
+            }
+        }
+    }
 }
 
 $years = db_query('SELECT DISTINCT year FROM best_students ORDER BY year DESC')->fetchAll();
 $selectedYear = (int) ($_GET['year'] ?? ($years[0]['year'] ?? date('Y')));
 $students = db_query('SELECT * FROM best_students WHERE year = ? ORDER BY sort_order, full_name', [$selectedYear])->fetchAll();
+
+$editStudent = null;
+if (!empty($_GET['edit'])) {
+    $editStudent = db_query('SELECT * FROM best_students WHERE id = ?', [(int) $_GET['edit']])->fetch();
+}
 
 require __DIR__ . '/../../includes/admin_header.php';
 ?>
@@ -94,6 +139,7 @@ require __DIR__ . '/../../includes/admin_header.php';
           <td data-label="Points"><?= $s['points'] !== null ? e(number_format($s['points'], 1)) : '—' ?></td>
           <td data-label="Course"><?= e($s['course'] ?: '—') ?></td>
           <td>
+            <a href="<?= url('/admin/academics/best_students.php?year=' . $selectedYear . '&edit=' . (int) $s['id']) ?>" style="font-size:0.88rem;font-weight:700;margin-right:10px;">Edit</a>
             <form method="post" style="display:inline;" onsubmit="return confirm('Delete this record?');">
               <?= csrf_field() ?>
               <input type="hidden" name="action" value="delete">
@@ -109,13 +155,14 @@ require __DIR__ . '/../../includes/admin_header.php';
   </div>
   <?php else: ?><p class="form-note">No best students for <?= $selectedYear ?> yet.</p><?php endif; ?>
 
-  <h3 style="font-size:1rem;margin-bottom:12px;">Add Student for <?= $selectedYear ?></h3>
+  <h3 style="font-size:1rem;margin-bottom:12px;"><?= $editStudent ? 'Edit Student' : 'Add Student for ' . $selectedYear ?></h3>
   <form method="post" enctype="multipart/form-data" style="max-width:640px;">
     <?= csrf_field() ?>
-    <input type="hidden" name="action" value="add">
+    <input type="hidden" name="action" value="<?= $editStudent ? 'edit' : 'add' ?>">
+    <?php if ($editStudent): ?><input type="hidden" name="id" value="<?= (int) $editStudent['id'] ?>"><?php endif; ?>
     <div class="form-row">
-      <div class="form-group"><label for="full_name">Full Name</label><input id="full_name" name="full_name" type="text" maxlength="100" required></div>
-      <div class="form-group"><label for="year">Year</label><input id="year" name="year" type="number" min="1980" max="2100" required value="<?= $selectedYear ?>"></div>
+      <div class="form-group"><label for="full_name">Full Name</label><input id="full_name" name="full_name" type="text" maxlength="100" required value="<?= e($editStudent['full_name'] ?? $_POST['full_name'] ?? '') ?>"></div>
+      <div class="form-group"><label for="year">Year</label><input id="year" name="year" type="number" min="1980" max="2100" required value="<?= e($editStudent['year'] ?? $selectedYear) ?>"></div>
     </div>
     <div class="form-row">
       <div class="form-group">
@@ -123,19 +170,33 @@ require __DIR__ . '/../../includes/admin_header.php';
         <select id="grade" name="grade" required>
           <option value="">-- Select --</option>
           <?php foreach ($grades as $g): ?>
-            <option value="<?= e($g) ?>"><?= e($g) ?></option>
+            <option value="<?= e($g) ?>" <?= (($editStudent['grade'] ?? $_POST['grade'] ?? '') === $g) ? 'selected' : '' ?>><?= e($g) ?></option>
           <?php endforeach; ?>
         </select>
       </div>
-      <div class="form-group"><label for="points">Points (optional)</label><input id="points" name="points" type="number" step="0.1" min="0" max="84" placeholder="e.g. 84.0"></div>
+      <div class="form-group"><label for="points">Points (optional)</label><input id="points" name="points" type="number" step="0.1" min="0" max="84" placeholder="e.g. 84.0" value="<?= e($editStudent['points'] ?? $_POST['points'] ?? '') ?>"></div>
     </div>
-    <div class="form-group"><label for="course">Course / University (optional)</label><input id="course" name="course" type="text" maxlength="120" placeholder="e.g. Medicine at UoN"></div>
-    <div class="form-group"><label for="description">Short Bio / Quote (optional)</label><textarea id="description" name="description" rows="3" maxlength="300"></textarea></div>
+    <div class="form-group"><label for="course">Course / University (optional)</label><input id="course" name="course" type="text" maxlength="120" placeholder="e.g. Medicine at UoN" value="<?= e($editStudent['course'] ?? $_POST['course'] ?? '') ?>"></div>
+    <div class="form-group"><label for="description">Short Bio / Quote (optional)</label><textarea id="description" name="description" rows="3" maxlength="300"><?= e($editStudent['description'] ?? $_POST['description'] ?? '') ?></textarea></div>
     <div class="form-row">
-      <div class="form-group"><label for="photo_path">Photo</label><input id="photo_path" name="photo_path" type="file" accept="image/jpeg,image/png,image/webp"></div>
-      <div class="form-group"><label for="sort_order">Display Order</label><input id="sort_order" name="sort_order" type="number" min="0" value="0"></div>
+      <div class="form-group">
+        <label for="photo_path">Photo<?= $editStudent && $editStudent['photo_path'] ? ' (leave blank to keep current)' : '' ?></label>
+        <?php if ($editStudent && $editStudent['photo_path']): ?>
+          <div style="margin-bottom:8px;display:flex;align-items:center;gap:10px;">
+            <img src="<?= e(upload_url($editStudent['photo_path'])) ?>" style="width:48px;height:48px;border-radius:50%;object-fit:cover;">
+            <label style="font-weight:400;color:var(--color-text-muted);font-size:0.85rem;display:flex;align-items:center;gap:6px;">
+              <input type="checkbox" name="remove_photo" value="1" style="width:auto;"> Remove photo
+            </label>
+          </div>
+        <?php endif; ?>
+        <input id="photo_path" name="photo_path" type="file" accept="image/jpeg,image/png,image/webp">
+      </div>
+      <div class="form-group"><label for="sort_order">Display Order</label><input id="sort_order" name="sort_order" type="number" min="0" value="<?= e($editStudent['sort_order'] ?? $_POST['sort_order'] ?? 0) ?>"></div>
     </div>
-    <button type="submit" class="btn btn-primary">Add Student</button>
+    <div style="display:flex;gap:10px;">
+      <button type="submit" class="btn btn-primary"><?= $editStudent ? 'Update Student' : 'Add Student' ?></button>
+      <?php if ($editStudent): ?><a href="<?= url('/admin/academics/best_students.php?year=' . $selectedYear) ?>" class="btn btn-ghost">Cancel</a><?php endif; ?>
+    </div>
   </form>
 </div>
 <?php require __DIR__ . '/../../includes/admin_footer.php'; ?>
