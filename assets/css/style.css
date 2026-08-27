@@ -165,20 +165,48 @@ button { font-family: inherit; cursor: pointer; }
 /* =================== HERO =================== */
 .hero {
   position: relative;
-  background: linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  display: flex;
+  align-items: center;
+  min-height: calc(100vh - var(--header-height));
+  padding: 48px 0;
+  background:
+    radial-gradient(ellipse at 85% 12%, rgba(201,151,44,0.22), transparent 55%),
+    radial-gradient(ellipse at 8% 92%, rgba(31,122,92,0.4), transparent 50%),
+    linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
   color: var(--color-text-inverse);
   overflow: hidden;
 }
-.hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; padding: 84px 0; }
-.hero-motto { color: var(--color-accent); font-family: var(--font-display); font-style: italic; font-size: 1.15rem; margin-bottom: 10px; }
-.hero h1 { color: var(--color-text-inverse); font-size: clamp(2.2rem, 4.2vw, 3.4rem); }
+.hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.hero::after {
+  content: ""; position: absolute; right: -140px; bottom: -140px; width: 360px; height: 360px;
+  border: 2px solid rgba(201,151,44,0.28); border-radius: 50%; pointer-events: none;
+}
+.hero-grid { position: relative; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+.hero-motto {
+  color: var(--color-accent); font-family: var(--font-display); font-style: italic; font-size: 1.15rem; margin-bottom: 12px;
+}
+.hero h1 { color: var(--color-text-inverse); font-size: clamp(2.2rem, 4.2vw, 3.4rem); margin-bottom: 16px; }
+.hero h1::after { content: ""; display: block; width: 72px; height: 4px; background: var(--color-accent); margin-top: 18px; border-radius: 2px; }
 .hero p.lead { color: var(--color-text-inverse-muted); font-size: 1.08rem; max-width: 46ch; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
 .hero-media {
-  border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg);
+  position: relative; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg);
   border: 6px solid rgba(255,255,255,0.12);
 }
-.hero-media img { width: 100%; height: 420px; object-fit: cover; }
+.hero-media::after {
+  content: ""; position: absolute; inset: 14px; border: 1px solid rgba(201,151,44,0.6);
+  border-radius: calc(var(--radius-lg) - 16px); pointer-events: none;
+}
+.hero-media img { width: 100%; height: 440px; object-fit: cover; display: block; filter: saturate(0.96) contrast(1.03); }
+.hero-grid > div { animation: heroFade 0.7s ease both; }
+.hero-grid > div:nth-child(2) { animation-delay: 0.15s; }
+@keyframes heroFade { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 .page-hero {
   background: linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
   color: var(--color-text-inverse); padding: 64px 0 48px; text-align: center;
@@ -482,8 +510,10 @@ body.admin-body { background: var(--color-surface-alt); }
 
 /* =================== RESPONSIVE =================== */
 @media (max-width: 1024px) {
-  .hero-grid { grid-template-columns: 1fr; padding: 56px 0; }
-  .hero-media img { height: 300px; }
+  .hero { min-height: auto; padding: 56px 0; }
+  .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+  .hero-media { max-width: 520px; margin: 0 auto; }
+  .hero-media img { height: 320px; }
   .stats-strip { grid-template-columns: repeat(2, 1fr); margin-top: 24px; }
   .cols-4 { grid-template-columns: repeat(2, 1fr); }
   .cols-3 { grid-template-columns: repeat(2, 1fr); }
@@ -528,9 +558,11 @@ body.admin-body { background: var(--color-surface-alt); }
   :root { --header-height: 70px; }
   .container { padding: 0 18px; }
   .section { padding: 48px 0; }
-  .hero-grid { padding: 52px 0; gap: 26px; }
+  .hero { padding: 44px 0; }
+  .hero-grid { padding: 0; gap: 26px; }
   .hero-media img { height: 230px; }
   .hero-media { border-width: 4px; }
+  .hero-media::after { inset: 10px; }
   .page-hero { padding: 42px 0 34px; }
   .stats-strip { margin-top: -30px; }
   .map-frame { height: 250px; }
