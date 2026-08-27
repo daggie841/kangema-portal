@@ -177,9 +177,11 @@ button { font-family: inherit; cursor: pointer; }
   border-bottom: 1px solid rgba(201,151,44,0.35);
   overflow: hidden;
   white-space: nowrap;
+  width: 100%;
 }
 .hero-marquee-track {
-  display: inline-flex;
+  display: flex;
+  width: max-content;
   white-space: nowrap;
   will-change: transform;
   animation: marqueeScroll 32s linear infinite;
@@ -191,6 +193,8 @@ button { font-family: inherit; cursor: pointer; }
   letter-spacing: 0.04em;
   color: rgba(255,255,255,0.92);
   padding-right: 64px;
+  flex-shrink: 0;
+  min-width: max-content;
 }
 .hero-marquee span strong {
   font-style: normal;
