@@ -21,11 +21,11 @@ try {
     $bestStudents = db_query(
         'SELECT full_name, year, grade, points, course, photo_path, description FROM best_students WHERE is_featured = 1 AND year = YEAR(CURDATE()) ORDER BY sort_order, full_name LIMIT 4'
     )->fetchAll();
-    $bestYears = db_query('SELECT DISTINCT year FROM best_students WHERE is_featured = 1 AND year != YEAR(CURDATE()) ORDER BY year DESC LIMIT 1')->fetchAll();
+    $bestYears = db_query('SELECT DISTINCT year FROM best_students WHERE is_featured = 1 AND year != YEAR(CURDATE()) ORDER BY year DESC')->fetchAll();
     $bestOtherYear = $bestYears[0]['year'] ?? null;
     if ($bestOtherYear) {
         $bestStudentsOther = db_query(
-            'SELECT full_name, year, grade, points, course, photo_path, description FROM best_students WHERE is_featured = 1 AND year = ? ORDER BY sort_order, full_name LIMIT 4',
+            'SELECT full_name, year, grade, points, course, photo_path, description FROM best_students WHERE is_featured = 1 AND year != YEAR(CURDATE()) ORDER BY year DESC, sort_order, full_name LIMIT 8',
             [$bestOtherYear]
         )->fetchAll();
     } else {
@@ -154,7 +154,7 @@ require __DIR__ . '/includes/header.php';
     </div>
     <?php if ($bestStudentsOther): ?>
     <div style="margin-top:32px;">
-      <div class="section-head" style="text-align:center;margin-bottom:20px;"><h2 style="font-size:1.1rem;">Previous Top Performers — <?= e($bestOtherYear) ?></h2></div>
+      <div class="section-head" style="text-align:center;margin-bottom:20px;"><h2 style="font-size:1.1rem;">Previous Top Performers</h2></div>
       <div class="top-performers-grid">
         <?php foreach ($bestStudentsOther as $bs): ?>
           <div style="text-align:center;">
@@ -166,7 +166,7 @@ require __DIR__ . '/includes/header.php';
               <?php endif; ?>
             </div>
             <h3 style="margin:12px 0 4px;font-size:0.9rem;"><?= e($bs['full_name']) ?></h3>
-            <div style="margin:0;"><span class="badge badge-success"><?= e($bs['grade']) ?></span><?php if ($bs['points'] !== null): ?><span style="margin-left:6px;color:var(--color-primary);font-weight:700;font-size:0.82rem;"><?= e(number_format($bs['points'], 1)) ?> pts</span><?php endif; ?></div>
+            <div style="margin:0;"><span class="badge badge-success"><?= e($bs['grade']) ?></span><?php if ($bs['points'] !== null): ?><span style="margin-left:6px;color:var(--color-primary);font-weight:700;font-size:0.82rem;"><?= e(number_format($bs['points'], 1)) ?> pts</span><?php endif; ?><div style="font-size:0.75rem;color:var(--color-text-muted);margin-top:4px;">Class of <?= e($bs['year']) ?></div></div>
             <?php if ($bs['course']): ?><p style="font-size:0.78rem;margin:6px 0 0;color:var(--color-text-muted);"><?= e($bs['course']) ?></p><?php endif; ?>
           </div>
         <?php endforeach; ?>
