@@ -48,6 +48,16 @@ require __DIR__ . '/includes/header.php';
 ?>
 
 <section class="hero">
+  <div class="hero-marquee" aria-hidden="true">
+    <div class="hero-marquee-track">
+      <?php for ($mi = 0; $mi < 4; $mi++): ?>
+        <span>&ldquo;<?= e(setting('school_motto', 'Discipline, Diligence, Distinction')) ?>&rdquo;</span>
+      <?php endfor; ?>
+      <?php for ($mi = 0; $mi < 4; $mi++): ?>
+        <span>&ldquo;<?= e(setting('school_motto', 'Discipline, Diligence, Distinction')) ?>&rdquo;</span>
+      <?php endfor; ?>
+    </div>
+  </div>
   <div class="container hero-grid">
     <div>
       <p class="hero-motto">&ldquo;<?= e(setting('school_motto', 'Discipline, Diligence, Distinction')) ?>&rdquo;</p>
