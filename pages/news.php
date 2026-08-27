@@ -10,14 +10,16 @@ try {
     $categories = db_query('SELECT id, name FROM news_categories ORDER BY name')->fetchAll();
     if ($categoryFilter) {
         $articles = db_query(
-            "SELECT n.title, n.slug, n.featured_image, n.published_at, c.name AS category
+            "SELECT n.title, n.slug, n.featured_image, n.published_at, c.name AS category,
+                    SUBSTRING(n.content, 1, 140) AS excerpt
              FROM news n LEFT JOIN news_categories c ON c.id = n.category_id
              WHERE n.status = 'published' AND c.name = ? ORDER BY n.published_at DESC",
             [$categoryFilter]
         )->fetchAll();
     } else {
         $articles = db_query(
-            "SELECT n.title, n.slug, n.featured_image, n.published_at, c.name AS category
+            "SELECT n.title, n.slug, n.featured_image, n.published_at, c.name AS category,
+                    SUBSTRING(n.content, 1, 140) AS excerpt
              FROM news n LEFT JOIN news_categories c ON c.id = n.category_id
              WHERE n.status = 'published' ORDER BY n.published_at DESC"
         )->fetchAll();
@@ -34,7 +36,7 @@ require __DIR__ . '/../includes/header.php';
     <h1>News &amp; Announcements</h1>
   </div>
 </section>
-<section class="section">
+<section class="section news-section">
   <div class="container">
     <div class="gallery-filters">
       <a href="<?= url('/pages/news.php') ?>" class="filter-chip <?= $categoryFilter === '' ? 'active' : '' ?>">All</a>
@@ -50,6 +52,8 @@ require __DIR__ . '/../includes/header.php';
           <div class="card-body">
             <span class="card-tag"><?= e($n['category'] ?? 'News') ?></span>
             <h3><a href="<?= url('/pages/article.php?slug=') ?><?= urlencode($n['slug']) ?>"><?= e($n['title']) ?></a></h3>
+            <p class="card-highlight"><?php $excerpt = rtrim($n['excerpt']); echo e($excerpt) . (mb_strlen($excerpt) >= 140 ? '&hellip;' : ''); ?></p>
+            <a class="card-link" href="<?= url('/pages/article.php?slug=') ?><?= urlencode($n['slug']) ?>">Read More</a>
             <div class="card-meta"><span><?= e(format_date($n['published_at'])) ?></span></div>
           </div>
         </div>
