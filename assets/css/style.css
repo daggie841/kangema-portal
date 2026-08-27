@@ -165,75 +165,29 @@ button { font-family: inherit; cursor: pointer; }
 /* =================== HERO =================== */
 .hero {
   position: relative;
-  display: flex;
-  align-items: center;
-  min-height: calc(100vh - var(--header-height));
-  padding: 48px 0;
-  background:
-    radial-gradient(ellipse at 85% 12%, rgba(201,151,44,0.22), transparent 55%),
-    radial-gradient(ellipse at 8% 92%, rgba(31,122,92,0.4), transparent 50%),
-    linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  background: linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
   color: var(--color-text-inverse);
   overflow: hidden;
 }
-.hero::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-.hero::after {
-  content: ""; position: absolute; right: -140px; bottom: -140px; width: 360px; height: 360px;
-  border: 2px solid rgba(201,151,44,0.28); border-radius: 50%; pointer-events: none;
-}
-.hero-grid {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 48px;
-  align-items: center;
-}
-.hero-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.hero-crest {
-  width: 116px; height: 116px; border-radius: 50%;
-  background: rgba(255,255,255,0.08);
-  border: 3px solid var(--color-accent);
-  padding: 7px; margin-bottom: 20px;
-}
-.hero-crest img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; display: block; }
-.hero-motto {
-  color: var(--color-accent); font-family: var(--font-display); font-style: italic; font-size: 1.15rem; margin-bottom: 12px;
-  max-width: 360px;
-}
-.hero h1 {
-  color: var(--color-text-inverse); font-size: clamp(2rem, 3.6vw, 3rem); margin-bottom: 16px;
-  max-width: 620px;
-}
-.hero h1::after { content: ""; display: block; width: 72px; height: 4px; background: var(--color-accent); margin: 18px auto 0; border-radius: 2px; }
-.hero p.lead {
-  color: var(--color-text-inverse-muted); font-size: 1.08rem; max-width: 52ch;
-}
-.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 28px; }
-.hero-actions .btn { white-space: nowrap; }
+.hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; padding: 84px 0; }
+.hero-motto { color: var(--color-accent); font-family: var(--font-display); font-style: italic; font-size: 1.15rem; margin-bottom: 10px; }
+.hero h1 { color: var(--color-text-inverse); font-size: clamp(2.2rem, 4.2vw, 3.4rem); }
+.hero p.lead { color: var(--color-text-inverse-muted); font-size: 1.08rem; max-width: 46ch; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
 .hero-media {
-  display: flex; align-items: center; justify-content: center;
-  -webkit-mask-image: radial-gradient(ellipse 100% 100% at 60% 50%, black 50%, transparent 82%);
-  mask-image: radial-gradient(ellipse 100% 100% at 60% 50%, black 50%, transparent 82%);
+  border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg);
+  border: 6px solid rgba(255,255,255,0.12);
 }
-.hero-media img { width: 100%; height: 480px; object-fit: contain; display: block; filter: drop-shadow(0 18px 40px rgba(0,0,0,0.35)); }
-.hero-crest, .hero-motto { animation: heroFade 0.7s ease both; }
-.hero h1 { animation: heroFade 0.7s ease 0.1s both; }
-.hero p.lead { animation: heroFade 0.7s ease 0.2s both; }
-.hero-actions { animation: heroFade 0.7s ease 0.3s both; }
-.hero-media { animation: heroMediaIn 1.1s ease 0.3s both; }
-@keyframes heroFade { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-@keyframes heroMediaIn { from { opacity: 0; transform: translateX(28px) scale(0.94); } to { opacity: 1; transform: none; } }
+.hero-media img { width: 100%; height: 420px; object-fit: cover; }
+.page-hero {
+  background: linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  color: var(--color-text-inverse); padding: 64px 0 48px; text-align: center;
+}
+.page-hero h1 { color: var(--color-text-inverse); font-size: clamp(1.9rem, 3.6vw, 2.8rem); }
+.page-hero p { color: var(--color-text-inverse-muted); max-width: 60ch; margin: 0 auto; }
+.breadcrumb { font-size: 0.85rem; color: var(--color-accent); margin-bottom: 12px; }
+.breadcrumb a { color: var(--color-text-inverse-muted); }
+.breadcrumb a:hover { color: var(--color-text-inverse); }
 .page-hero {
   background: linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
   color: var(--color-text-inverse); padding: 64px 0 48px; text-align: center;
@@ -537,10 +491,8 @@ body.admin-body { background: var(--color-surface-alt); }
 
 /* =================== RESPONSIVE =================== */
 @media (max-width: 1024px) {
-  .hero { min-height: auto; padding: 56px 0; }
-  .hero-grid { grid-template-columns: 1fr; gap: 32px; }
-  .hero-media { max-width: 380px; margin: 0 auto; }
-  .hero-media img { height: 320px; }
+  .hero-grid { grid-template-columns: 1fr; padding: 56px 0; }
+  .hero-media img { height: 300px; }
   .stats-strip { grid-template-columns: repeat(2, 1fr); margin-top: 24px; }
   .cols-4 { grid-template-columns: repeat(2, 1fr); }
   .cols-3 { grid-template-columns: repeat(2, 1fr); }
@@ -585,11 +537,9 @@ body.admin-body { background: var(--color-surface-alt); }
   :root { --header-height: 70px; }
   .container { padding: 0 18px; }
   .section { padding: 48px 0; }
-  .hero { padding: 36px 0; }
-  .hero-grid { gap: 0; }
-  .hero-actions { margin-top: 22px; gap: 8px; flex-wrap: nowrap; }
-  .hero-actions .btn { flex: 1 1 0; padding: 10px 6px; font-size: 0.78rem; text-align: center; }
-  .hero-crest { width: 92px; height: 92px; margin-bottom: 14px; }
+  .hero-grid { padding: 52px 0; gap: 26px; }
+  .hero-media img { height: 230px; }
+  .hero-media { border-width: 4px; }
   .page-hero { padding: 42px 0 34px; }
   .stats-strip { margin-top: -30px; }
   .map-frame { height: 250px; }

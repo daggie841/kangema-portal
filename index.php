@@ -49,8 +49,7 @@ require __DIR__ . '/includes/header.php';
 
 <section class="hero">
   <div class="container hero-grid">
-    <div class="hero-content">
-      <div class="hero-crest"><img src="uploads/logo.webp" alt="<?= e(setting('school_name')) ?> crest"></div>
+    <div>
       <p class="hero-motto">&ldquo;<?= e(setting('school_motto', 'Discipline, Diligence, Distinction')) ?>&rdquo;</p>
       <h1>Shaping principled leaders for Kenya and the world.</h1>
       <p class="lead"><?= e(setting('school_intro')) ?></p>
