@@ -75,6 +75,23 @@ require __DIR__ . '/includes/header.php';
 </div>
 
 <section class="section">
+  <div class="container" style="text-align:center;">
+    <div style="margin:0 auto;">
+      <div style="max-width:380px;margin:0 auto;">
+        <span class="eyebrow">Welcome to <?= e(setting('school_name')) ?></span>
+        <h2 style="margin-top:6px;">More than academic success</h2>
+      </div>
+      <div style="max-width:520px;margin:18px auto 0;">
+        <p style="font-size:1.1rem;font-family:var(--font-display);font-style:italic;color:var(--color-primary);">At Kangema High School, we believe education is more than academic success &mdash;</p>
+      </div>
+      <div style="max-width:680px;margin:0 auto 0;">
+        <p>it is about developing confident, disciplined, responsible, and innovative young people prepared to make a meaningful impact in the world.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
   <div class="container">
     <div class="card-grid cols-2" style="align-items:center;">
       <div>
