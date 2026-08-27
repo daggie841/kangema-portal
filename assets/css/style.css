@@ -537,6 +537,17 @@ body.admin-body { background: var(--color-surface-alt); }
   .form-panel { padding: 20px; }
 }
 
+/* =================== TOP PERFORMERS GRID =================== */
+.top-performers-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px 20px;
+  align-items: start;
+}
+@media (max-width: 768px) {
+  .top-performers-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
 /* =================== BLOG ARTICLE CONTENT =================== */
 .blog-content .blog-text {
   font-size: 1.05rem;
