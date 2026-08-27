@@ -48,26 +48,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $blockExisting = $_POST['block_existing'] ?? [];
     $contentBlocks = [];
 
-    $i = 0;
-    foreach ($blockTypes as $bType) {
+    foreach ($blockTypes as $bidx => $bType) {
         if ($bType === 'text') {
-            $text = trim($blockTexts[$i] ?? '');
+            $text = trim($blockTexts[$bidx] ?? '');
             if ($text !== '') {
                 $contentBlocks[] = ['type' => 'text', 'content' => $text];
             }
         } elseif ($bType === 'image') {
-            $inputName = 'block_img_' . $i;
+            $inputName = 'block_img_' . $bidx;
             $imgPath = handle_upload($inputName, 'blogs', ALLOWED_IMAGE_TYPES);
-            if (!$imgPath && !empty($blockExisting[$i])) {
-                $imgPath = $blockExisting[$i];
+            if (!$imgPath && !empty($blockExisting[$bidx])) {
+                $imgPath = $blockExisting[$bidx];
             }
             if ($imgPath) {
-                $alt = clean($blockAlts[$i] ?? '');
-                $caption = clean($blockCaptions[$i] ?? '');
+                $alt = clean($blockAlts[$bidx] ?? '');
+                $caption = clean($blockCaptions[$bidx] ?? '');
                 $contentBlocks[] = ['type' => 'image', 'src' => $imgPath, 'alt' => $alt, 'caption' => $caption];
             }
         }
-        $i++;
     }
 
     if (empty($contentBlocks) && !$featuredImage) {
@@ -190,13 +188,20 @@ function switchBlock(sel, idx) {
   const row = sel.closest('.block-row');
   const type = sel.value;
   const data = {content: '', src: '', alt: '', caption: ''};
+  let existingPath = '';
   row.querySelectorAll('textarea,input[type=text]').forEach(function(el) {
     if (el.name.indexOf('block_text') !== -1) data.content = el.value;
     if (el.name.indexOf('block_alt') !== -1) data.alt = el.value;
     if (el.name.indexOf('block_caption') !== -1) data.caption = el.value;
   });
+  const hidden = row.querySelector('input[name^="block_existing"]');
+  if (hidden && hidden.value) existingPath = hidden.value;
+  if (!data.src) {
+    const prev = row.querySelector('img.img-preview');
+    if (prev && prev.src) data.src = prev.src;
+  }
   removeBlock(row.querySelector('.block-actions button:last-child'));
-  addBlock(type, data);
+  addBlock(type, data, existingPath);
 }
 function removeBlock(btn) {
   btn.closest('.block-row').remove();

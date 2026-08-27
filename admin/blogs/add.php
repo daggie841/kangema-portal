@@ -25,26 +25,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $blockTexts = $_POST['block_text'] ?? [];
     $blockAlts = $_POST['block_alt'] ?? [];
     $blockCaptions = $_POST['block_caption'] ?? [];
-    $blockIds = $_POST['block_id'] ?? [];
     $contentBlocks = [];
 
-    $i = 0;
-    foreach ($blockTypes as $bType) {
+    foreach ($blockTypes as $bidx => $bType) {
         if ($bType === 'text') {
-            $text = trim($blockTexts[$i] ?? '');
+            $text = trim($blockTexts[$bidx] ?? '');
             if ($text !== '') {
                 $contentBlocks[] = ['type' => 'text', 'content' => $text];
             }
         } elseif ($bType === 'image') {
-            $inputName = 'block_img_' . $i;
+            $inputName = 'block_img_' . $bidx;
             $imgPath = handle_upload($inputName, 'blogs', ALLOWED_IMAGE_TYPES);
             if ($imgPath) {
-                $alt = clean($blockAlts[$i] ?? '');
-                $caption = clean($blockCaptions[$i] ?? '');
+                $alt = clean($blockAlts[$bidx] ?? '');
+                $caption = clean($blockCaptions[$bidx] ?? '');
                 $contentBlocks[] = ['type' => 'image', 'src' => $imgPath, 'alt' => $alt, 'caption' => $caption];
             }
         }
-        $i++;
     }
 
     if (empty($contentBlocks) && !$featuredImage) {
