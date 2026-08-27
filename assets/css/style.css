@@ -577,6 +577,28 @@ body.admin-body { background: var(--color-surface-alt); }
 }
 .best-card > div:last-child { display: flex; flex-direction: column; align-items: center; }
 
+/* best students list page: horizontal card, stacks on phone */
+.best-card-horiz {
+  display: flex;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  min-height: 190px;
+}
+.best-card-media-horiz {
+  width: 200px;
+  min-width: 200px;
+  flex-shrink: 0;
+  background: var(--color-surface-alt);
+}
+.best-card-media-horiz img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+@media (max-width: 640px) {
+  .best-card-horiz { flex-direction: column; min-height: 0; }
+  .best-card-media-horiz { width: 100%; min-width: 0; height: 240px; }
+  .best-card-horiz > div:last-child { text-align: center; align-items: center; }
+}
+
 /* =================== BLOG ARTICLE CONTENT =================== */
 .blog-content .blog-text {
   font-size: 1.05rem;
