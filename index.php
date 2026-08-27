@@ -49,18 +49,14 @@ require __DIR__ . '/includes/header.php';
 
 <section class="hero">
   <div class="container hero-grid">
-    <div>
-      <p class="hero-motto">&ldquo;<?= e(setting('school_motto', 'Discipline, Diligence, Distinction')) ?>&rdquo;</p>
-      <h1>Shaping principled leaders for Kenya and the world.</h1>
-      <p class="lead"><?= e(setting('school_intro')) ?></p>
-      <div class="hero-actions">
-        <a href="<?= url('/pages/about.php') ?>" class="btn btn-primary">About the School</a>
-        <a href="<?= url('/pages/academics.php') ?>" class="btn btn-outline">Academic Performance</a>
-        <a href="<?= url('/pages/contact.php') ?>" class="btn btn-outline">Contact Us</a>
-      </div>
-    </div>
-    <div class="hero-media">
-      <img src="uploads/logo.webp" alt="Students at Kangema High School">
+    <div class="hero-crest"><img src="uploads/logo.webp" alt="<?= e(setting('school_name')) ?> crest"></div>
+    <p class="hero-motto">&ldquo;<?= e(setting('school_motto', 'Discipline, Diligence, Distinction')) ?>&rdquo;</p>
+    <h1>Shaping principled leaders for Kenya and the world.</h1>
+    <p class="lead"><?= e(setting('school_intro')) ?></p>
+    <div class="hero-actions">
+      <a href="<?= url('/pages/about.php') ?>" class="btn btn-primary">About the School</a>
+      <a href="<?= url('/pages/academics.php') ?>" class="btn btn-outline">Academic Performance</a>
+      <a href="<?= url('/pages/contact.php') ?>" class="btn btn-outline">Contact Us</a>
     </div>
   </div>
 </section>
@@ -75,23 +71,17 @@ require __DIR__ . '/includes/header.php';
 </div>
 
 <section class="section">
-  <div class="container" style="max-width:840px;text-align:center;">
-    <div style="margin:0 auto;">
-      <div style="max-width:420px;margin:0 auto;">
+  <div class="container">
+    <div class="card-grid cols-2" style="align-items:center;">
+      <div>
         <span class="eyebrow">Principal&rsquo;s Welcome</span>
-        <h2 style="margin-top:6px;">A community built on discipline and purpose</h2>
-      </div>
-      <div style="max-width:600px;margin:18px auto 0;">
+        <h2>A community built on discipline and purpose</h2>
         <p><?= nl2br(e(setting('principal_welcome'))) ?></p>
+        <p style="font-family:var(--font-display);font-style:italic;color:var(--color-primary);">&mdash; The Principal, <?= e(setting('school_name')) ?></p>
+        <a href="<?= url('/pages/leadership.php') ?>" class="card-link">Meet our leadership team &rarr;</a>
       </div>
-      <div style="max-width:680px;margin:26px auto 0;">
-        <div class="card" style="padding:0;overflow:hidden;">
-          <div class="card-media"><img src="uploads/principal.webp" alt="Principal"></div>
-        </div>
-      </div>
-      <div style="margin-top:22px;">
-        <p style="font-family:var(--font-display);font-style:italic;color:var(--color-primary);margin:0;">&mdash; The Principal, <?= e(setting('school_name')) ?></p>
-        <a href="<?= url('/pages/leadership.php') ?>" class="card-link" style="margin-top:10px;display:inline-block;">Meet our leadership team &rarr;</a>
+      <div class="card">
+        <div class="card-media"><img src="uploads/principal.webp" alt="Principal"></div>
       </div>
     </div>
   </div>
