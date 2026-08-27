@@ -540,6 +540,8 @@ body.admin-body { background: var(--color-surface-alt); }
   .hero-grid { padding: 52px 0; gap: 26px; }
   .hero-media img { height: 230px; }
   .hero-media { border-width: 4px; }
+  .hero-actions { margin-top: 22px; gap: 8px; flex-wrap: nowrap; }
+  .hero-actions .btn { flex: 1 1 0; padding: 10px 6px; font-size: 0.78rem; text-align: center; white-space: nowrap; }
   .page-hero { padding: 42px 0 34px; }
   .stats-strip { margin-top: -30px; }
   .map-frame { height: 250px; }
