@@ -554,8 +554,8 @@ body.admin-body { background: var(--color-surface-alt); }
   :root { --header-height: 70px; }
   .container { padding: 0 18px; }
   .section { padding: 48px 0; }
-  .hero { padding: 44px 0; }
-  .hero-grid { padding: 0; gap: 26px; }
+  .hero { padding: 36px 0; }
+  .hero-media { max-width: none; margin: 0 -18px; border-radius: 0; border-left: none; border-right: none; border-bottom: none; }
   .hero-media img { height: 230px; }
   .hero-media { border-width: 4px; }
   .page-hero { padding: 42px 0 34px; }
