@@ -134,12 +134,12 @@ require __DIR__ . '/includes/header.php';
     <div class="section-head" style="text-align:center;"><span class="eyebrow">Excellence</span><h2>Best KCSE Students — <?= date('Y') ?></h2></div>
     <div style="display:grid;gap:16px;">
       <?php foreach ($bestStudents as $bs): ?>
-        <div style="display:flex;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);overflow:hidden;min-height:200px;">
-          <div style="width:200px;min-width:200px;flex-shrink:0;background:var(--color-surface-alt);">
+        <div class="best-card">
+          <div class="best-card-media">
             <?php if ($bs['photo_path']): ?>
-              <img src="<?= e(upload_url($bs['photo_path'])) ?>" alt="<?= e($bs['full_name']) ?>" style="width:100%;height:100%;object-fit:cover;display:block;">
+              <img src="<?= e(upload_url($bs['photo_path'])) ?>" alt="<?= e($bs['full_name']) ?>">
             <?php else: ?>
-              <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><span style="font-size:3.5rem;">&#127891;</span></div>
+              <div class="fallback"><span style="font-size:3.5rem;">&#127891;</span></div>
             <?php endif; ?>
           </div>
           <div style="padding:24px 28px;flex:1;display:flex;flex-direction:column;justify-content:center;">
