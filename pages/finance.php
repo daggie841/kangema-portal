@@ -58,7 +58,7 @@ require __DIR__ . '/../includes/header.php';
   <div class="container">
     <div class="section-head"><span class="eyebrow">Fees Structure</span><h2>Search fees by year &amp; term</h2></div>
 
-    <form method="get" class="form-row" style="align-items:flex-end;max-width:640px;margin-bottom:28px;">
+    <form method="get" class="fees-search">
       <div class="form-group">
         <label for="year">Year</label>
         <select id="year" name="year">
@@ -72,7 +72,7 @@ require __DIR__ . '/../includes/header.php';
           <?php foreach ([1, 2, 3] as $t): ?><option value="<?= $t ?>" <?= $searchTerm === $t ? 'selected' : '' ?>>Term <?= $t ?></option><?php endforeach; ?>
         </select>
       </div>
-      <button type="submit" class="btn btn-primary" style="margin-bottom:22px;">Search</button>
+      <button type="submit" class="btn btn-primary">Search</button>
     </form>
 
     <?php if ($fees): ?>

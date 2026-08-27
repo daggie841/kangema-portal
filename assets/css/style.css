@@ -389,6 +389,16 @@ table.data-table { width: 100%; border-collapse: collapse; min-width: 560px; }
 /* =================== FORMS =================== */
 .form-panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 30px; box-shadow: var(--shadow-sm); }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.fees-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: flex-end;
+  max-width: 640px;
+  margin-bottom: 28px;
+}
+.fees-search .form-group { flex: 1 1 180px; margin-bottom: 0; }
+.fees-search .btn { flex: 0 1 140px; }
 .form-group { margin-bottom: 18px; }
 .form-group label { display: block; font-weight: 700; font-size: 0.85rem; color: var(--color-primary); margin-bottom: 6px; }
 .form-group input, .form-group select, .form-group textarea {
