@@ -51,16 +51,15 @@ require __DIR__ . '/includes/header.php';
   <div class="hero-marquee" aria-hidden="true">
     <div class="hero-marquee-track">
       <?php for ($mi = 0; $mi < 4; $mi++): ?>
-        <span>&ldquo;<?= e(setting('school_motto', 'Discipline, Diligence, Distinction')) ?>&rdquo;</span>
+        <span class="marquee-item"><strong>Motto:</strong> &ldquo;<?= e(setting('school_motto', 'Discipline, Diligence, Distinction')) ?>&rdquo;</span>
       <?php endfor; ?>
       <?php for ($mi = 0; $mi < 4; $mi++): ?>
-        <span>&ldquo;<?= e(setting('school_motto', 'Discipline, Diligence, Distinction')) ?>&rdquo;</span>
+        <span class="marquee-item"><strong>Motto:</strong> &ldquo;<?= e(setting('school_motto', 'Discipline, Diligence, Distinction')) ?>&rdquo;</span>
       <?php endfor; ?>
     </div>
   </div>
   <div class="container hero-grid">
     <div>
-      <p class="hero-motto">&ldquo;<?= e(setting('school_motto', 'Discipline, Diligence, Distinction')) ?>&rdquo;</p>
       <h1>Shaping principled leaders for Kenya and the world.</h1>
       <p class="lead"><?= e(setting('school_intro')) ?></p>
       <div class="hero-actions">

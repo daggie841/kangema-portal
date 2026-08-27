@@ -192,6 +192,15 @@ button { font-family: inherit; cursor: pointer; }
   color: rgba(255,255,255,0.92);
   padding-right: 64px;
 }
+.hero-marquee span strong {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--color-accent);
+  font-family: var(--font-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
 @keyframes marqueeScroll {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
@@ -200,7 +209,6 @@ button { font-family: inherit; cursor: pointer; }
   .hero-marquee-track { animation: none; }
 }
 .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; padding: 84px 0; }
-.hero-motto { color: var(--color-accent); font-family: var(--font-display); font-style: italic; font-size: 1.15rem; margin-bottom: 10px; }
 .hero h1 { color: var(--color-text-inverse); font-size: clamp(2.2rem, 4.2vw, 3.4rem); }
 .hero p.lead { color: var(--color-text-inverse-muted); font-size: 1.08rem; max-width: 46ch; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
