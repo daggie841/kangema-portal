@@ -195,6 +195,7 @@ button { font-family: inherit; cursor: pointer; }
 .hero h1::after { content: ""; display: block; width: 72px; height: 4px; background: var(--color-accent); margin-top: 18px; border-radius: 2px; }
 .hero p.lead { color: var(--color-text-inverse-muted); font-size: 1.08rem; max-width: 46ch; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+.hero-actions .btn { white-space: nowrap; }
 .hero-media {
   border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg);
   border: 6px solid rgba(255,255,255,0.12);
@@ -556,6 +557,8 @@ body.admin-body { background: var(--color-surface-alt); }
   .section { padding: 48px 0; }
   .hero { padding: 36px 0; }
   .hero-grid { gap: 26px; }
+  .hero-actions { margin-top: 22px; gap: 8px; flex-wrap: nowrap; }
+  .hero-actions .btn { flex: 1 1 0; padding: 10px 6px; font-size: 0.78rem; text-align: center; }
   .hero-media { max-width: none; margin: 0 -18px; border-radius: 0; border-left: none; border-right: none; border-bottom: none; }
   .hero-media img { height: 230px; }
   .hero-media { border-width: 4px; }
