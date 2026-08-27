@@ -555,6 +555,7 @@ body.admin-body { background: var(--color-surface-alt); }
   .container { padding: 0 18px; }
   .section { padding: 48px 0; }
   .hero { padding: 36px 0; }
+  .hero-grid { gap: 26px; }
   .hero-media { max-width: none; margin: 0 -18px; border-radius: 0; border-left: none; border-right: none; border-bottom: none; }
   .hero-media img { height: 230px; }
   .hero-media { border-width: 4px; }
