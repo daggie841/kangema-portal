@@ -139,10 +139,10 @@ require __DIR__ . '/includes/header.php';
             <?php if ($bs['photo_path']): ?>
               <img src="<?= e(upload_url($bs['photo_path'])) ?>" alt="<?= e($bs['full_name']) ?>">
             <?php else: ?>
-              <div class="fallback"><span style="font-size:3.5rem;">&#127891;</span></div>
+              <div class="fallback"><span style="font-size:3rem;">&#127891;</span></div>
             <?php endif; ?>
           </div>
-          <div style="padding:24px 28px;flex:1;display:flex;flex-direction:column;justify-content:center;">
+          <div style="padding:16px 0 0;">
             <h3 style="margin:0;font-size:1.1rem;"><?= e($bs['full_name']) ?></h3>
             <div style="margin:8px 0 6px;"><span class="badge badge-success" style="font-size:0.9rem;"><?= e($bs['grade']) ?></span><?php if ($bs['points'] !== null): ?><span style="margin-left:8px;color:var(--color-primary);font-weight:700;"><?= e(number_format($bs['points'], 1)) ?> points</span><?php endif; ?></div>
             <?php if ($bs['course']): ?><p style="font-size:0.9rem;margin:4px 0 0;color:var(--color-text-muted);">&#127891; <?= e($bs['course']) ?></p><?php endif; ?>
