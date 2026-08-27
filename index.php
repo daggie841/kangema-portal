@@ -75,17 +75,23 @@ require __DIR__ . '/includes/header.php';
 </div>
 
 <section class="section">
-  <div class="container">
-    <div class="card-grid cols-2" style="align-items:center;">
-      <div>
+  <div class="container" style="max-width:840px;text-align:center;">
+    <div style="margin:0 auto;">
+      <div style="max-width:420px;margin:0 auto;">
         <span class="eyebrow">Principal&rsquo;s Welcome</span>
-        <h2>A community built on discipline and purpose</h2>
-        <p><?= nl2br(e(setting('principal_welcome'))) ?></p>
-        <p style="font-family:var(--font-display);font-style:italic;color:var(--color-primary);">&mdash; The Principal, <?= e(setting('school_name')) ?></p>
-        <a href="<?= url('/pages/leadership.php') ?>" class="card-link">Meet our leadership team &rarr;</a>
+        <h2 style="margin-top:6px;">A community built on discipline and purpose</h2>
       </div>
-      <div class="card">
-        <div class="card-media"><img src="uploads/principal.webp" alt="Principal"></div>
+      <div style="max-width:600px;margin:18px auto 0;">
+        <p><?= nl2br(e(setting('principal_welcome'))) ?></p>
+      </div>
+      <div style="max-width:680px;margin:26px auto 0;">
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div class="card-media"><img src="uploads/principal.webp" alt="Principal"></div>
+        </div>
+      </div>
+      <div style="margin-top:22px;">
+        <p style="font-family:var(--font-display);font-style:italic;color:var(--color-primary);margin:0;">&mdash; The Principal, <?= e(setting('school_name')) ?></p>
+        <a href="<?= url('/pages/leadership.php') ?>" class="card-link" style="margin-top:10px;display:inline-block;">Meet our leadership team &rarr;</a>
       </div>
     </div>
   </div>
