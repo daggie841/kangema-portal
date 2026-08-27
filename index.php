@@ -49,14 +49,19 @@ require __DIR__ . '/includes/header.php';
 
 <section class="hero">
   <div class="container hero-grid">
-    <div class="hero-crest"><img src="uploads/logo.webp" alt="<?= e(setting('school_name')) ?> crest"></div>
-    <p class="hero-motto">&ldquo;<?= e(setting('school_motto', 'Discipline, Diligence, Distinction')) ?>&rdquo;</p>
-    <h1>Shaping principled leaders for Kenya and the world.</h1>
-    <p class="lead"><?= e(setting('school_intro')) ?></p>
-    <div class="hero-actions">
-      <a href="<?= url('/pages/about.php') ?>" class="btn btn-primary">About the School</a>
-      <a href="<?= url('/pages/academics.php') ?>" class="btn btn-outline">Academic Performance</a>
-      <a href="<?= url('/pages/contact.php') ?>" class="btn btn-outline">Contact Us</a>
+    <div class="hero-content">
+      <div class="hero-crest"><img src="uploads/logo.webp" alt="<?= e(setting('school_name')) ?> crest"></div>
+      <p class="hero-motto">&ldquo;<?= e(setting('school_motto', 'Discipline, Diligence, Distinction')) ?>&rdquo;</p>
+      <h1>Shaping principled leaders for Kenya and the world.</h1>
+      <p class="lead"><?= e(setting('school_intro')) ?></p>
+      <div class="hero-actions">
+        <a href="<?= url('/pages/about.php') ?>" class="btn btn-primary">About the School</a>
+        <a href="<?= url('/pages/academics.php') ?>" class="btn btn-outline">Academic Performance</a>
+        <a href="<?= url('/pages/contact.php') ?>" class="btn btn-outline">Contact Us</a>
+      </div>
+    </div>
+    <div class="hero-media">
+      <img src="uploads/logo.webp" alt="Students at Kangema High School">
     </div>
   </div>
 </section>
