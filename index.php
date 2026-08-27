@@ -153,23 +153,21 @@ require __DIR__ . '/includes/header.php';
       <?php endforeach; ?>
     </div>
     <?php if ($bestStudentsOther): ?>
-    <div style="margin-top:28px;">
-      <div class="section-head" style="text-align:center;margin-bottom:16px;"><h2 style="font-size:1.1rem;">Best KCSE Students — <?= e($bestOtherYear) ?></h2></div>
-      <div style="display:grid;gap:16px;">
+    <div style="margin-top:32px;">
+      <div class="section-head" style="text-align:center;margin-bottom:20px;"><h2 style="font-size:1.1rem;">Previous Top Performers — <?= e($bestOtherYear) ?></h2></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:20px;align-items:start;">
         <?php foreach ($bestStudentsOther as $bs): ?>
-          <div style="display:flex;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);overflow:hidden;min-height:180px;">
-            <div style="width:180px;min-width:180px;flex-shrink:0;background:var(--color-surface-alt);">
+          <div style="text-align:center;">
+            <div style="width:100%;aspect-ratio:1/1;border-radius:50%;overflow:hidden;border:3px solid var(--color-accent);background:var(--color-surface-alt);margin:0 auto;">
               <?php if ($bs['photo_path']): ?>
-                <img src="<?= e(upload_url($bs['photo_path'])) ?>" alt="<?= e($bs['full_name']) ?>" style="width:100%;height:100%;object-fit:cover;display:block;">
+                <img src="<?= e(upload_url($bs['photo_path'])) ?>" alt="<?= e($bs['full_name']) ?>" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block;">
               <?php else: ?>
-                <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><span style="font-size:3rem;">&#127891;</span></div>
+                <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><span style="font-size:2.6rem;">&#127891;</span></div>
               <?php endif; ?>
             </div>
-            <div style="padding:20px 24px;flex:1;display:flex;flex-direction:column;justify-content:center;">
-              <h3 style="margin:0;font-size:1rem;"><?= e($bs['full_name']) ?></h3>
-              <div style="margin:6px 0;"><span class="badge badge-success"><?= e($bs['grade']) ?></span><?php if ($bs['points'] !== null): ?><span style="margin-left:6px;color:var(--color-primary);font-weight:700;font-size:0.88rem;"><?= e(number_format($bs['points'], 1)) ?> pts</span><?php endif; ?></div>
-              <?php if ($bs['course']): ?><p style="font-size:0.85rem;margin:4px 0 0;color:var(--color-text-muted);"><?= e($bs['course']) ?></p><?php endif; ?>
-            </div>
+            <h3 style="margin:12px 0 4px;font-size:0.95rem;"><?= e($bs['full_name']) ?></h3>
+            <div style="margin:0;"><span class="badge badge-success"><?= e($bs['grade']) ?></span><?php if ($bs['points'] !== null): ?><span style="margin-left:6px;color:var(--color-primary);font-weight:700;font-size:0.85rem;"><?= e(number_format($bs['points'], 1)) ?> pts</span><?php endif; ?></div>
+            <?php if ($bs['course']): ?><p style="font-size:0.8rem;margin:6px 0 0;color:var(--color-text-muted);"><?= e($bs['course']) ?></p><?php endif; ?>
           </div>
         <?php endforeach; ?>
       </div>
