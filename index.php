@@ -25,8 +25,7 @@ try {
     $bestOtherYear = $bestYears[0]['year'] ?? null;
     if ($bestOtherYear) {
         $bestStudentsOther = db_query(
-            'SELECT full_name, year, grade, points, course, photo_path, description FROM best_students WHERE is_featured = 1 AND year != YEAR(CURDATE()) ORDER BY year DESC, sort_order, full_name LIMIT 8',
-            [$bestOtherYear]
+            'SELECT full_name, year, grade, points, course, photo_path, description FROM best_students WHERE is_featured = 1 AND year != YEAR(CURDATE()) ORDER BY year DESC, sort_order, full_name LIMIT 8'
         )->fetchAll();
     } else {
         $bestStudentsOther = [];
