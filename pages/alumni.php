@@ -20,7 +20,7 @@ require __DIR__ . '/../includes/header.php';
     <?php
     try {
         $stories = db_query(
-            "SELECT s.title, s.content, s.photo_path, s.published_at, a.full_name, a.graduation_year, a.class_stream
+            "SELECT s.id, s.title, s.content, s.photo_path, s.published_at, a.full_name, a.graduation_year, a.class_stream
              FROM alumni_stories s JOIN alumni a ON a.id = s.alumni_id
              WHERE s.status = 'published' ORDER BY s.published_at DESC LIMIT 6"
         )->fetchAll();
@@ -31,13 +31,18 @@ require __DIR__ . '/../includes/header.php';
     }
     if ($stories): ?>
     <div class="card-grid cols-2">
-      <?php foreach ($stories as $s): ?>
-        <div class="card" style="display:flex;flex-direction:row;">
-          <div class="card-media" style="width:150px;flex-shrink:0;height:auto;"><img src="<?= e(upload_url($s['photo_path'] ?: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=300&q=70')) ?>" alt="<?= e($s['full_name']) ?>"></div>
+      <?php foreach ($stories as $s): $storyId = (int) $s['id']; ?>
+        <div class="card story-card">
+          <div class="story-media"><img src="<?= e(upload_url($s['photo_path'] ?: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=300&q=70')) ?>" alt="<?= e($s['full_name']) ?>'s story"></div>
           <div class="card-body">
             <h3><?= e($s['title']) ?></h3>
-            <p>&ldquo;<?= e($s['content']) ?>&rdquo;</p>
-            <div class="card-meta"><span><?= e($s['full_name']) ?> &middot; Class of <?= e($s['graduation_year']) ?><?= $s['class_stream'] ? ' &middot; ' . e($s['class_stream']) : '' ?></span></div>
+            <div class="card-meta">
+              <span><?= e($s['full_name']) ?></span>
+              <span>Class of <?= e($s['graduation_year']) ?><?= $s['class_stream'] ? ' &middot; ' . e($s['class_stream']) : '' ?></span>
+              <span>Published <?= e(format_date($s['published_at'], 'd M Y')) ?></span>
+            </div>
+            <p class="story-text" id="story-text-<?= $storyId ?>"><?= e($s['content']) ?></p>
+            <button type="button" class="story-toggle" data-story-toggle="story-text-<?= $storyId ?>" aria-expanded="false" hidden>Show more</button>
           </div>
         </div>
       <?php endforeach; ?>

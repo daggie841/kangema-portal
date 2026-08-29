@@ -294,6 +294,21 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
+  /* ---- Alumni story: Show more / Show less ---- */
+  document.querySelectorAll('.story-card').forEach(function (card) {
+    var text = card.querySelector('.story-text');
+    var btn = card.querySelector('.story-toggle');
+    if (!text || !btn) return;
+    if (text.scrollHeight > text.clientHeight + 1) {
+      btn.hidden = false;
+      btn.addEventListener('click', function () {
+        var expanded = text.classList.toggle('expanded');
+        btn.textContent = expanded ? 'Show less' : 'Show more';
+        btn.setAttribute('aria-expanded', String(expanded));
+      });
+    }
+  });
+
   /* ---- Fund progress bars ---- */
   document.querySelectorAll('.progress-fill[data-percent]').forEach(function (bar) {
     bar.style.width = bar.dataset.percent + '%';
