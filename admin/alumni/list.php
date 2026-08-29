@@ -136,6 +136,9 @@ require __DIR__ . '/../../includes/admin_header.php';
               </div>
             <?php else: ?>
               <span class="form-note"><?= $a['status'] === 'approved' ? 'Account granted' : 'Not approved' ?></span>
+              <?php if ($a['status'] === 'approved' && $a['user_id']): ?>
+                <a href="<?= url('/admin/alumni/password.php?id=' . (int) $a['id']) ?>" class="btn btn-ghost btn-sm" style="margin-left:8px;">Change Password</a>
+              <?php endif; ?>
             <?php endif; ?>
           </td>
         </tr>
