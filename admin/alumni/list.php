@@ -103,7 +103,7 @@ require __DIR__ . '/../../includes/admin_header.php';
   <?php if ($apps): ?>
   <div class="table-wrap" style="border:none;">
     <table class="data-table responsive-cards">
-      <thead><tr><th>Name</th><th>Class</th><th>Email</th><th>Status</th><th>Applied</th><th></th></tr></thead>
+      <thead><tr><th>Name</th><th>Class / Stream</th><th>Email</th><th>Status</th><th>Applied</th><th></th></tr></thead>
       <tbody>
       <?php foreach ($apps as $a):
         $badge = match ($a['status']) {
@@ -113,8 +113,8 @@ require __DIR__ . '/../../includes/admin_header.php';
         };
       ?>
         <tr>
-          <td data-label="Name"><?= e($a['full_name']) ?></td>
-          <td data-label="Class"><?= e($a['graduation_year']) ?></td>
+          <td data-label="Name"><?= e($a['full_name']) ?><br><small class="form-note" style="font-size:.8rem;">Adm <?= e($a['admission_year'] ?: '—') ?> &middot; Class of <?= e($a['graduation_year'] ?: '—') ?></small></td>
+          <td data-label="Class / Stream"><?= e($a['class_stream'] ?: '—') ?></td>
           <td data-label="Email"><?= e($a['email']) ?></td>
           <td data-label="Status"><span class="badge <?= $badge ?>"><?= ucfirst($a['status']) ?></span></td>
           <td data-label="Applied"><?= e(format_date($a['created_at'], 'd M Y')) ?></td>

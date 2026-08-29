@@ -293,7 +293,9 @@ CREATE TABLE development_projects (
 CREATE TABLE alumni (
   id INT AUTO_INCREMENT PRIMARY KEY,
   full_name VARCHAR(120) NOT NULL,
-  graduation_year INT DEFAULT NULL,
+  graduation_year INT DEFAULT NULL,                -- year they completed school
+  admission_year INT DEFAULT NULL,                 -- year they joined the school
+  class_stream VARCHAR(30) DEFAULT NULL,           -- e.g. "Form 4 East"
   email VARCHAR(150) NOT NULL,
   phone VARCHAR(20) DEFAULT NULL,
   status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',

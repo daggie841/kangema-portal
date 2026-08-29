@@ -20,7 +20,7 @@ require __DIR__ . '/../includes/header.php';
     <?php
     try {
         $stories = db_query(
-            "SELECT s.title, s.content, s.photo_path, s.published_at, a.full_name, a.graduation_year
+            "SELECT s.title, s.content, s.photo_path, s.published_at, a.full_name, a.graduation_year, a.class_stream
              FROM alumni_stories s JOIN alumni a ON a.id = s.alumni_id
              WHERE s.status = 'published' ORDER BY s.published_at DESC LIMIT 6"
         )->fetchAll();
@@ -37,7 +37,7 @@ require __DIR__ . '/../includes/header.php';
           <div class="card-body">
             <h3><?= e($s['title']) ?></h3>
             <p>&ldquo;<?= e($s['content']) ?>&rdquo;</p>
-            <div class="card-meta"><span><?= e($s['full_name']) ?> &middot; Class of <?= e($s['graduation_year']) ?></span></div>
+            <div class="card-meta"><span><?= e($s['full_name']) ?> &middot; Class of <?= e($s['graduation_year']) ?><?= $s['class_stream'] ? ' &middot; ' . e($s['class_stream']) : '' ?></span></div>
           </div>
         </div>
       <?php endforeach; ?>
@@ -77,11 +77,14 @@ require __DIR__ . '/../includes/header.php';
         <form class="form-panel" method="post" action="<?= url('/pages/save_alumni.php') ?>">
           <?= csrf_field() ?>
           <div class="form-group"><label for="al-name">Full Name</label><input id="al-name" name="full_name" type="text" required value="<?= e($_POST['full_name'] ?? '') ?>"></div>
-          <div class="form-row">
-            <div class="form-group"><label for="al-year">Graduation Year</label><input id="al-year" name="graduation_year" type="number" min="1960" max="<?= date('Y') ?>" required value="<?= e($_POST['graduation_year'] ?? '') ?>"></div>
-            <div class="form-group"><label for="al-phone">Phone (optional)</label><input id="al-phone" name="phone" type="tel" maxlength="20" value="<?= e($_POST['phone'] ?? '') ?>"></div>
-          </div>
           <div class="form-group"><label for="al-email">Email Address</label><input id="al-email" name="email" type="email" required value="<?= e($_POST['email'] ?? '') ?>"></div>
+          <div class="form-group"><label for="al-phone">Phone (optional)</label><input id="al-phone" name="phone" type="tel" maxlength="20" value="<?= e($_POST['phone'] ?? '') ?>"></div>
+          <h3 style="font-size:0.9rem;color:var(--color-text-muted);letter-spacing:.03em;margin:26px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--color-border);">School attendance</h3>
+          <div class="form-row">
+            <div class="form-group"><label for="al-admyear">Admission Year</label><input id="al-admyear" name="admission_year" type="number" min="1960" max="<?= date('Y') ?>" required value="<?= e($_POST['admission_year'] ?? '') ?>" placeholder="e.g. 2010"></div>
+            <div class="form-group"><label for="al-gradyear">Graduation Year</label><input id="al-gradyear" name="graduation_year" type="number" min="1960" max="<?= date('Y') ?>" required value="<?= e($_POST['graduation_year'] ?? '') ?>"></div>
+          </div>
+          <div class="form-group"><label for="al-class">Class / Stream (optional)</label><input id="al-class" name="class_stream" type="text" maxlength="30" value="<?= e($_POST['class_stream'] ?? '') ?>" placeholder="e.g. Form 4 East"></div>
           <div class="form-group"><label for="al-note">Your message (optional)</label><textarea id="al-note" name="applied_note" rows="3" maxlength="1000"><?= e($_POST['applied_note'] ?? '') ?></textarea></div>
           <button type="submit" class="btn btn-primary btn-block">Submit Application</button>
           <p class="form-note">Your details stay private. The school never publishes your contact information.</p>

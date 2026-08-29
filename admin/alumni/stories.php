@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 try {
     $stories = db_query(
-        'SELECT s.*, a.full_name, a.graduation_year, a.email
+        'SELECT s.*, a.full_name, a.graduation_year, a.class_stream, a.email
          FROM alumni_stories s JOIN alumni a ON a.id = s.alumni_id
          ORDER BY FIELD(s.status, "submitted", "draft", "rejected", "published"), s.updated_at DESC'
     )->fetchAll();
@@ -71,7 +71,7 @@ require __DIR__ . '/../../includes/admin_header.php';
       <div>
         <h3 style="margin:0;"><?= e($s['title']) ?></h3>
         <p style="margin:4px 0 0;color:var(--color-text-muted);font-size:0.85rem;">
-          <?= e($s['full_name']) ?> &middot; Class of <?= e($s['graduation_year']) ?><?= $s['published_at'] ? ' &middot; Published ' . e(format_date($s['published_at'], 'd M Y')) : '' ?>
+          <?= e($s['full_name']) ?> &middot; Class of <?= e($s['graduation_year']) ?><?= $s['class_stream'] ? ' &middot; ' . e($s['class_stream']) : '' ?><?= $s['published_at'] ? ' &middot; Published ' . e(format_date($s['published_at'], 'd M Y')) : '' ?>
         </p>
       </div>
       <span class="badge <?= $badge ?>"><?= ucfirst($s['status']) ?></span>
