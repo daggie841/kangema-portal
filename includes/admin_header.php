@@ -19,12 +19,12 @@ function sb_active(string $key, string $active): string {
  * roles: '*' = every staff role, array = those roles only, [] = super admin only.
  */
 $ADMIN_NAV = [
-    ['key' => 'dashboard', 'url' => '/admin/index.php', 'label' => 'Dashboard', 'roles' => '*'],
-    ['label' => 'Website Content', 'items' => [
+    ['key' => 'dashboard', 'icon' => '📊', 'url' => '/admin/index.php', 'label' => 'Dashboard', 'roles' => '*'],
+    ['label' => 'Website Content', 'icon' => '📝', 'items' => [
         ['key' => 'leadership', 'url' => '/admin/leadership/list.php', 'label' => 'History &amp; Leadership', 'roles' => ['content_manager', 'editor']],
         ['key' => 'blogs', 'url' => '/admin/blogs/list.php', 'label' => 'Blog', 'roles' => ['content_manager', 'editor']],
     ]],
-    ['label' => 'Academics', 'items' => [
+    ['label' => 'Academics', 'icon' => '📚', 'items' => [
         ['key' => 'academics', 'url' => '/admin/academics/performance_list.php', 'label' => 'KCSE Performance', 'roles' => ['academic_manager']],
         ['key' => 'results', 'url' => '/admin/academics/results_list.php', 'label' => 'Results Publishing', 'roles' => ['academic_manager']],
         ['key' => 'grades', 'url' => '/admin/academics/results_grades.php', 'label' => 'Grade Distribution', 'roles' => ['academic_manager']],
@@ -32,33 +32,37 @@ $ADMIN_NAV = [
         ['key' => 'best_students', 'url' => '/admin/academics/best_students.php', 'label' => 'Best Students', 'roles' => ['academic_manager']],
         ['key' => 'achievements', 'url' => '/admin/academics/achievements.php', 'label' => 'Achievements', 'roles' => ['academic_manager', 'content_manager']],
     ]],
-    ['label' => 'School', 'items' => [
+    ['label' => 'School', 'icon' => '🏫', 'items' => [
         ['key' => 'facilities', 'url' => '/admin/facilities/list.php', 'label' => 'Facilities', 'roles' => ['content_manager', 'editor']],
         ['key' => 'gallery', 'url' => '/admin/gallery/list.php', 'label' => 'Gallery', 'roles' => ['content_manager', 'editor']],
         ['key' => 'events', 'url' => '/admin/events/list.php', 'label' => 'Events', 'roles' => ['content_manager', 'editor']],
     ]],
-    ['label' => 'Operations', 'items' => [
+    ['label' => 'Operations', 'icon' => '🔧', 'items' => [
         ['key' => 'maintenance', 'url' => '/admin/maintenance/list.php', 'label' => 'Maintenance', 'roles' => ['operations_manager']],
         ['key' => 'assets', 'url' => '/admin/assets/list.php', 'label' => 'Assets &amp; Inventory', 'roles' => ['operations_manager']],
         ['key' => 'documents', 'url' => '/admin/documents/list.php', 'label' => 'Document Centre', 'roles' => ['operations_manager', 'content_manager']],
     ]],
-    ['label' => 'Finance', 'items' => [
+    ['label' => 'Finance', 'icon' => '💰', 'items' => [
         ['key' => 'finance', 'url' => '/admin/finance/index.php', 'label' => 'Fees &amp; Projects', 'roles' => ['finance_manager']],
     ]],
-    ['label' => 'Communication', 'items' => [
+    ['label' => 'Communication', 'icon' => '📣', 'items' => [
         ['key' => 'news', 'url' => '/admin/news/list.php', 'label' => 'News', 'roles' => ['content_manager', 'editor']],
         ['key' => 'messages', 'url' => '/admin/messages/list.php', 'label' => 'Contact Messages', 'roles' => ['content_manager', 'editor']],
         ['key' => 'enquiries', 'url' => '/admin/enquiries/list.php', 'label' => 'Admissions Enquiries', 'roles' => ['content_manager', 'editor']],
         ['key' => 'feedback', 'url' => '/admin/feedback/list.php', 'label' => 'Feedback &amp; Complaints', 'roles' => ['content_manager', 'editor']],
     ]],
-    ['label' => 'Alumni', 'items' => [
+    ['label' => 'Alumni', 'icon' => '🎓', 'items' => [
         ['key' => 'alumni', 'url' => '/admin/alumni/list.php', 'label' => 'Applications', 'roles' => ['content_manager', 'editor']],
         ['key' => 'alumniStories', 'url' => '/admin/alumni/stories.php', 'label' => 'Stories Review', 'roles' => ['content_manager', 'editor']],
         ['key' => 'myStory', 'url' => '/admin/alumni/my_story.php', 'label' => 'My Story', 'roles' => ['alumni']],
     ]],
-    ['label' => 'Administration', 'items' => [
+    ['label' => 'Administration', 'icon' => '⚙️', 'items' => [
         ['key' => 'settings', 'url' => '/admin/settings/general.php', 'label' => 'Homepage &amp; Settings', 'roles' => []],
         ['key' => 'users', 'url' => '/admin/users/list.php', 'label' => 'Users &amp; Access', 'roles' => []],
+    ]],
+    ['label' => 'Account', 'icon' => '👤', 'items' => [
+        ['key' => 'myPassword', 'url' => '/admin/my_password.php', 'label' => 'Change Password', 'roles' => '*'],
+        ['key' => 'logout', 'url' => '/admin/logout.php', 'label' => 'Log Out', 'roles' => '*'],
     ]],
 ];
 
@@ -93,26 +97,27 @@ function sb_can_view($roles): bool {
             <?php
               $visibleItems = array_values(array_filter($group0['items'], fn($it) => sb_can_view($it['roles'])));
               if (!$visibleItems) continue;
+              $isOpen = false;
+              foreach ($visibleItems as $item) {
+                  if (sb_active($item['key'], $activeSidebar) === 'active') { $isOpen = true; break; }
+              }
             ?>
-            <div class="admin-nav-group">
-              <div class="admin-nav-label"><?= $group0['label'] ?></div>
-              <ul>
+            <div class="admin-nav-group <?= $isOpen ? 'open' : '' ?>">
+              <button type="button" class="admin-nav-parent" aria-expanded="<?= $isOpen ? 'true' : 'false' ?>">
+                <span class="nav-ico"><?= $group0['icon'] ?? '' ?></span>
+                <span class="nav-lbl"><?= $group0['label'] ?></span>
+                <span class="nav-chev" aria-hidden="true">▾</span>
+              </button>
+              <ul class="admin-nav-children">
                 <?php foreach ($visibleItems as $item): ?>
                   <li><a href="<?= url($item['url']) ?>" class="<?= sb_active($item['key'], $activeSidebar) ?>"><span class="dot"></span><?= $item['label'] ?></a></li>
                 <?php endforeach; ?>
               </ul>
             </div>
           <?php else: ?>
-            <li><a href="<?= url($group0['url']) ?>" class="<?= sb_active($group0['key'], $activeSidebar) ?>"><span class="dot"></span><?= $group0['label'] ?></a></li>
+            <li><a href="<?= url($group0['url']) ?>" class="<?= sb_active($group0['key'], $activeSidebar) ?>"><span class="nav-ico"><?= $group0['icon'] ?? '' ?></span><span class="nav-lbl"><?= $group0['label'] ?></span></a></li>
           <?php endif; ?>
         <?php endforeach; ?>
-        <div class="admin-nav-group">
-          <div class="admin-nav-label">Account</div>
-          <ul>
-            <li><a href="<?= url('/admin/my_password.php') ?>"><span class="dot"></span>Change Password</a></li>
-            <li><a href="<?= url('/admin/logout.php') ?>"><span class="dot"></span>Log Out</a></li>
-          </ul>
-        </div>
       </ul>
     </nav>
   </aside>

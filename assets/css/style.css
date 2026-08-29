@@ -558,7 +558,17 @@ body.admin-body { background: var(--color-surface-alt); }
 .admin-brand strong { color: var(--color-text-inverse); font-family: var(--font-display); font-size: 1rem; display: block; }
 .admin-brand span { font-size: 0.7rem; color: var(--color-accent); text-transform: uppercase; letter-spacing: 0.06em; }
 .admin-nav-group { margin-bottom: 6px; }
-.admin-nav-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.4); padding: 16px 12px 6px; }
+.admin-nav-parent {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 10px 12px; border: none; background: none; border-radius: var(--radius-sm); cursor: pointer;
+  font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: rgba(255,255,255,0.75); text-align: left;
+}
+.admin-nav-parent:hover { background: rgba(255,255,255,0.06); color: var(--color-text-inverse); }
+.admin-nav-parent .nav-chev { margin-left: auto; font-size: 0.75rem; transition: transform 0.2s ease; }
+.admin-nav-group.open .nav-chev { transform: rotate(180deg); }
+.admin-nav-children { display: none; margin: 2px 0 6px; }
+.admin-nav-group.open .admin-nav-children { display: block; }
 .admin-nav a {
   display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm);
   font-size: 0.9rem; font-weight: 600; color: var(--color-text-inverse-muted); margin-bottom: 2px;
@@ -567,6 +577,7 @@ body.admin-body { background: var(--color-surface-alt); }
 .admin-nav a:hover { background: rgba(255,255,255,0.06); color: var(--color-text-inverse); }
 .admin-nav a.active { background: var(--color-accent); color: var(--color-primary-dark); }
 .admin-nav a.active .dot { background: var(--color-primary-dark); opacity: 1; }
+.admin-nav a .nav-ico, .admin-nav-parent .nav-ico { font-size: 1rem; line-height: 1; }
 
 .admin-main { padding: 0; }
 .admin-topbar {

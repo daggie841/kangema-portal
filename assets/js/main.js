@@ -57,6 +57,26 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  /* ---- Admin sidebar accordion: one group open at a time ---- */
+  var adminNav = document.querySelector('.admin-nav');
+  if (adminNav) {
+    adminNav.querySelectorAll('.admin-nav-parent').forEach(function (parentBtn) {
+      parentBtn.addEventListener('click', function () {
+        var group = parentBtn.parentElement;
+        var wasOpen = group.classList.contains('open');
+        group.parentElement.querySelectorAll('.admin-nav-group.open').forEach(function (g) {
+          g.classList.remove('open');
+          var b = g.querySelector('.admin-nav-parent');
+          if (b) b.setAttribute('aria-expanded', 'false');
+        });
+        if (!wasOpen) {
+          group.classList.add('open');
+          parentBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+  }
+
   /* ---- Gallery filter + lightbox ---- */
   var chips = document.querySelectorAll('.filter-chip');
   var items = document.querySelectorAll('.gallery-item');
