@@ -21,7 +21,7 @@ $editableKeys = [
     'email_primary' => 'Primary Email',
     'vision' => 'Vision Statement',
     'mission' => 'Mission Statement',
-    'google_maps_embed' => 'Google Maps Embed (HTML iframe)',
+    'google_maps_embed' => 'Google Maps Embed (paste embed link or iframe code)',
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -69,6 +69,7 @@ require __DIR__ . '/../../includes/admin_header.php';
         <label for="<?= e($key) ?>"><?= e($label) ?></label>
         <?php if (in_array($key, ['school_intro', 'principal_welcome', 'google_maps_embed'], true)): ?>
           <textarea id="<?= e($key) ?>" name="<?= e($key) ?>" rows="<?= $key === 'google_maps_embed' ? 3 : 4 ?>"><?= e($values[$key] ?? '') ?></textarea>
+          <?php if ($key === 'google_maps_embed'): ?><p class="form-note" style="margin-top:4px;">Paste the Google Maps embed URL (e.g. <code>https://www.google.com/maps/embed?pb=...</code>) or the full &lt;iframe&gt; code. It displays statically inside the map frame on the Contact page.</p><?php endif; ?>
         <?php else: ?>
           <input id="<?= e($key) ?>" name="<?= e($key) ?>" type="text" value="<?= e($values[$key] ?? '') ?>">
         <?php endif; ?>

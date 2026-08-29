@@ -34,11 +34,17 @@ require __DIR__ . '/../includes/header.php';
     <div class="section-head"><span class="eyebrow">How to Get Here</span><h2>Directions to <?= e(setting('school_name')) ?></h2></div>
     <div class="card-grid cols-2" style="align-items:flex-start;">
       <div class="map-frame">
-        <?php $mapsEmbed = setting('google_maps_embed'); ?>
-        <?php if ($mapsEmbed): ?>
-          <?= $mapsEmbed ?>
+        <?php $mapsUrl = trim((string) setting('google_maps_embed')); ?>
+        <?php if ($mapsUrl !== ''): ?>
+          <?php if (stripos($mapsUrl, '<iframe') === false): ?>
+            <iframe src="<?= e($mapsUrl) ?>" style="border:0;width:100%;height:100%;" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map to <?= e(setting('school_name')) ?>"></iframe>
+          <?php else: ?>
+            <?= $mapsUrl ?>
+          <?php endif; ?>
         <?php else: ?>
-          <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=900&q=70" alt="Map placeholder" style="width:100%;height:100%;object-fit:cover;">
+          <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--color-surface-alt);color:var(--color-text-muted);text-align:center;padding:20px;">
+            Map embed link not configured yet &mdash; admin can set it under School Settings.
+          </div>
         <?php endif; ?>
       </div>
       <div class="panel">
