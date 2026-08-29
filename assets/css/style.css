@@ -645,10 +645,12 @@ body.admin-body { background: var(--color-surface-alt); }
   :root { --header-height: 70px; }
   .container { padding: 0 18px; }
   .section { padding: 48px 0; }
-  .hero-grid { padding: 52px 0; gap: 26px; }
+  .hero-grid { padding: 40px 0 46px; gap: 20px; }
+  .hero h1 { margin: 0; }
+  .hero p.lead { margin: 12px 0 0; }
   .hero-media img { height: 230px; }
   .hero-media { border-width: 4px; }
-  .hero-actions { margin-top: 22px; gap: 8px; flex-wrap: nowrap; }
+  .hero-actions { margin-top: 18px; gap: 8px; flex-wrap: nowrap; }
   .hero-actions .btn { flex: 1 1 0; padding: 10px 6px; font-size: 0.78rem; text-align: center; white-space: nowrap; }
   .page-hero { padding: 42px 0 34px; }
   .stats-strip { margin-top: -30px; }
