@@ -60,12 +60,14 @@ require __DIR__ . '/includes/header.php';
   </div>
   <div class="container hero-grid">
     <div>
-      <h1>Shaping principled leaders for Kenya and the world.</h1>
-      <p class="lead"><?= e(setting('school_intro')) ?></p>
-      <div class="hero-actions">
-        <a href="<?= url('/pages/about.php') ?>" class="btn btn-primary">About the School</a>
-        <a href="<?= url('/pages/academics.php') ?>" class="btn btn-outline">Academic Performance</a>
-        <a href="<?= url('/pages/contact.php') ?>" class="btn btn-outline">Contact Us</a>
+      <div class="hero-intro">
+        <h1>Shaping principled leaders for Kenya and the world.</h1>
+        <p class="lead"><?= e(setting('school_intro')) ?></p>
+        <div class="hero-actions">
+          <a href="<?= url('/pages/about.php') ?>" class="btn btn-primary">About the School</a>
+          <a href="<?= url('/pages/academics.php') ?>" class="btn btn-outline">Academic Performance</a>
+          <a href="<?= url('/pages/contact.php') ?>" class="btn btn-outline">Contact Us</a>
+        </div>
       </div>
     </div>
     <div class="hero-media">
@@ -84,16 +86,16 @@ require __DIR__ . '/includes/header.php';
 </div>
 
 <section class="section">
-  <div class="container" style="text-align:center;">
-    <div style="margin:0 auto;">
-      <div style="max-width:380px;margin:0 auto;">
+  <div class="container">
+    <div class="intro-triangle">
+      <div class="intro-tier intro-tier-wide">
         <span class="eyebrow">Welcome to <?= e(setting('school_name')) ?></span>
         <h2 style="margin-top:6px;">More than academic success</h2>
       </div>
-      <div style="max-width:520px;margin:18px auto 0;">
-        <p style="font-size:1.1rem;font-family:var(--font-display);font-style:italic;color:var(--color-primary);">At Kangema High School, we believe education is more than academic success &mdash;</p>
+      <div class="intro-tier intro-tier-mid">
+        <p>At Kangema High School, we believe education is more than academic success &mdash;</p>
       </div>
-      <div style="max-width:680px;margin:0 auto 0;">
+      <div class="intro-tier intro-tier-narrow">
         <p>it is about developing confident, disciplined, responsible, and innovative young people prepared to make a meaningful impact in the world.</p>
       </div>
     </div>
