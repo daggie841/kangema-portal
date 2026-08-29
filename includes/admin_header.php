@@ -52,7 +52,9 @@ $ADMIN_NAV = [
         ['key' => 'feedback', 'url' => '/admin/feedback/list.php', 'label' => 'Feedback &amp; Complaints', 'roles' => ['content_manager', 'editor']],
     ]],
     ['label' => 'Alumni', 'items' => [
-        ['key' => 'alumni', 'url' => '/admin/alumni/list.php', 'label' => 'Alumni', 'roles' => ['content_manager', 'editor']],
+        ['key' => 'alumni', 'url' => '/admin/alumni/list.php', 'label' => 'Applications', 'roles' => ['content_manager', 'editor']],
+        ['key' => 'alumniStories', 'url' => '/admin/alumni/stories.php', 'label' => 'Stories Review', 'roles' => ['content_manager', 'editor']],
+        ['key' => 'myStory', 'url' => '/admin/alumni/my_story.php', 'label' => 'My Story', 'roles' => ['alumni']],
     ]],
     ['label' => 'Administration', 'items' => [
         ['key' => 'settings', 'url' => '/admin/settings/general.php', 'label' => 'Homepage &amp; Settings', 'roles' => []],
@@ -107,6 +109,7 @@ function sb_can_view($roles): bool {
         <div class="admin-nav-group">
           <div class="admin-nav-label">Account</div>
           <ul>
+            <li><a href="<?= url('/admin/my_password.php') ?>"><span class="dot"></span>Change Password</a></li>
             <li><a href="<?= url('/admin/logout.php') ?>"><span class="dot"></span>Log Out</a></li>
           </ul>
         </div>

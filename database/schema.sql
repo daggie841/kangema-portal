@@ -294,11 +294,34 @@ CREATE TABLE alumni (
   id INT AUTO_INCREMENT PRIMARY KEY,
   full_name VARCHAR(120) NOT NULL,
   graduation_year INT DEFAULT NULL,
-  email VARCHAR(150) DEFAULT NULL,
-  story TEXT,
+  email VARCHAR(150) NOT NULL,
+  phone VARCHAR(20) DEFAULT NULL,
+  status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  user_id INT DEFAULT NULL,                        -- set when an account is granted
+  applied_note TEXT,                               -- optional message on application
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_alumni_email (email),
+  UNIQUE KEY uq_alumni_user (user_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_alumni_status (status)
+) ENGINE=InnoDB;
+
+-- One alumni story per approved alumnus (UNIQUE alumni_id).
+CREATE TABLE alumni_stories (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  alumni_id INT NOT NULL,
+  title VARCHAR(200) NOT NULL,
+  content TEXT NOT NULL,
   photo_path VARCHAR(255) DEFAULT NULL,
-  is_public TINYINT(1) NOT NULL DEFAULT 0,     -- private by default until approved
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  status ENUM('draft','submitted','published','rejected') NOT NULL DEFAULT 'draft',
+  review_note VARCHAR(255) DEFAULT NULL,           -- school feedback on a rejection
+  published_at DATETIME DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_alumni_story (alumni_id),          -- hard limit: one story per alumni
+  FOREIGN KEY (alumni_id) REFERENCES alumni(id) ON DELETE CASCADE,
+  INDEX idx_story_status (status)
 ) ENGINE=InnoDB;
 
 CREATE TABLE alumni_events (

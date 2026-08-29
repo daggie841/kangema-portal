@@ -6,25 +6,49 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 require_csrf();
 
-$name = clean($_POST['full_name'] ?? '');
-$year = (int) ($_POST['graduation_year'] ?? 0);
-$email = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL);
-$story = clean($_POST['story'] ?? '');
+$fullName = clean($_POST['full_name'] ?? '');
+$gradYear = (int) ($_POST['graduation_year'] ?? 0);
+$email = strtolower(trim($_POST['email'] ?? ''));
+$phone = clean($_POST['phone'] ?? '');
+$note = clean($_POST['applied_note'] ?? '');
 
-if ($name === '' || !$email || $year < 1960) {
-    flash_set('error', 'Please fill in your name, a valid email and graduation year.');
-    redirect('/pages/alumni.php#alumni-form');
+$errors = [];
+if ($fullName === '' || !preg_match('/^[a-zA-Z][a-zA-Z\s.\'-]{2,100}$/', $fullName)) {
+    $errors[] = 'Please enter your full name (letters only, at least 3 characters).';
+}
+if ($gradYear < 1960 || $gradYear > date('Y')) {
+    $errors[] = 'Graduation year must be between 1960 and ' . date('Y') . '.';
+}
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
+    $errors[] = 'Please enter a valid email address.';
 }
 
-try {
-    db_query(
-        'INSERT INTO alumni (full_name, graduation_year, email, story, is_public) VALUES (?, ?, ?, ?, 0)',
-        [$name, $year, $email, $story ?: null]
-    );
-    flash_set('success', 'Thank you — you have been registered with our alumni network.');
-} catch (Throwable $e) {
-    khs_log('database', 'Alumni registration insert failed: ' . $e->getMessage());
-    flash_set('error', 'Something went wrong saving your registration. Please try again shortly.');
+if (!$errors) {
+    try {
+        $exists = db_query('SELECT id FROM alumni WHERE email = ?', [$email])->fetch();
+        $hasLogin = db_query('SELECT id FROM users WHERE email = ? OR username = ? LIMIT 1', [$email, $email])->fetch();
+        if ($exists) {
+            $errors[] = 'An application with this email already exists. If your account was approved, sign in with the credentials you received.';
+        } elseif ($hasLogin) {
+            $errors[] = 'This email belongs to an existing school account. Please sign in with those credentials instead.';
+        } else {
+            db_query(
+                'INSERT INTO alumni (full_name, graduation_year, email, phone, applied_note) VALUES (?, ?, ?, ?, ?)',
+                [$fullName, $gradYear, $email, $phone ?: null, $note ?: null]
+            );
+            audit('create', 'alumni', (int) db()->lastInsertId(), 'Application received for ' . $fullName);
+            flash_set('success', 'Application received. The school will review it and email you your account once approved.');
+            redirect('/pages/alumni.php');
+        }
+    } catch (Throwable $e) {
+        khs_log('app', 'Alumni application save failed: ' . $e->getMessage());
+        $errors[] = 'We could not submit your application. Please try again later.';
+    }
 }
 
-redirect('/pages/alumni.php#alumni-form');
+if ($errors) {
+    foreach ($errors as $err) {
+        flash_set('error', $err);
+    }
+    redirect('/pages/alumni.php');
+}

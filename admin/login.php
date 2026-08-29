@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $result = attempt_login($username, $password);
         if ($result === 'ok') {
-            redirect('/admin/index.php');
+            redirect(has_role(['alumni']) ? '/admin/alumni/my_story.php' : '/admin/index.php');
         }
         $messages = [
             'no_user'       => 'We could not find an account with that username. Please check the spelling and try again.',
