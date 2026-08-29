@@ -71,9 +71,10 @@ require __DIR__ . '/../../includes/admin_header.php';
           <td data-label="Last Login"><?= $r['last_login_at'] ? e(format_date($r['last_login_at'], 'd M Y, g:i A')) : 'Never' ?></td>
           <td style="display:flex;gap:8px;align-items:center;">
             <?php if ($protected): ?>
-              <span class="form-note">Protected</span>
+              <a href="<?= url('/admin/users/password.php?id=') . (int) $r['id'] ?>" class="card-link">Change Password</a>
             <?php else: ?>
               <a href="<?= url('/admin/users/edit.php?id=') . (int) $r['id'] ?>" class="card-link">Edit</a>
+              <a href="<?= url('/admin/users/password.php?id=') . (int) $r['id'] ?>" class="card-link">Change Password</a>
               <form method="post" action="<?= url('/admin/users/status.php') ?>" style="display:inline;">
                 <?= csrf_field() ?>
                 <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
