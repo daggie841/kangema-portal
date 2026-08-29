@@ -148,8 +148,15 @@ button { font-family: inherit; cursor: pointer; }
 }
 .has-dropdown:hover .dropdown, .has-dropdown:focus-within .dropdown { display: block; }
 .dropdown li a { padding: 10px 12px; font-size: 0.88rem; }
+.has-dropdown > a::after {
+  content: "▾"; margin-left: 6px; font-size: 0.75em; color: currentColor;
+  transition: transform 0.2s ease;
+}
+.has-dropdown.open > a::after { transform: rotate(180deg); }
 @media (max-width: 780px) {
-  .has-dropdown .dropdown { display: block; position: static; box-shadow: none; border: none; padding-left: 14px; margin-top: 4px; }
+  /* Mobile: submenus are hidden; tapping a parent opens them (accordion). */
+  .has-dropdown .dropdown { display: none; position: static; box-shadow: none; border: none; padding-left: 14px; margin-top: 4px; }
+  .has-dropdown.open .dropdown { display: block; }
 }
 .header-actions { display: flex; align-items: center; gap: 10px; }
 .nav-toggle {

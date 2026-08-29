@@ -26,6 +26,28 @@ document.addEventListener('DOMContentLoaded', function () {
     }, { passive: true });
   }
 
+  /* ---- Mobile menu: accordion submenus ----
+     On phones the hamburger drawer shows top-level links only. Tapping a
+     parent expands its children and closes any other open submenu. */
+  var isMobileMenu = window.matchMedia('(max-width: 780px)');
+  document.querySelectorAll('.main-nav li.has-dropdown > a').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      if (!isMobileMenu.matches) return; // desktop uses hover
+      e.preventDefault();
+      var parent = link.parentElement;
+      var wasOpen = parent.classList.contains('open');
+      parent.parentElement.querySelectorAll('li.has-dropdown.open').forEach(function (li) {
+        li.classList.remove('open');
+        var a = li.querySelector(':scope > a');
+        if (a) a.setAttribute('aria-expanded', 'false');
+      });
+      if (!wasOpen) {
+        parent.classList.add('open');
+        link.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
   /* ---- Admin sidebar toggle (mobile) ---- */
   var sidebarToggle = document.querySelector('.admin-sidebar-toggle');
   var sidebar = document.querySelector('.admin-sidebar');

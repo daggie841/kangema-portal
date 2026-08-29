@@ -50,7 +50,7 @@ function nav_class(string $key, string $active): string {
       <ul>
         <li><a href="<?= url('/index.php') ?>" class="<?= nav_class('home', $activeNav) ?>">Home</a></li>
         <li class="has-dropdown">
-          <a href="<?= url('/pages/about.php') ?>" class="<?= nav_class('about', $activeNav) ?>">About</a>
+          <a href="<?= url('/pages/about.php') ?>" class="<?= nav_class('about', $activeNav) ?>" aria-expanded="false">About</a>
           <ul class="dropdown">
             <li><a href="<?= url('/pages/about.php') ?>">Overview &amp; Vision</a></li>
             <li><a href="<?= url('/pages/history.php') ?>">Our History</a></li>
@@ -59,7 +59,7 @@ function nav_class(string $key, string $active): string {
         </li>
         <li><a href="<?= url('/pages/academics.php') ?>" class="<?= nav_class('academics', $activeNav) ?>">Academics</a></li>
         <li class="has-dropdown">
-          <a href="<?= url('/pages/admissions.php') ?>" class="<?= nav_class('services', $activeNav) ?>">Services</a>
+          <a href="<?= url('/pages/admissions.php') ?>" class="<?= nav_class('services', $activeNav) ?>" aria-expanded="false">Services</a>
           <ul class="dropdown">
             <li><a href="<?= url('/pages/admissions.php') ?>">Admissions Enquiries</a></li>
             <li><a href="<?= url('/pages/feedback.php') ?>">Feedback &amp; Complaints</a></li>
@@ -70,7 +70,7 @@ function nav_class(string $key, string $active): string {
         <li><a href="<?= url('/pages/news.php') ?>" class="<?= nav_class('news', $activeNav) ?>">News &amp; Events</a></li>
         <li><a href="<?= url('/pages/blog.php') ?>" class="<?= nav_class('blog', $activeNav) ?>">Blog</a></li>
         <li class="has-dropdown">
-          <a href="<?= url('/pages/facilities.php') ?>" class="<?= nav_class('more', $activeNav) ?>">More</a>
+          <a href="<?= url('/pages/facilities.php') ?>" class="<?= nav_class('more', $activeNav) ?>" aria-expanded="false">More</a>
           <ul class="dropdown">
             <li><a href="<?= url('/pages/facilities.php') ?>">Facilities</a></li>
             <li><a href="<?= url('/pages/finance.php') ?>">Finance</a></li>
