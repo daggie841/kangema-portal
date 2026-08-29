@@ -58,7 +58,7 @@ require __DIR__ . '/../../includes/admin_header.php';
 
   <?php if ($rows): ?>
   <div class="table-wrap" style="border:none;">
-    <table class="data-table responsive-cards">
+    <table class="data-table compact responsive-cards">
       <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th><th></th></tr></thead>
       <tbody>
       <?php foreach ($rows as $r): $protected = $r['role'] === 'super_admin'; ?>
