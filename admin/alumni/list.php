@@ -113,7 +113,7 @@ require __DIR__ . '/../../includes/admin_header.php';
         };
       ?>
         <tr>
-          <td data-label="Name"><?= e($a['full_name']) ?><br><small class="form-note" style="font-size:.8rem;">Adm <?= e($a['admission_year'] ?: '—') ?> &middot; Class of <?= e($a['graduation_year'] ?: '—') ?></small></td>
+          <td data-label="Name"><?= e($a['full_name']) ?><br><small class="form-note" style="font-size:.8rem;">Adm No. <?= e($a['admission_no'] ?: '—') ?> &middot; Class of <?= e($a['graduation_year'] ?: '—') ?></small></td>
           <td data-label="Class / Stream"><?= e($a['class_stream'] ?: '—') ?></td>
           <td data-label="Email"><?= e($a['email']) ?></td>
           <td data-label="Status"><span class="badge <?= $badge ?>"><?= ucfirst($a['status']) ?></span></td>

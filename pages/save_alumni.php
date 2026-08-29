@@ -8,7 +8,7 @@ require_csrf();
 
 $fullName = clean($_POST['full_name'] ?? '');
 $gradYear = (int) ($_POST['graduation_year'] ?? 0);
-$admYear = (int) ($_POST['admission_year'] ?? 0);
+$admNo = clean($_POST['admission_no'] ?? '');
 $classStream = clean($_POST['class_stream'] ?? '');
 $email = strtolower(trim($_POST['email'] ?? ''));
 $phone = clean($_POST['phone'] ?? '');
@@ -18,14 +18,11 @@ $errors = [];
 if ($fullName === '' || !preg_match('/^[a-zA-Z][a-zA-Z\s.\'-]{2,100}$/', $fullName)) {
     $errors[] = 'Please enter your full name (letters only, at least 3 characters).';
 }
-if ($admYear < 1960 || $admYear > date('Y')) {
-    $errors[] = 'Admission year must be between 1960 and ' . date('Y') . '.';
+if ($admNo === '' || !preg_match('/^[a-zA-Z0-9.\/-]{1,20}$/', $admNo)) {
+    $errors[] = 'Please enter a valid admission number (digits and letters only, e.g. 4824).';
 }
 if ($gradYear < 1960 || $gradYear > date('Y')) {
     $errors[] = 'Graduation year must be between 1960 and ' . date('Y') . '.';
-}
-if ($gradYear < $admYear) {
-    $errors[] = 'Graduation year cannot be before your admission year.';
 }
 if ($classStream !== '' && (mb_strlen($classStream) > 30 || !preg_match('/^[a-zA-Z0-9\s.,\'-]+$/', $classStream))) {
     $errors[] = 'Class/Stream looks invalid. Use plain text such as "Form 4 East".';
@@ -44,8 +41,8 @@ if (!$errors) {
             $errors[] = 'This email belongs to an existing school account. Please sign in with those credentials instead.';
         } else {
             db_query(
-                'INSERT INTO alumni (full_name, graduation_year, admission_year, class_stream, email, phone, applied_note) VALUES (?, ?, ?, ?, ?, ?, ?)',
-                [$fullName, $gradYear, $admYear, $classStream ?: null, $email, $phone ?: null, $note ?: null]
+                'INSERT INTO alumni (full_name, graduation_year, admission_no, class_stream, email, phone, applied_note) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                [$fullName, $gradYear, $admNo, $classStream ?: null, $email, $phone ?: null, $note ?: null]
             );
             audit('create', 'alumni', (int) db()->lastInsertId(), 'Application received for ' . $fullName);
             flash_set('success', 'Application received. The school will review it and email you your account once approved.');

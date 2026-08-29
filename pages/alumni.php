@@ -86,7 +86,7 @@ require __DIR__ . '/../includes/header.php';
           <div class="form-group"><label for="al-phone">Phone (optional)</label><input id="al-phone" name="phone" type="tel" maxlength="20" value="<?= e($_POST['phone'] ?? '') ?>"></div>
           <h3 style="font-size:0.9rem;color:var(--color-text-muted);letter-spacing:.03em;margin:26px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--color-border);">School attendance</h3>
           <div class="form-row">
-            <div class="form-group"><label for="al-admyear">Admission Year</label><input id="al-admyear" name="admission_year" type="number" min="1960" max="<?= date('Y') ?>" required value="<?= e($_POST['admission_year'] ?? '') ?>" placeholder="e.g. 2010"></div>
+            <div class="form-group"><label for="al-admno">Admission No.</label><input id="al-admno" name="admission_no" type="text" maxlength="20" required value="<?= e($_POST['admission_no'] ?? '') ?>" placeholder="e.g. 4824"></div>
             <div class="form-group"><label for="al-gradyear">Graduation Year</label><input id="al-gradyear" name="graduation_year" type="number" min="1960" max="<?= date('Y') ?>" required value="<?= e($_POST['graduation_year'] ?? '') ?>"></div>
           </div>
           <div class="form-group"><label for="al-class">Class / Stream (optional)</label><input id="al-class" name="class_stream" type="text" maxlength="30" value="<?= e($_POST['class_stream'] ?? '') ?>" placeholder="e.g. Form 4 East"></div>
