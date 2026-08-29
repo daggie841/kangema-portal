@@ -145,7 +145,7 @@ require __DIR__ . '/../../includes/admin_header.php';
   </form>
 </div>
 <script>
-const existingBlocks = <?= json_encode($existingBlocks, JSON_UNESCAPED_TAG) ?>;
+const existingBlocks = <?= json_encode($existingBlocks, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
 let blockIndex = 0;
 function addBlock(type, data, existingPath) {
   data = data || {};
