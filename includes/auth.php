@@ -50,11 +50,12 @@ function audit(string $action, string $entity = null, ?int $entityId = null, str
 }
 
 /**
- * Attempt to log a user in. Returns true on success. Locks the account
- * after MAX_LOGIN_ATTEMPTS failures for LOCKOUT_MINUTES, and logs every
- * attempt (success or failure) to auth.log / security.log.
+ * Attempt to log a user in. Returns 'ok' on success, or a short failure
+ * code ('no_user', 'bad_password', 'locked', 'error') so callers can tell
+ * the user exactly what went wrong. Locks the account after MAX_LOGIN_ATTEMPTS
+ * failures for LOCKOUT_MINUTES, and logs every attempt (success or failure).
  */
-function attempt_login(string $username, string $password): bool {
+function attempt_login(string $username, string $password) {
     $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
 
     try {
@@ -68,12 +69,12 @@ function attempt_login(string $username, string $password): bool {
 
         if (!$user) {
             khs_log('auth', "Login failed — unknown username '$username'", ['ip' => $ip]);
-            return false;
+            return 'no_user';
         }
 
         if (!empty($user['locked_until']) && strtotime($user['locked_until']) > time()) {
             khs_log('security', "Login blocked — account locked for '$username'", ['ip' => $ip]);
-            return false;
+            return 'locked';
         }
 
         if (!password_verify($password, $user['password_hash'])) {
@@ -101,7 +102,7 @@ function attempt_login(string $username, string $password): bool {
             db_query('UPDATE users SET failed_login_attempts = ?, locked_until = ? WHERE id = ?',
                 [$attempts, $lockedUntil, $user['id']]);
             khs_log('auth', "Login failed — wrong password for '$username'", ['ip' => $ip, 'attempt' => $attempts]);
-            return false;
+            return 'bad_password';
         }
 
         // Success: reset throttling, refresh session id, store minimal user data
@@ -115,11 +116,11 @@ function attempt_login(string $username, string $password): bool {
         ];
         khs_log('auth', "Login success for '$username'", ['ip' => $ip]);
         audit('login', 'users', (int) $user['id']);
-        return true;
+        return 'ok';
 
     } catch (Throwable $e) {
         khs_log('database', 'attempt_login query failed: ' . $e->getMessage());
-        return false;
+        return 'error';
     }
 }
 

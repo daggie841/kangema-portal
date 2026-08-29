@@ -13,10 +13,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($username === '' || $password === '') {
         $error = 'Please enter your username and password.';
-    } elseif (attempt_login($username, $password)) {
-        redirect('/admin/index.php');
     } else {
-        $error = 'Invalid credentials, or your account is temporarily locked after repeated failed attempts.';
+        $result = attempt_login($username, $password);
+        if ($result === 'ok') {
+            redirect('/admin/index.php');
+        }
+        $messages = [
+            'no_user'       => 'We could not find an account with that username. Please check the spelling and try again.',
+            'bad_password'  => 'The password you entered is incorrect. Please try again.',
+            'locked'        => 'This account is temporarily locked after repeated failed attempts. Please try again later.',
+            'error'         => 'Could not complete the sign-in. The error has been logged for review.',
+        ];
+        $error = $messages[$result] ?? 'Sign-in failed. Please try again.';
     }
 }
 ?>
