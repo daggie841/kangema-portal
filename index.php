@@ -47,7 +47,7 @@ $scores = array_column($performance, 'mean_score');
 require __DIR__ . '/includes/header.php';
 ?>
 
-<section class="hero">
+<section class="hero" style="background-image:url('<?= e(url('/uploads/logo.webp')) ?>');">
   <div class="hero-marquee" aria-hidden="true">
     <div class="hero-marquee-track">
       <?php for ($mi = 0; $mi < 4; $mi++): ?>
@@ -59,19 +59,14 @@ require __DIR__ . '/includes/header.php';
     </div>
   </div>
   <div class="container hero-grid">
-    <div>
-      <div class="hero-intro">
-        <h1>Shaping principled leaders for Kenya and the world.</h1>
-        <p class="lead"><?= e(setting('school_intro')) ?></p>
-        <div class="hero-actions">
-          <a href="<?= url('/pages/about.php') ?>" class="btn btn-primary">About the School</a>
-          <a href="<?= url('/pages/academics.php') ?>" class="btn btn-outline">Academic Performance</a>
-          <a href="<?= url('/pages/contact.php') ?>" class="btn btn-outline">Contact Us</a>
-        </div>
+    <div class="hero-intro">
+      <h1>Shaping principled leaders for Kenya and the world.</h1>
+      <p class="lead"><?= e(setting('school_intro')) ?></p>
+      <div class="hero-actions">
+        <a href="<?= url('/pages/about.php') ?>" class="btn btn-primary">About the School</a>
+        <a href="<?= url('/pages/academics.php') ?>" class="btn btn-outline">Academic Performance</a>
+        <a href="<?= url('/pages/contact.php') ?>" class="btn btn-outline">Contact Us</a>
       </div>
-    </div>
-    <div class="hero-media">
-      <img src="uploads/logo.webp" alt="Students at Kangema High School">
     </div>
   </div>
 </section>
