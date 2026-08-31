@@ -305,19 +305,40 @@ document.addEventListener('DOMContentLoaded', function () {
 
   document.querySelectorAll('[data-chart="bar"]').forEach(function (el) {
     if (!window.Chart) return;
-    var color = el.dataset.color === 'navy' ? chartColors.navy : chartColors.accent;
+    function resolveColor(name) {
+      return chartColors[name] || name || chartColors.accent;
+    }
+    var raw = el.dataset.datasets;
+    var datasets;
+    if (raw) {
+      var list = [];
+      try { list = JSON.parse(raw); } catch (e) {}
+      datasets = list.map(function (c) {
+        return {
+          label: c.label || '',
+          data: c.data || [],
+          backgroundColor: resolveColor(c.color),
+          borderRadius: 4,
+          maxBarThickness: list.length > 1 ? 20 : 34
+        };
+      });
+    } else {
+      var color = el.dataset.color === 'navy' ? chartColors.navy : chartColors.accent;
+      datasets = [{ label: el.dataset.label || '', data: parseData(el, 'values'), backgroundColor: color, borderRadius: 4, maxBarThickness: 34 }];
+    }
     new Chart(el, {
       type: 'bar',
-      data: {
-        labels: parseData(el, 'labels'),
-        datasets: [{ label: el.dataset.label || '', data: parseData(el, 'values'), backgroundColor: color, borderRadius: 4, maxBarThickness: 34 }]
-      },
+      data: { labels: parseData(el, 'labels'), datasets: datasets },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
+        plugins: {
+          legend: datasets.length > 1
+            ? { position: 'top', labels: { color: chartColors.textMuted, boxWidth: 10, padding: 12, usePointStyle: true } }
+            : { display: false }
+        },
         scales: {
-          y: { grid: { color: chartColors.border }, ticks: { color: chartColors.textMuted } },
+          y: { grid: { color: chartColors.border }, ticks: { color: chartColors.textMuted }, beginAtZero: true },
           x: { grid: { display: false }, ticks: { color: chartColors.textMuted } }
         }
       }

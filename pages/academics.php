@@ -7,9 +7,17 @@ $activeNav = 'academics';
 try {
     $performance = db_query('SELECT year, mean_score, mean_grade, candidates, university_transition_rate FROM academic_performance ORDER BY year')->fetchAll();
     $latestYear = $performance ? end($performance)['year'] : null;
-    $gradeDist = $latestYear
-        ? db_query('SELECT grade_band, student_count FROM academic_results WHERE year = ? ORDER BY FIELD(grade_band,"A","A-","B+","B","B-","C+","C","C-","D+","D","D-","E")', [$latestYear])->fetchAll()
-        : [];
+    $yearList = array_column($performance, 'year');
+    $prevYear = count($yearList) > 1 ? $yearList[count($yearList) - 2] : null;
+    $compareYears = array_values(array_filter([$latestYear, $prevYear]));
+
+    $gradeDist = [];
+    foreach ($compareYears as $gy) {
+        $gradeDist[$gy] = db_query(
+            'SELECT grade_band, student_count FROM academic_results WHERE year = ? ORDER BY FIELD(grade_band,"A","A-","B+","B","B-","C+","C","C-","D+","D","D-","E")',
+            [$gy]
+        )->fetchAll();
+    }
     $subjects = $latestYear
         ? db_query('SELECT name, mean_grade, trend FROM subjects WHERE year = ? ORDER BY name', [$latestYear])->fetchAll()
         : [];
@@ -17,14 +25,41 @@ try {
 } catch (Throwable $e) {
     khs_log('app', 'Academics page query failed: ' . $e->getMessage());
     $performance = $gradeDist = $subjects = $achievements = [];
-    $latestYear = null;
+    $latestYear = $prevYear = null;
+    $yearList = $compareYears = [];
 }
 
-$years = array_column($performance, 'year');
+$years = $yearList;
 $scores = array_map('floatval', array_column($performance, 'mean_score'));
-$transition = array_map('floatval', array_column($performance, 'university_transition_rate'));
-$gradeLabels = array_column($gradeDist, 'grade_band');
-$gradeValues = array_map('intval', array_column($gradeDist, 'student_count'));
+
+// University Transition Rate: years with no rate stay null (chart skips them, no blank/zero bars).
+$transition = array_map(
+    fn($p) => $p['university_transition_rate'] !== null ? (float) $p['university_transition_rate'] : null,
+    $performance
+);
+
+// Grade Distribution: latest two years grouped bar color per year, zero-filled bands so bars stay aligned.
+$gradeOrder = ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'E'];
+$gradeLabels = [];
+foreach ($compareYears as $gy) {
+    foreach ($gradeDist[$gy] ?? [] as $row) {
+        if (!in_array($row['grade_band'], $gradeLabels, true)) {
+            $gradeLabels[] = $row['grade_band'];
+        }
+    }
+}
+$gradeDatasets = [];
+foreach ($compareYears as $gy) {
+    $counts = [];
+    foreach ($gradeDist[$gy] ?? [] as $row) {
+        $counts[$row['grade_band']] = (int) $row['student_count'];
+    }
+    $gradeDatasets[] = [
+        'label' => (string) $gy,
+        'data' => array_map(fn($g) => $counts[$g] ?? 0, $gradeLabels),
+        'color' => $gy === $latestYear ? 'accent' : 'primary',
+    ];
+}
 
 $latest = $performance ? end($performance) : null;
 
@@ -64,8 +99,8 @@ require __DIR__ . '/../includes/header.php';
     </div>
     <?php if ($gradeLabels): ?>
     <div class="chart-panel" style="margin-top:24px;">
-      <h3><?= e($latestYear) ?> Grade Distribution</h3>
-      <div class="chart-box" style="height:280px;"><canvas data-chart="bar" data-label="Students" data-labels='<?= json_encode($gradeLabels) ?>' data-values='<?= json_encode($gradeValues) ?>'></canvas></div>
+      <h3>Grade Distribution<?= $gradeDatasets ? ' — ' . implode(' vs ', array_column($gradeDatasets, 'label')) : '' ?></h3>
+      <div class="chart-box" style="height:280px;"><canvas data-chart="bar" data-labels='<?= json_encode($gradeLabels) ?>' data-datasets='<?= json_encode($gradeDatasets) ?>'></canvas></div>
     </div>
     <?php endif; ?>
     <?php else: ?>
