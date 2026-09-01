@@ -89,6 +89,13 @@ try {
     $projects = [];
 }
 
+try {
+    $reports = db_query('SELECT * FROM financial_documents ORDER BY uploaded_at DESC')->fetchAll();
+} catch (Throwable $e) {
+    khs_log('app', 'Admin reports query failed: ' . $e->getMessage());
+    $reports = [];
+}
+
 $termLabel = [1 => 'Term 1', 2 => 'Term 2', 3 => 'Term 3'];
 require __DIR__ . '/../../includes/admin_header.php';
 ?>
@@ -217,5 +224,37 @@ require __DIR__ . '/../../includes/admin_header.php';
     </div>
     <button type="submit" class="btn btn-primary">Add Project</button>
   </form>
+</div>
+
+<div class="panel" id="reports" style="scroll-margin-top:calc(var(--header-height) + 20px);">
+  <div class="panel-head"><h3>Financial Reports (<?= count($reports) ?>)</h3><a href="<?= url('/admin/finance/reports_add.php') ?>" class="btn btn-primary btn-sm">+ Add Financial Report</a></div>
+  <?php if ($reports): ?>
+  <div class="table-wrap" style="border:none;">
+    <table class="data-table responsive-cards">
+      <thead><tr><th>Report</th><th>Period</th><th>Published</th><th>Public</th><th>Actions</th></tr></thead>
+      <tbody>
+      <?php foreach ($reports as $r): ?>
+        <tr>
+          <td data-label="Report"><?= e($r['title']) ?></td>
+          <td data-label="Period"><?= e((string) $r['period']) ?></td>
+          <td data-label="Published"><?= e(format_date($r['uploaded_at'])) ?></td>
+          <td data-label="Public"><span class="badge <?= $r['is_public'] ? 'badge-success' : 'badge-warning' ?>"><?= $r['is_public'] ? 'Public' : 'Hidden' ?></span></td>
+          <td data-label="Actions" style="display:flex;gap:10px;align-items:center;">
+            <a href="<?= url('/admin/finance/reports_edit.php?id=' . (int) $r['id']) ?>" class="card-link">Edit</a>
+            <form method="post" action="<?= url('/admin/finance/reports_delete.php') ?>"
+                  onsubmit="return confirm('Delete report &quot;<?= e($r['title']) ?>&quot; permanently, including its PDF?');">
+              <?= csrf_field() ?>
+              <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
+              <button type="submit" class="card-link" style="background:none;border:none;padding:0;cursor:pointer;color:var(--color-danger);">Delete</button>
+            </form>
+          </td>
+        </tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
+  <?php else: ?>
+  <p class="form-note">No financial reports yet. Click &ldquo;Add Financial Report&rdquo; to upload one.</p>
+  <?php endif; ?>
 </div>
 <?php require __DIR__ . '/../../includes/admin_footer.php'; ?>
