@@ -594,4 +594,16 @@ CREATE TABLE page_visits (
   INDEX idx_pv_date (visited_at)
 ) ENGINE=InnoDB;
 
+-- ---------------------------------------------------------
+-- Newsletter subscribers (homepage updates popup)
+-- ---------------------------------------------------------
+CREATE TABLE newsletter_subscribers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(150) NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  subscribed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_ns_email (email),
+  INDEX idx_ns_active (is_active)
+) ENGINE=InnoDB;
+
 SET FOREIGN_KEY_CHECKS = 1;

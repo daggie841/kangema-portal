@@ -787,3 +787,67 @@ body.admin-body { background: var(--color-surface-alt); }
   margin-top: 8px;
   font-style: italic;
 }
+
+/* =================== NEWSLETTER SIGNUP POPUP =================== */
+/* A bottom-of-screen card shown on the homepage. It slides up into view,
+   disappears once the visitor scrolls, and is dismissed via the close button. */
+.nl-popup {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(130%);
+  z-index: 1200;
+  width: min(96vw, 420px);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 18px 50px rgba(6, 48, 39, 0.22);
+  padding: 26px 26px 22px;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+.nl-popup.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+.nl-popup.hide {
+  transform: translateX(-50%) translateY(130%);
+  opacity: 0;
+  pointer-events: none;
+}
+.nl-popup .nl-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.nl-popup .nl-close:hover { color: var(--color-danger); }
+.nl-popup h3 { margin: 6px 0 8px; font-size: 1.15rem; }
+.nl-popup p { margin: 0 0 16px; font-size: 0.92rem; color: var(--color-text-muted); }
+.nl-form { margin: 0; }
+.nl-field { display: flex; gap: 8px; }
+.nl-field input[type="email"] {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  background: var(--color-surface);
+}
+.nl-field .btn { flex-shrink: 0; }
+.nl-note { margin: 10px 0 0 !important; font-size: 0.78rem; }
+@media (max-width: 480px) {
+  .nl-popup { bottom: 14px; }
+  .nl-field { flex-direction: column; }
+  .nl-field .btn { width: 100%; }
+}
