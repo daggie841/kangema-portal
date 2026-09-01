@@ -153,7 +153,7 @@ require __DIR__ . '/../../includes/admin_header.php';
   <?php if ($projects): ?>
   <div class="table-wrap" style="border:none;margin-bottom:24px;">
     <table class="data-table responsive-cards">
-      <thead><tr><th>Project</th><th>Status</th><th>Raised / Target</th><th>Public</th><th>Advance stage</th></tr></thead>
+      <thead><tr><th>Project</th><th>Status</th><th>Raised / Target</th><th>Public</th><th>Actions</th><th>Advance stage</th></tr></thead>
       <tbody>
       <?php foreach ($projects as $p): ?>
         <tr>
@@ -161,6 +161,7 @@ require __DIR__ . '/../../includes/admin_header.php';
           <td data-label="Status"><?= wf_badge($p['status']) ?></td>
           <td data-label="Raised/Target"><?= e(money_kes((float)$p['amount_raised'])) ?> / <?= e(money_kes((float)$p['estimated_cost'])) ?></td>
           <td data-label="Public"><span class="badge <?= $p['is_public'] ? 'badge-success' : 'badge-warning' ?>"><?= $p['is_public'] ? 'Public' : 'Hidden' ?></span></td>
+          <td data-label="Actions"><a href="<?= url('/admin/finance/project_edit.php?id=' . (int) $p['id']) ?>" class="card-link">Edit</a></td>
           <td data-label="Advance">
             <?php $nexts = wf_next('project', $p['status']); ?>
             <?php if ($nexts): ?>
