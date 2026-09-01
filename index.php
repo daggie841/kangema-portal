@@ -44,18 +44,12 @@ try {
 $years = array_column($performance, 'year');
 $scores = array_column($performance, 'mean_score');
 
-// ---- Newsletter popup: only show once per visitor, and never to someone
-// who already subscribes (detected by a persistent cookie or their email in DB).
+// ---- Newsletter strip: show once per visitor, and never to someone who is
+// already subscribed on this device (a session cookie set on subscribe). It
+// reappears only if the user unsubscribes (which clears that cookie).
 $showNewsletter = true;
-if (empty($_COOKIE['nl_dismissed'])) {
-    try {
-        $subscribedEmail = $_COOKIE['nl_subscribed'] ?? '';
-        if ($subscribedEmail !== '' && filter_var($subscribedEmail, FILTER_VALIDATE_EMAIL)) {
-            $showNewsletter = db_query('SELECT id FROM newsletter_subscribers WHERE email = ?', [$subscribedEmail])->fetch() ? false : true;
-        }
-    } catch (Throwable $e) {
-        $showNewsletter = true;
-    }
+if (empty($_COOKIE['nl_dismissed']) && empty($_COOKIE['nl_subscribed'])) {
+    $showNewsletter = true;
 } else {
     $showNewsletter = false;
 }

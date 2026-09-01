@@ -30,8 +30,11 @@ try {
         audit('create', 'newsletter_subscribers', (int) db()->lastInsertId(), $email);
         flash_set('success', 'Thank you! You are now subscribed to ' . setting('school_name') . ' updates.');
     }
-    // set a cookie so the popup doesn't greet them again this session
-    setcookie('nl_subscribed', '1', ['path' => '/', 'expires' => time() + 31536000, 'httponly' => true, 'samesite' => 'Lax']);
+    // Remember that this device is subscribed so the strip hides completely.
+    // Session cookie (no expiry) — cleared when the browser session ends or on
+    // unsubscribe. Storing the email lets later visits suppress the strip even
+    // if the mailing list lookup happens to fail.
+    setcookie('nl_subscribed', $email, ['path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
 } catch (Throwable $e) {
     khs_log('database', 'Newsletter subscribe failed: ' . $e->getMessage());
     flash_set('error', 'Could not subscribe you right now. Please try again shortly.');
