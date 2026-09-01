@@ -212,3 +212,18 @@ function handle_upload(string $inputName, string $subfolder, array $allowedTypes
 
     return UPLOAD_URL . '/' . $subfolder . '/' . $newName;
 }
+
+/**
+ * Record one page view for the admin traffic graph.
+ * Called from includes/header.php on every public page; failures are
+ * logged and never interrupt the request.
+ */
+function track_page_view(string $page, string $path = ''): bool {
+    try {
+        db_query('INSERT INTO page_visits (page, path) VALUES (?, ?)', [$page, $path]);
+        return true;
+    } catch (Throwable $e) {
+        khs_log('database', 'Page view tracking failed: ' . $e->getMessage());
+        return false;
+    }
+}

@@ -13,6 +13,8 @@ $schoolTagline = setting('school_tagline', 'Excellence · Discipline · Service'
 function nav_class(string $key, string $active): string {
     return $key === $active ? 'active' : '';
 }
+
+track_page_view(basename($_SERVER['SCRIPT_NAME'] ?? 'index.php'), trim($_SERVER['REQUEST_URI'] ?? ''));
 ?>
 <!DOCTYPE html>
 <html lang="en">

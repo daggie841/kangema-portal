@@ -582,4 +582,16 @@ CREATE TABLE blogs (
   INDEX idx_blogs_published (published_at)
 ) ENGINE=InnoDB;
 
+-- ---------------------------------------------------------
+-- Page-visit tracking (admin traffic graph)
+-- ---------------------------------------------------------
+CREATE TABLE page_visits (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  page VARCHAR(80) NOT NULL,               -- e.g. "index.php", "about.php"
+  path VARCHAR(255) NOT NULL DEFAULT '',   -- full request URI including query string
+  visited_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_pv_page (page),
+  INDEX idx_pv_date (visited_at)
+) ENGINE=InnoDB;
+
 SET FOREIGN_KEY_CHECKS = 1;
