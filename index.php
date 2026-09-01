@@ -317,22 +317,15 @@ require __DIR__ . '/includes/header.php';
 </section>
 
 <?php if ($showNewsletter): ?>
-<div class="nl-popup" id="nl-popup" aria-live="polite">
-  <button type="button" class="nl-close" data-nl-dismiss aria-label="Dismiss updates popup">&times;</button>
-  <div class="nl-popup-card">
-    <span class="eyebrow">Stay in the loop</span>
-    <h3>Get the latest <?= e(setting('school_name', 'school')) ?> updates</h3>
-    <p>News, events, results and announcements — straight to your inbox.</p>
-    <form method="post" action="<?= url('/pages/subscribe.php') ?>" class="nl-form" novalidate>
-      <?= csrf_field() ?>
-      <input type="hidden" name="website" value="" autocomplete="off" tabindex="-1" aria-hidden="true">
-      <div class="nl-field">
-        <input type="email" name="email" placeholder="Enter your email address" required aria-label="Email address">
-        <button type="submit" class="btn btn-primary">Subscribe</button>
-      </div>
-      <p class="nl-note">No spam. Unsubscribe anytime.</p>
-    </form>
-  </div>
+<div class="nl-strip" id="nl-strip" aria-live="polite">
+  <button type="button" class="nl-close" data-nl-dismiss aria-label="Dismiss updates section">&times;</button>
+  <span class="nl-title">Get school updates</span>
+  <form method="post" action="<?= url('/pages/subscribe.php') ?>" class="nl-form" novalidate>
+    <?= csrf_field() ?>
+    <input type="hidden" name="website" value="" autocomplete="off" tabindex="-1" aria-hidden="true">
+    <input type="email" name="email" placeholder="Your email address" required aria-label="Email address">
+    <button type="submit" class="btn btn-primary">Subscribe</button>
+  </form>
 </div>
 <?php endif; ?>
 

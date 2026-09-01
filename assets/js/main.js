@@ -377,36 +377,18 @@ document.addEventListener('DOMContentLoaded', function () {
     bar.style.width = bar.dataset.percent + '%';
   });
 
-  /* ---- Newsletter popup: show, hide on scroll, dismiss + cookie ---- */
-  var nlPopup = document.getElementById('nl-popup');
-  if (nlPopup) {
-    var nlCookie = 'nl_dismissed';
+  /* ---- Newsletter strip: dismiss button hides + remembers ---- */
+  var nlStrip = document.getElementById('nl-strip');
+  if (nlStrip) {
     var setCookie = function (name, value) {
       document.cookie = name + '=' + encodeURIComponent(value) +
         '; path=/; max-age=31536000; SameSite=Lax';
     };
-
-    // Reveal it a beat after load so it doesn't fly in before paint.
-    var nlShow = setTimeout(function () {
-      nlPopup.classList.add('show');
-    }, 1200);
-
-    // Disappear as soon as the visitor begins to scroll down.
-    var nlScroll = function () {
-      if (window.scrollY > 10) {
-        nlPopup.classList.add('hide');
-        window.removeEventListener('scroll', nlScroll);
-        clearTimeout(nlShow);
-      }
-    };
-    window.addEventListener('scroll', nlScroll, { passive: true });
-
-    // Dismiss button: hide + remember for this browser so it won't return.
-    var nlClose = nlPopup.querySelector('.nl-close');
+    var nlClose = nlStrip.querySelector('.nl-close');
     if (nlClose) {
       nlClose.addEventListener('click', function () {
-        setCookie(nlCookie, '1');
-        nlPopup.classList.add('hide');
+        setCookie('nl_dismissed', '1');
+        nlStrip.classList.add('hide');
       });
     }
   }
