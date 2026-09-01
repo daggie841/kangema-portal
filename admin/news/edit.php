@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../../config/bootstrap.php';
 require_role(['super_admin', 'content_manager', 'editor']);
 
+require_once __DIR__ . '/../../email/newsletter.php';
+
 $pageTitle = 'Edit News Article';
 $activeSidebar = 'news';
 $errors = [];
@@ -55,6 +57,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             if (!$errors) {
                 audit('update', 'news', $id, $title);
+                // Effective status after this edit = the newly requested one (if
+                // the transition was accepted) or the previous status.
+                $effectiveStatus = ($requestedStatus !== $article['status']) ? $requestedStatus : $article['status'];
+                if ($effectiveStatus === 'published') {
+                    nl_notify("Announcement updated: {$title}", "Kangema High School updated the announcement:\n\n{$title}\n\nSee the latest on the school website news section.");
+                }
                 flash_set('success', 'Article updated successfully.');
                 redirect('/admin/news/list.php');
             }

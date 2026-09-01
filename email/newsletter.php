@@ -14,6 +14,27 @@
  */
 
 /**
+ * Send a short, auto-generated update to every active subscriber.
+ * Convenience wrapper around nl_dispatch_newsletter() for use right after an
+ * admin publishes or changes public-facing content (news, events, blogs,
+ * facilities, financial reports, etc.).
+ *
+ * @param string $subject  short headline, e.g. "New announcement: ..."
+ * @param string $body     plain-text summary the subscribers should read.
+ * @return array{total:int, sent:int, failed:int, first_error:?string}
+ */
+function nl_notify(string $subject, string $body): array {
+    $sender = 'admin';
+    try {
+        $u = current_user();
+        $sender = $u['username'] ?? ($u['name'] ?? 'admin');
+    } catch (Throwable $e) {
+        // CLI or unauthenticated context — keep the default sender.
+    }
+    return nl_dispatch_newsletter($sender, $subject, $body);
+}
+
+/**
  * Fetch every active subscriber email.
  * @return list<string> e.g. ["a@x.com","b@y.com"]
  */

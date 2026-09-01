@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../../config/bootstrap.php';
 require_role(['super_admin', 'content_manager', 'editor']);
 
+require_once __DIR__ . '/../../email/newsletter.php';
+
 $pageTitle = 'Upload Photo';
 $activeSidebar = 'gallery';
 $errors = [];
@@ -35,6 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 [$title, $description ?: null, $image, $categoryId, current_user()['id']]
             );
             audit('create', 'gallery', (int) db()->lastInsertId(), $title);
+            nl_notify("New photo added: {$title}", "Kangema High School added a new photo to the gallery:\n\n{$title}\n\nView the gallery for more.");
             flash_set('success', 'Photo uploaded.');
             redirect('/admin/gallery/list.php');
         } catch (Throwable $e) {

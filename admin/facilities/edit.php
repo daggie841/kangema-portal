@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../../config/bootstrap.php';
 require_role(['super_admin', 'content_manager', 'editor']);
 
+require_once __DIR__ . '/../../email/newsletter.php';
+
 $pageTitle = 'Edit Facility';
 $activeSidebar = 'facilities';
 $errors = [];
@@ -37,6 +39,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             db_query('UPDATE facilities SET name=?, description=?, status=?, cover_image=?, date_added=? WHERE id=?',
                 [$name, $description ?: null, $status, $imagePath, $dateAdded, $id]);
             audit('update', 'facilities', $id, $name);
+            if ($status !== 'planned') {
+                nl_notify("Facility updated: {$name}", "Kangema High School updated a facility:\n\n{$name}\nStatus: " . ucfirst(str_replace('_', ' ', $status)) . "\n\nSee the facilities page for details.");
+            }
             flash_set('success', 'Facility updated.');
             redirect('/admin/facilities/list.php');
         } catch (Throwable $e) {

@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../../config/bootstrap.php';
 require_role(['super_admin', 'content_manager', 'editor']);
 
+require_once __DIR__ . '/../../email/newsletter.php';
+
 $pageTitle = 'Add News Article';
 $activeSidebar = 'news';
 $errors = [];
@@ -50,6 +52,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 wf_transition('news', $newId, 'published', [], 'Published at creation');
             }
             audit('create', 'news', $newId, $title);
+            if ($status === 'published') {
+                nl_notify("New announcement: {$title}", "Kangema High School published a new announcement: \n\n{$title}\n\nRead it on the school website news section.");
+            }
             flash_set('success', 'Article created successfully.');
             redirect('/admin/news/list.php');
         } catch (Throwable $e) {

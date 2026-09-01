@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../../config/bootstrap.php';
 require_role(['super_admin', 'finance_manager']);
 
+require_once __DIR__ . '/../../email/newsletter.php';
+
 $pageTitle = 'Edit Financial Report';
 $activeSidebar = 'finance';
 $errors = [];
@@ -58,6 +60,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 [$title, $period !== '' ? $period : null, $newPath, $isPublic, $id]
             );
             audit('update', 'financial_documents', $id, $title);
+            if ($isPublic) {
+                nl_notify("Financial report updated: {$title}", "Kangema High School updated a financial report:\n\n{$title}" . ($period !== '' ? "\nPeriod: {$period}" : '') . "\n\nSee the finance page for the latest.");
+            }
 
             if (($document || $removeDocument) && $oldDocument && $oldDocument !== $newPath) {
                 $file = realpath(BASE_PATH . str_replace('\\', '/', $oldDocument));

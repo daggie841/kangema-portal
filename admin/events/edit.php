@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../../config/bootstrap.php';
 require_role(['super_admin', 'content_manager', 'editor']);
 
+require_once __DIR__ . '/../../email/newsletter.php';
+
 $pageTitle = 'Edit Event';
 $activeSidebar = 'events';
 $errors = [];
@@ -43,6 +45,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 [$name, $description, $date, $start ?: null, $end ?: null, $venue ?: null, $imagePath, $registration ?: null, $id]
             );
             audit('update', 'events', $id, $name);
+            $eventWhen = format_date($date);
+            nl_notify("Event updated: {$name}", "Kangema High School updated an event:\n\n{$name}\nDate: {$eventWhen}\nVenue: " . ($venue ?: 'TBA') . "\n\nSee the school calendar for the latest details.");
             flash_set('success', 'Event updated.');
             redirect('/admin/events/list.php');
         } catch (Throwable $e) {

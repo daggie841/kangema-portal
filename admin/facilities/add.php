@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../../config/bootstrap.php';
 require_role(['super_admin', 'content_manager', 'editor']);
 
+require_once __DIR__ . '/../../email/newsletter.php';
+
 $pageTitle = 'Add Facility';
 $activeSidebar = 'facilities';
 $errors = [];
@@ -24,6 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             db_query('INSERT INTO facilities (name, description, status, cover_image, date_added) VALUES (?,?,?,?,?)',
                 [$name, $description ?: null, $status, $imagePath, $dateAdded]);
             audit('create', 'facilities', (int) db()->lastInsertId(), $name);
+            nl_notify("Facility added: {$name}", "Kangema High School added a facility:\n\n{$name}\n\n" . ($description ?: '') . "\n\nFind out more on the facilities page.");
             flash_set('success', 'Facility added.');
             redirect('/admin/facilities/list.php');
         } catch (Throwable $e) {

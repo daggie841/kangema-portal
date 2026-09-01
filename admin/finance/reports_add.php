@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../../config/bootstrap.php';
 require_role(['super_admin', 'finance_manager']);
 
+require_once __DIR__ . '/../../email/newsletter.php';
+
 $pageTitle = 'Add Financial Report';
 $activeSidebar = 'finance';
 $errors = [];
@@ -36,6 +38,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $newId = (int) db()->lastInsertId();
             audit('create', 'financial_documents', $newId, $title);
+            if ($isPublic) {
+                nl_notify("Financial report published: {$title}", "Kangema High School published a financial report:\n\n{$title}" . ($period !== '' ? "\nPeriod: {$period}" : '') . "\n\nDownload it from the finance page.");
+            }
             flash_set('success', 'Financial report "' . $title . '" added.');
             redirect('/admin/finance/index.php#reports');
         } catch (Throwable $e) {

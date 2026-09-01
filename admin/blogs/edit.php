@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../../config/bootstrap.php';
 require_role(['super_admin', 'content_manager', 'editor']);
 
+require_once __DIR__ . '/../../email/newsletter.php';
+
 $pageTitle = 'Edit Blog Post';
 $activeSidebar = 'blogs';
 $errors = [];
@@ -81,6 +83,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 [$title, $excerpt ?: null, $blocksJson, $featuredImage, $requestedStatus, $seoTitle ?: null, $seoDescription ?: null, $publishedAt, $id]
             );
             audit('update', 'blogs', $id, $title);
+            if ($requestedStatus === 'published') {
+                nl_notify("Blog post updated: {$title}", "Kangema High School updated a blog post:\n\n{$title}\n\nRead the latest on the school blog.");
+            }
             flash_set('success', 'Blog post updated.');
             redirect('/admin/blogs/list.php');
         } catch (Throwable $e) {

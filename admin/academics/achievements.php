@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../../config/bootstrap.php';
 require_role(['super_admin', 'academic_manager', 'content_manager']);
 
+require_once __DIR__ . '/../../email/newsletter.php';
+
 $pageTitle = 'Achievements';
 $activeSidebar = 'academics';
 $errors = [];
@@ -23,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 db_query('INSERT INTO achievements (title, description, year, category) VALUES (?,?,?,?)',
                     [$title, $description ?: null, $year, $category ?: null]);
                 audit('create', 'achievements', (int) db()->lastInsertId(), $title);
+                nl_notify("School achievement: {$title}", "Kangema High School announced a new achievement:\n\n{$title}\n\n" . ($description ?: '') . "\n\nCelebrate our learners' success on the homepage.");
                 flash_set('success', 'Achievement added.');
                 redirect('/admin/academics/achievements.php');
             } catch (Throwable $e) {
