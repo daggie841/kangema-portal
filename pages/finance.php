@@ -54,11 +54,11 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="fees" style="scroll-margin-top:calc(var(--header-height) + 20px);">
   <div class="container">
     <div class="section-head"><span class="eyebrow">Fees Structure</span><h2>Search fees by year &amp; term</h2></div>
 
-    <form method="get" class="fees-search">
+    <form method="get" class="fees-search" action="<?= url('/pages/finance.php') ?>#fees">
       <div class="form-group">
         <label for="year">Year</label>
         <select id="year" name="year">
