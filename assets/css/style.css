@@ -253,18 +253,21 @@ button { font-family: inherit; cursor: pointer; }
 }
 .intro-tier-narrow { max-width: 360px; margin: 0 auto; }
 .page-hero {
+  position: relative;
   background: linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
-  color: var(--color-text-inverse); padding: 64px 0 48px; text-align: center;
+  background-image: url('../../uploads/logo.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: var(--color-text-inverse); padding: 72px 0 56px; text-align: center;
 }
-.page-hero h1 { color: var(--color-text-inverse); font-size: clamp(1.9rem, 3.6vw, 2.8rem); }
-.page-hero p { color: var(--color-text-inverse-muted); max-width: 60ch; margin: 0 auto; }
-.breadcrumb { font-size: 0.85rem; color: var(--color-accent); margin-bottom: 12px; }
-.breadcrumb a { color: var(--color-text-inverse-muted); }
-.breadcrumb a:hover { color: var(--color-text-inverse); }
-.page-hero {
-  background: linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
-  color: var(--color-text-inverse); padding: 64px 0 48px; text-align: center;
+.page-hero::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(6, 48, 39, 0.9) 0%, rgba(11, 74, 58, 0.78) 100%);
+  pointer-events: none;
 }
+.page-hero .container { position: relative; z-index: 1; }
 .page-hero h1 { color: var(--color-text-inverse); font-size: clamp(1.9rem, 3.6vw, 2.8rem); }
 .page-hero p { color: var(--color-text-inverse-muted); max-width: 60ch; margin: 0 auto; }
 .breadcrumb { font-size: 0.85rem; color: var(--color-accent); margin-bottom: 12px; }
