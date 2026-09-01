@@ -148,8 +148,7 @@ require __DIR__ . '/../../includes/admin_header.php';
   <?php endif; ?>
 </div>
 
-<div class="panel">
-  <div class="panel-head"><h3>Development Projects (<?= count($projects) ?>)</h3></div>
+<div class="panel" id="projects" style="scroll-margin-top:calc(var(--header-height) + 20px);">
   <?php if ($projects): ?>
   <div class="table-wrap" style="border:none;margin-bottom:24px;">
     <table class="data-table responsive-cards">
@@ -161,7 +160,15 @@ require __DIR__ . '/../../includes/admin_header.php';
           <td data-label="Status"><?= wf_badge($p['status']) ?></td>
           <td data-label="Raised/Target"><?= e(money_kes((float)$p['amount_raised'])) ?> / <?= e(money_kes((float)$p['estimated_cost'])) ?></td>
           <td data-label="Public"><span class="badge <?= $p['is_public'] ? 'badge-success' : 'badge-warning' ?>"><?= $p['is_public'] ? 'Public' : 'Hidden' ?></span></td>
-          <td data-label="Actions"><a href="<?= url('/admin/finance/project_edit.php?id=' . (int) $p['id']) ?>" class="card-link">Edit</a></td>
+          <td data-label="Actions" style="display:flex;gap:10px;align-items:center;">
+            <a href="<?= url('/admin/finance/project_edit.php?id=' . (int) $p['id']) ?>" class="card-link">Edit</a>
+            <form method="post" action="<?= url('/admin/finance/project_delete.php') ?>"
+                  onsubmit="return confirm('Delete project &quot;<?= e($p['name']) ?>&quot; permanently? This cannot be undone.');">
+              <?= csrf_field() ?>
+              <input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
+              <button type="submit" class="card-link" style="background:none;border:none;padding:0;cursor:pointer;color:var(--color-danger);">Delete</button>
+            </form>
+          </td>
           <td data-label="Advance">
             <?php $nexts = wf_next('project', $p['status']); ?>
             <?php if ($nexts): ?>
