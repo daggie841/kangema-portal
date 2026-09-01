@@ -48,6 +48,7 @@ $ADMIN_NAV = [
     ]],
     ['label' => 'Communication', 'icon' => '📣', 'items' => [
         ['key' => 'news', 'url' => '/admin/news/list.php', 'label' => 'News', 'roles' => ['content_manager', 'editor']],
+        ['key' => 'newsletter', 'url' => '/admin/newsletter/dispatch.php', 'label' => 'Email Newsletter', 'roles' => ['content_manager', 'editor']],
         ['key' => 'messages', 'url' => '/admin/messages/list.php', 'label' => 'Contact Messages', 'roles' => ['content_manager', 'editor']],
         ['key' => 'enquiries', 'url' => '/admin/enquiries/list.php', 'label' => 'Admissions Enquiries', 'roles' => ['content_manager', 'editor']],
         ['key' => 'feedback', 'url' => '/admin/feedback/list.php', 'label' => 'Feedback &amp; Complaints', 'roles' => ['content_manager', 'editor']],
