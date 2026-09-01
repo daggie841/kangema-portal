@@ -377,7 +377,7 @@ document.addEventListener('DOMContentLoaded', function () {
     bar.style.width = bar.dataset.percent + '%';
   });
 
-  /* ---- Newsletter strip: dismiss button hides + remembers ---- */
+  /* ---- Newsletter strip: dismiss hides + remembers ---- */
   var nlStrip = document.getElementById('nl-strip');
   if (nlStrip) {
     var setCookie = function (name, value) {
@@ -385,6 +385,27 @@ document.addEventListener('DOMContentLoaded', function () {
         '; path=/; max-age=31536000; SameSite=Lax';
     };
     var nlClose = nlStrip.querySelector('.nl-close');
+
+    /* Lift the strip above the virtual keyboard on phones so the email
+       field stays visible while typing. */
+    var nlEmail = nlStrip.querySelector('input[type="email"]');
+    function nlSync() {
+      if (!nlEmail) return;
+      if (document.activeElement === nlEmail && window.visualViewport && window.visualViewport.height < window.innerHeight) {
+        nlStrip.classList.add('raise');
+      } else {
+        nlStrip.classList.remove('raise');
+      }
+    }
+    if (nlEmail) {
+      nlEmail.addEventListener('focus', nlSync);
+      nlEmail.addEventListener('blur', nlSync);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', nlSync);
+        window.visualViewport.addEventListener('scroll', nlSync);
+      }
+    }
+
     if (nlClose) {
       nlClose.addEventListener('click', function () {
         setCookie('nl_dismissed', '1');

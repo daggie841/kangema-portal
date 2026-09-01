@@ -850,4 +850,7 @@ body.admin-body { background: var(--color-surface-alt); }
   }
   .nl-form { flex-direction: row; }
   .nl-form input[type="email"] { flex: 1; width: auto; min-width: 0; }
+  /* When the keyboard opens (input focused), lift the strip above it so the
+     field stays visible for the visitor to type into. */
+  .nl-strip.raise { bottom: calc(12px + 100lvh - 100dvh); }
 }
