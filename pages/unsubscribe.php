@@ -1,10 +1,15 @@
 <?php
 require_once __DIR__ . '/../config/bootstrap.php';
 
-// Allow GET (with token) or POST (with CSRF) for unsubscribe.
+// Allow GET (with token or email) or POST (with CSRF) for unsubscribe.
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $email = trim($_COOKIE['nl_subscribed'] ?? '');
     $token = $_GET['token'] ?? '';
+    $fromEmail = filter_var(trim($_GET['email'] ?? ''), FILTER_VALIDATE_EMAIL) ?: '';
+    if ($fromEmail !== '') {
+        // Link from an update email (carries the subscriber's address).
+        $email = $fromEmail;
+    }
     if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         flash_set('error', 'Could not identify your subscription. Please try again or contact the school.');
         redirect('/index.php');

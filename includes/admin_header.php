@@ -60,6 +60,7 @@ $ADMIN_NAV = [
     ]],
     ['label' => 'Administration', 'icon' => '⚙️', 'items' => [
         ['key' => 'settings', 'url' => '/admin/settings/general.php', 'label' => 'Homepage &amp; Settings', 'roles' => []],
+        ['key' => 'foundation', 'url' => '/admin/settings/foundation.php', 'label' => 'Our Foundation Section', 'roles' => []],
         ['key' => 'users', 'url' => '/admin/users/list.php', 'label' => 'Users &amp; Access', 'roles' => []],
     ]],
     ['label' => 'Account', 'icon' => '👤', 'items' => [

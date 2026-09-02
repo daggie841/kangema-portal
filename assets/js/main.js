@@ -377,6 +377,13 @@ document.addEventListener('DOMContentLoaded', function () {
     bar.style.width = bar.dataset.percent + '%';
   });
 
+  /* ---- Flash alerts auto-dismiss after 3 seconds ---- */
+  document.querySelectorAll('.alert.show').forEach(function (alert) {
+    setTimeout(function () {
+      alert.classList.add('alert-hide');
+    }, 3000);
+  });
+
   /* ---- Newsletter strip: dismiss hides + remembers ---- */
   var nlStrip = document.getElementById('nl-strip');
   if (nlStrip) {
@@ -412,6 +419,73 @@ document.addEventListener('DOMContentLoaded', function () {
         nlStrip.classList.add('hide');
       });
     }
+
+    /* Auto-hide after 5 seconds so it doesn't cover the page while reading.
+       Cancel the timer while the visitor is typing (focus) so it never
+       vanishes mid-entry; resume once they blur. */
+    var autoHideTimer = null;
+    var scheduleHide = function () {
+      if (autoHideTimer) clearTimeout(autoHideTimer);
+      if (!nlStrip.classList.contains('hide')) {
+        autoHideTimer = setTimeout(function () {
+          nlStrip.classList.add('hide');
+        }, 5000);
+      }
+    };
+    if (nlEmail) {
+      nlEmail.addEventListener('focus', function () {
+        if (autoHideTimer) clearTimeout(autoHideTimer);
+      });
+      nlEmail.addEventListener('blur', scheduleHide);
+      nlEmail.addEventListener('input', function () {
+        if (autoHideTimer) clearTimeout(autoHideTimer);
+        scheduleHide();
+      });
+    }
+    scheduleHide();
   }
+
+  /* ---- Homepage subscribe card: check if the email is already subscribed ---- */
+  document.querySelectorAll('.newsletter-card .nl-form[data-check-url]').forEach(function (form) {
+    var note = form.parentNode ? form.parentNode.querySelector('.nl-note') : null;
+    var emailInput = form.querySelector('input[type="email"]');
+    var checkUrl = form.getAttribute('data-check-url') || '';
+
+    var check = function () {
+      if (!note || !emailInput) return;
+      var email = (emailInput.value || '').trim();
+      if (!email || !/.+@.+\..+/.test(email)) {
+        note.textContent = '';
+        note.className = 'nl-note';
+        return;
+      }
+      fetch(checkUrl + '?email=' + encodeURIComponent(email))
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data.subscribed) {
+            note.className = 'nl-note ' + (data.active ? 'already' : 'ok');
+            note.textContent = data.active
+              ? 'This email is already subscribed \u2014 you\'re all set!'
+              : 'This email was previously subscribed \u2014 we\'ll re-activate it.';
+          } else {
+            note.textContent = '';
+            note.className = 'nl-note';
+          }
+        })
+        .catch(function () {
+          /* Network/endpoint failure \u2014 let the normal form submit handle it. */
+        });
+    };
+
+    if (emailInput) {
+      emailInput.addEventListener('blur', check);
+      emailInput.addEventListener('input', function () {
+        if (note) {
+          note.textContent = '';
+          note.className = 'nl-note';
+        }
+      });
+    }
+  });
 
 });

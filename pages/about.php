@@ -11,8 +11,7 @@ try {
     $leaders = [];
 }
 
-require __DIR__ . '/../includes/header.php';
-?>
+require __DIR__ . '/../includes/header.php';?>
 <section class="page-hero" style="background-image:url('<?= e(url('/uploads/logo.webp')) ?>');">
   <div class="container">
     <p class="breadcrumb"><a href="<?= url('/index.php') ?>">Home</a> / About</p>

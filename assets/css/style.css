@@ -519,6 +519,8 @@ table.data-table { width: 100%; border-collapse: collapse; min-width: 560px; }
 .alert { padding: 14px 16px; border-radius: var(--radius-sm); font-size: 0.9rem; margin-bottom: 18px; display: none; }
 .alert.show { display: block; }
 .alert-success { background: var(--color-success-tint); color: var(--color-success); border: 1px solid var(--color-success); }
+.alert { transition: opacity .6s ease, transform .6s ease, margin .6s ease, padding .6s ease; }
+.alert.alert-hide { opacity: 0; transform: translateY(-8px); margin-bottom: 0; padding-top: 0; padding-bottom: 0; border-width: 0; pointer-events: none; }
 
 /* =================== MAP / LOCATION =================== */
 .map-frame { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); height: 380px; }
@@ -837,6 +839,69 @@ body.admin-body { background: var(--color-surface-alt); }
   background: var(--color-surface);
 }
 .nl-form .btn { flex-shrink: 0; }
+.newsletter-card { background: var(--color-surface); }
+.newsletter-card .nl-form { flex-direction: column; align-items: stretch; gap: 10px; }
+.newsletter-card .nl-form input[type="email"] { width: 100%; box-sizing: border-box; }
+.newsletter-card .nl-form .btn { width: 100%; }
+.nl-note { margin-top: 12px; font-size: 0.82rem; line-height: 1.45; }
+.nl-note.ok { color: var(--color-success); }
+.nl-note.already { color: var(--color-warning, #b45309); }
+.nl-note.err { color: var(--color-danger); }
+
+/* --- Homepage compact info/signup row (Visit Us / Help / Subscribe) --- */
+.section-compact { padding: 56px 0; }
+
+/* --- Homepage foundation / "More than academic success" --- */
+.foundation-section { align-items: center; }
+.foundation-grid { align-items: stretch; gap: 40px; }
+.foundation-media { border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-md); height: 340px; }
+.foundation-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foundation-media-placeholder {
+  height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 4rem;
+  background: var(--color-surface-alt);
+  color: var(--color-primary);
+}
+.foundation-body { display: flex; flex-direction: column; height: 100%; }
+.foundation-body .eyebrow { margin-bottom: 6px; }
+.foundation-body h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 0 0 14px; color: var(--color-text); }
+.foundation-content {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--color-text);
+  white-space: pre-line;
+  overflow: hidden;
+  /* Collapsed cap; a large value when expanded (set via JS). */
+  max-height: 0;
+  transition: max-height .55s ease;
+}
+.foundation-content.open { max-height: 2000px; }
+.foundation-content p { margin: 0 0 12px; }
+.foundation-toggle { margin-top: 14px; }
+.foundation-toggle[hidden] { display: none; }
+@media (max-width: 1024px) {
+  .foundation-grid { gap: 24px; }
+  .foundation-media { height: 260px; }
+  .foundation-body { height: auto; }
+}
+@media (max-width: 620px) {
+  .foundation-media { height: 200px; }
+}
+.compact-card {
+  padding: 26px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--color-surface);
+  color: var(--color-text);
+  min-height: 190px;
+  border-radius: var(--radius-md);
+}
+.compact-card .eyebrow { background: var(--color-primary-tint); color: var(--color-primary); }
+.compact-heading { margin: 8px 0 8px; font-size: 1.15rem; color: var(--color-text) !important; }
+.compact-text { margin: 0 0 16px; font-size: 0.95rem; color: var(--color-text) !important; }
+.compact-card .btn { margin-top: auto; }
 @media (max-width: 640px) {
   .nl-strip {
     left: 12px;

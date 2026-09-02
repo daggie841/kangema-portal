@@ -90,22 +90,102 @@ require __DIR__ . '/includes/header.php';
   </div>
 </div>
 
-<section class="section">
+<?php
+  $foundationTitle = setting('foundation_title', 'More than academic success');
+  $foundationContent = (string) setting('foundation_content');
+  $foundationImage = upload_url(setting('foundation_image', ''));
+?>
+<section class="section foundation-section" id="foundation">
   <div class="container">
-    <div class="intro-triangle">
-      <div class="intro-tier intro-tier-wide">
-        <span class="eyebrow">Welcome to <?= e(setting('school_name')) ?></span>
-        <h2 style="margin-top:6px;">More than academic success</h2>
+    <div class="card-grid foundation-grid cols-2">
+      <div class="foundation-media">
+        <?php if ($foundationImage): ?>
+          <img src="<?= e($foundationImage) ?>" alt="<?= e($foundationTitle) ?>" loading="lazy">
+        <?php else: ?>
+          <div class="foundation-media-placeholder">&#127891;</div>
+        <?php endif; ?>
       </div>
-      <div class="intro-tier intro-tier-mid">
-        <p>At Kangema High School, we believe education is more than academic success &mdash;</p>
-      </div>
-      <div class="intro-tier intro-tier-narrow">
-        <p>it is about developing confident, disciplined, responsible, and innovative young people prepared to make a meaningful impact in the world.</p>
+      <div class="foundation-body">
+        <span class="eyebrow"><?= e(setting('school_name')) ?></span>
+        <h2><?= e($foundationTitle) ?></h2>
+        <div class="foundation-content" data-full="<?= htmlspecialchars($foundationContent, ENT_QUOTES) ?>"></div>
+        <button type="button" class="btn btn-ghost foundation-toggle" hidden>Show more &darr;</button>
       </div>
     </div>
   </div>
 </section>
+
+<?php if ($foundationContent !== ''): ?>
+<script>
+  (function () {
+    var body = document.querySelector('.foundation-body');
+    if (!body) return;
+    var content = body.querySelector('.foundation-content');
+    var toggle = body.querySelector('.foundation-toggle');
+    var full = (content && content.getAttribute('data-full')) || '';
+    if (!content || !toggle || full === '') return;
+
+    content.textContent = full;
+
+    // Number of lines shown before the toggle (collapsed height).
+    var LINES = 6;
+
+    function lineHeight() {
+      var cs = window.getComputedStyle(content);
+      var lh = parseFloat(cs.lineHeight) || 0;
+      if (lh === 0) {
+        var fs = parseFloat(cs.fontSize) || 16;
+        lh = fs * 1.7;
+      }
+      return lh;
+    }
+
+    function naturalHeight() {
+      content.classList.add('open'); // release the clamp to measure full height
+      var h = content.scrollHeight;
+      content.classList.remove('open');
+      return h;
+    }
+
+    var natural = naturalHeight();
+
+    // Measure once the image/fonts are ready; re-check after layout settles.
+    function measure() {
+      natural = naturalHeight();
+      var collapsedMax = lineHeight() * LINES;
+
+      if (natural > collapsedMax + 4) {
+        // Overflow → clamp to LINES lines and show the toggle.
+        content.style.maxHeight = collapsedMax + 'px';
+        toggle.hidden = false;
+      } else {
+        // Fits → show it all, no toggle.
+        content.style.maxHeight = natural + 'px';
+        toggle.hidden = true;
+      }
+    }
+
+    measure();
+    if (window.requestAnimationFrame) window.requestAnimationFrame(measure);
+
+    toggle.addEventListener('click', function () {
+      var expanded = toggle.getAttribute('aria-expanded') === 'true';
+      if (expanded) {
+        // Collapse.
+        content.style.maxHeight = lineHeight() * LINES + 'px';
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.innerHTML = 'Show more &darr;';
+      } else {
+        // Expand to full height with a smooth transition.
+        content.style.maxHeight = naturalHeight() + 'px';
+        toggle.setAttribute('aria-expanded', 'true');
+        toggle.innerHTML = 'Show less &uarr;';
+      }
+    });
+    toggle.setAttribute('aria-expanded', 'false');
+  })();
+</script>
+<?php endif; ?>
 
 <section class="section">
   <div class="container">
@@ -296,16 +376,31 @@ require __DIR__ . '/includes/header.php';
 </section>
 <?php endif; ?>
 
-<section class="section section-primary">
-  <div class="container card-grid cols-2" style="align-items:center;">
-    <div>
+<section class="section section-primary section-compact">
+  <div class="container card-grid cols-3" style="align-items:stretch;gap:18px;">
+    <div class="card compact-card">
       <span class="eyebrow">Visit Us</span>
-      <h2>Find <?= e(setting('school_name')) ?></h2>
-      <p><?= e(setting('physical_address')) ?></p>
+      <h2 class="compact-heading">Find <?= e(setting('school_name')) ?></h2>
+      <p class="compact-text"><?= e(setting('physical_address')) ?></p>
       <a href="<?= url('/pages/contact.php#location') ?>" class="btn btn-primary">Get Directions &rarr;</a>
     </div>
-    <div class="card" style="background:transparent;border-color:rgba(255,255,255,0.2);">
-      <div class="card-media"><img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=900&q=70" alt="Road to Kangema"></div>
+    <div class="card compact-card">
+      <span class="eyebrow">Office Hours</span>
+      <h3 class="compact-heading">We&rsquo;re Here to Help</h3>
+      <p class="compact-text"><?php $__phone = trim((string) setting('phone_primary', '')); $__email = trim((string) setting('email_primary', '')); ?><?= e($__phone ?: 'Call or visit us during office hours') ?><?= ($__phone && $__email) ? '<br>' : '' ?><?= e($__email) ?></p>
+      <div style="margin-bottom:12px;"></div>
+    </div>
+    <div class="card newsletter-card">
+      <span class="eyebrow">Stay in the Loop</span>
+      <h3 class="compact-heading">Subscribe for updates</h3>
+      <p class="compact-text">Get news, events and school updates straight to your inbox.</p>
+      <form method="post" action="<?= url('/pages/subscribe.php') ?>" class="nl-form" novalidate data-check-url="<?= url('/api/subscribe_check.php') ?>">
+        <?= csrf_field() ?>
+        <input type="hidden" name="website" value="" autocomplete="off" tabindex="-1" aria-hidden="true">
+        <input type="email" name="email" placeholder="Your email address" required aria-label="Email address">
+        <button type="submit" class="btn btn-primary">Subscribe</button>
+      </form>
+      <div class="nl-note" aria-live="polite"></div>
     </div>
   </div>
 </section>

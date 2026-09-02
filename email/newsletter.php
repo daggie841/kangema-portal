@@ -14,16 +14,17 @@
  */
 
 /**
- * Send a short, auto-generated update to every active subscriber.
+ * Send a short, auto-generated, styled update to every active subscriber.
  * Convenience wrapper around nl_dispatch_newsletter() for use right after an
  * admin publishes or changes public-facing content (news, events, blogs,
  * facilities, financial reports, etc.).
  *
- * @param string $subject  short headline, e.g. "New announcement: ..."
- * @param string $body     plain-text summary the subscribers should read.
+ * @param string      $subject    short headline, e.g. "New announcement: ..."
+ * @param string      $body       plain-text/markup summary the subscribers should read.
+ * @param array|null  $opts       optional: ['link'=>url, 'link_label'=>text, 'attachment'=>abs path to a PDF]
  * @return array{total:int, sent:int, failed:int, first_error:?string}
  */
-function nl_notify(string $subject, string $body): array {
+function nl_notify(string $subject, string $body, array $opts = []): array {
     $sender = 'admin';
     try {
         $u = current_user();
@@ -31,7 +32,25 @@ function nl_notify(string $subject, string $body): array {
     } catch (Throwable $e) {
         // CLI or unauthenticated context — keep the default sender.
     }
-    return nl_dispatch_newsletter($sender, $subject, $body);
+
+    // Build a branded, styled HTML message (plus plain fallback).
+    require_once __DIR__ . '/email_template.php';
+    $link = $opts['link'] ?? null;
+    $cta = $link !== null ? ['url' => $link, 'label' => $opts['link_label'] ?? 'View details'] : null;
+    $plainText = khs_email_text($subject, $body, $link);
+    $mailOpts = [
+        'html' => khs_email_html($subject, $body, $cta, 'You can also open the link above in your browser.', '%UNSUB_LINK%'),
+        'attachment' => $opts['attachment'] ?? null,
+    ];
+
+    return nl_dispatch_newsletter($sender, $subject, $plainText, $mailOpts);
+}
+
+/**
+ * Build a personalized unsubscribe link for a recipient address.
+ */
+function nl_unsubscribe_url(string $email): string {
+    return url('/pages/unsubscribe.php?email=' . rawurlencode($email));
 }
 
 /**
@@ -51,12 +70,14 @@ function nl_active_subscribers(): array {
 /**
  * Send a newsletter to all active subscribers and log the dispatch.
  *
- * @param string $sentBy   admin username/id used to attribute the run.
- * @param string $subject  subject line (plain text).
- * @param string $body     plain-text body.
+ * @param string $sentBy      admin username/id used to attribute the run.
+ * @param string $subject     subject line (plain text).
+ * @param string $body        plain-text body.
+ * @param array  $mailOpts    opts passed to khs_mail: html (may contain the
+ *                            literal placeholder "%UNSUB_LINK%") and attachment.
  * @return array{total:int, sent:int, failed:int, first_error:?string}
  */
-function nl_dispatch_newsletter(string $sentBy, string $subject, string $body): array {
+function nl_dispatch_newsletter(string $sentBy, string $subject, string $body, array $mailOpts = []): array {
     $emails = nl_active_subscribers();
     $result = ['total' => count($emails), 'sent' => 0, 'failed' => 0, 'first_error' => null];
     if (!$emails) {
@@ -78,8 +99,13 @@ function nl_dispatch_newsletter(string $sentBy, string $subject, string $body): 
     foreach ($emails as $email) {
         $ok = false;
         $error = null;
+        $recipientOpts = $mailOpts;
+        // Personalize the unsubscribe link for this recipient.
+        if (isset($recipientOpts['html']) && is_string($recipientOpts['html'])) {
+            $recipientOpts['html'] = str_replace('%UNSUB_LINK%', nl_unsubscribe_url($email), $recipientOpts['html']);
+        }
         try {
-            $ok = khs_mail($email, $subject, $body);
+            $ok = khs_mail($email, $subject, $body, $recipientOpts);
         } catch (Throwable $e) {
             $error = $e->getMessage();
         }

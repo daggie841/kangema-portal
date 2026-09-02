@@ -18,28 +18,42 @@
  */
 
 /**
- * Send a plain-text email.
+ * Send an email.
+ *
+ * Plain text by default. Pass `html` to send a styled HTML message (a plain
+ * text fallback is always included), and `attachment` (an absolute file path)
+ * to attach a file (e.g. a fee-structure PDF).
  *
  * @return bool true if the message was handed to the transport.
  */
-function khs_mail(string $to, string $subject, string $body): bool {
+function khs_mail(string $to, string $subject, string $body, array $opts = []): bool {
     $from = MAIL_FROM !== '' ? MAIL_FROM : (MAIL_USERNAME !== '' ? MAIL_USERNAME : 'webmaster@localhost');
     $replyTo = setting('email_primary', MAIL_FROM);
     $fromName = setting('school_name', 'Kangema High School');
     $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
 
+    $html = $opts['html'] ?? null;
+    $attachment = $opts['attachment'] ?? null;
+    if ($attachment !== null) {
+        $attachment = realpath($attachment) ?: null;
+        if ($attachment === null || !is_file($attachment)) {
+            khs_log('mail', 'Attachment missing, sending without it: ' . ($opts['attachment'] ?? ''));
+            $attachment = null;
+        }
+    }
+
     try {
+        $message = khs_build_message($from, $fromName, $replyTo, $to, $encodedSubject, $body, $html, $attachment);
+
         if (MAIL_HOST !== '' && MAIL_USERNAME !== '' && MAIL_PASSWORD !== '') {
-            return khs_smtp_send($to, $from, $fromName, $replyTo, $encodedSubject, $body, $subject);
+            return khs_smtp_send($to, $from, $fromName, $replyTo, $encodedSubject, $message, $subject);
         }
 
-        $headers = implode("\r\n", [
-            'From: ' . ($fromName !== '' ? "{$fromName} <{$from}>" : $from),
-            'Reply-To: ' . $replyTo,
-            'X-Mailer: KHS-Portal',
-            'Content-Type: text/plain; charset=UTF-8',
-        ]);
-        $sent = @mail($to, $encodedSubject, $body, $headers);
+        // Split headers (up to the first blank line) from the body for mail().
+        $sep = strpos($message, "\r\n\r\n");
+        $headersLine = ($sep !== false) ? substr($message, 0, $sep) : $message;
+        $mailBody = ($sep !== false) ? substr($message, $sep + 4) : '';
+        $sent = @mail($to, $encodedSubject, $mailBody, $headersLine);
         if (!$sent) {
             khs_log('mail', "mail() returned false for '$to'", ['subject' => $subject]);
         }
@@ -51,12 +65,70 @@ function khs_mail(string $to, string $subject, string $body): bool {
 }
 
 /**
+ * Build the complete RFC-2822 message (headers + body) for a given mail.
+ * Supports plain text, HTML (with plain fallback) and an optional attachment.
+ */
+function khs_build_message(string $from, string $fromName, string $replyTo, string $to, string $encodedSubject, string $body, ?string $html, ?string $attachment): string {
+    $base = "From: " . ($fromName !== '' ? "{$fromName} <{$from}>" : $from) . "\r\n"
+        . "Reply-To: {$replyTo}\r\n"
+        . "To: {$to}\r\n"
+        . "Subject: {$encodedSubject}\r\n"
+        . "X-Mailer: KHS-Portal\r\n"
+        . "Date: " . date('r') . "\r\n"
+        . "MIME-Version: 1.0\r\n";
+
+    // Simple plain-text message (no HTML, no attachment).
+    if ($html === null && $attachment === null) {
+        return $base . "Content-Type: text/plain; charset=UTF-8\r\n\r\n"
+            . $body . "\r\n";
+    }
+
+    // Multipart: an outer mixed envelope, an inner alternative (text+html),
+    // and an optional attachment part. Text and HTML are base64-encoded so
+    // there are no QP/line-length pitfalls and every client decodes them.
+    $outer = 'khs_' . bin2hex(random_bytes(10));
+    $mix = 'khs_' . bin2hex(random_bytes(10));
+
+    $b64Body = chunk_split(base64_encode($body), 76, "\r\n");
+    $b64Html = chunk_split(base64_encode($html), 76, "\r\n");
+
+    $msg = $base . "Content-Type: multipart/mixed; boundary=\"{$outer}\"\r\n"
+        . "MIME-Version: 1.0\r\n\r\n"
+        . "--{$outer}\r\n"
+        . "Content-Type: multipart/alternative; boundary=\"{$mix}\"\r\n\r\n"
+        . "--{$mix}\r\n"
+        . "Content-Type: text/plain; charset=UTF-8\r\n"
+        . "Content-Transfer-Encoding: base64\r\n\r\n"
+        . $b64Body . "\r\n"
+        . "--{$mix}\r\n"
+        . "Content-Type: text/html; charset=UTF-8\r\n"
+        . "Content-Transfer-Encoding: base64\r\n\r\n"
+        . $b64Html . "\r\n"
+        . "--{$mix}--\r\n";
+
+    if ($attachment !== null) {
+        $data = base64_encode((string) file_get_contents($attachment));
+        $fname = basename($attachment);
+        $msg .= "--{$outer}\r\n"
+            . "Content-Type: application/pdf; name=\"{$fname}\"\r\n"
+            . "Content-Transfer-Encoding: base64\r\n"
+            . "Content-Disposition: attachment; filename=\"{$fname}\"\r\n\r\n"
+            . chunk_split($data, 76, "\r\n")
+            . "--{$outer}--\r\n";
+    } else {
+        $msg .= "--{$outer}--\r\n";
+    }
+
+    return $msg;
+}
+
+/**
  * Minimal SMTP client (no external dependencies). Supports implicit TLS
  * ('ssl', e.g. Gmail port 465) and STARTTLS ('tls', port 587) with
  * AUTH LOGIN. Reads server replies line-by-line and times out via
  * MAIL_TIMEOUT so a bad host/credentials fail fast instead of hanging.
  */
-function khs_smtp_send(string $to, string $from, string $fromName, string $replyTo, string $encodedSubject, string $body, string $subject): bool {
+function khs_smtp_send(string $to, string $from, string $fromName, string $replyTo, string $encodedSubject, string $message, string $subject): bool {
     $host = MAIL_HOST;
     $port = MAIL_PORT;
     $enc = MAIL_ENCRYPTION === 'ssl' ? 'ssl' : 'tls';
@@ -133,18 +205,10 @@ function khs_smtp_send(string $to, string $from, string $fromName, string $reply
         return false;
     }
 
-    $message = "From: " . ($fromName !== '' ? "{$fromName} <{$from}>" : $from) . "\r\n"
-        . "Reply-To: {$replyTo}\r\n"
-        . "To: {$to}\r\n"
-        . "Subject: {$encodedSubject}\r\n"
-        . "X-Mailer: KHS-Portal\r\n"
-        . "Date: " . date('r') . "\r\n"
-        . "MIME-Version: 1.0\r\n"
-        . "Content-Type: text/plain; charset=UTF-8\r\n"
-        . "\r\n"
-        . $body . "\r\n." ;
-
-    $ok = @fwrite($conn, $message . "\r\n");
+    // SMTP transparency: any line starting with "." must be dot-stuffed,
+    // then the end-of-message terminator is a lone "." on its own line.
+    $stuffed = preg_replace('/^\./m', '..', $message);
+    $ok = @fwrite($conn, $stuffed . "\r\n.\r\n");
     if ($ok === false || !khs_smtp_read($conn, $code) || $code !== 250) {
         khs_log('mail', 'SMTP message data rejected (' . $code . ') for ' . $to);
         fclose($conn);
