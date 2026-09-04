@@ -760,7 +760,8 @@ img.admin-avatar { object-fit: cover; border: 1px solid var(--color-border); fle
   .admin-avatar, .admin-user img.admin-avatar { width: 26px; height: 26px; }
   .admin-user-meta { display: none; }
   .admin-topbar h1 { font-size: 0.85rem; max-width: 34vw; }
-  .kpi-card { padding: 12px 14px; gap: 10px; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .kpi-card { padding: 12px 14px; gap: 10px; flex-direction: column; align-items: flex-start; }
   .kpi-value { font-size: 1.3rem; }
   .kpi-label { font-size: 0.72rem; }
   .kpi-icon { width: 34px; height: 34px; font-size: 0.95rem; }
