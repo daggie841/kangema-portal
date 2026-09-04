@@ -49,7 +49,7 @@ require __DIR__ . '/../../includes/admin_header.php';
   </form>
   <?php if ($articles): ?>
   <div class="table-wrap" style="border:none;">
-    <table class="data-table responsive-cards">
+    <table class="data-table keep-table">
       <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Date</th><th></th></tr></thead>
       <tbody>
         <?php foreach ($articles as $a): ?>
