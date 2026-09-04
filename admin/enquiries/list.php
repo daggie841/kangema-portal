@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/../../config/bootstrap.php';
 require_role(['super_admin', 'content_manager', 'editor']);
 
@@ -60,7 +60,7 @@ require __DIR__ . '/../../includes/admin_header.php';
   </div>
 
   <form method="get" style="margin-bottom:18px;">
-    <div class="admin-search" style="width:340px;">
+    <div class="admin-search" style="width:340px;max-width:100%;">
       <span>&#128269;</span>
       <input type="text" name="q" placeholder="Search student, parent or email..." value="<?= e($search) ?>">
       <?php if ($filter !== ''): ?><input type="hidden" name="status" value="<?= e($filter) ?>"><?php endif; ?>
@@ -87,7 +87,7 @@ require __DIR__ . '/../../includes/admin_header.php';
     </table>
   </div>
   <?php if ($totalPages > 1): ?>
-    <div class="flex-between" style="margin-top:16px;">
+    <div class="pagination" style="margin-top:16px;">
       <?php for ($p = 1; $p <= min($totalPages, 10); $p++): ?>
         <a href="?page=<?= $p ?><?= e($tabQuery($filter)) ?>" class="btn btn-ghost btn-sm" style="<?= $p === $page ? 'background:var(--color-primary);color:#fff;' : '' ?>"><?= $p ?></a>
       <?php endfor; ?>

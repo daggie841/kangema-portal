@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/../../config/bootstrap.php';
 require_role(['super_admin', 'content_manager', 'editor']);
 
@@ -80,7 +80,7 @@ require __DIR__ . '/../../includes/admin_header.php';
     </table>
   </div>
   <?php if ($totalPages > 1): ?>
-    <div class="flex-between" style="margin-top:16px;">
+    <div class="pagination" style="margin-top:16px;">
       <?php for ($p = 1; $p <= min($totalPages, 10); $p++): ?>
         <a href="?page=<?= $p ?><?= $filter ? "&status=$filter" : '' ?><?= $typeFilter ? "&type=$typeFilter" : '' ?>" class="btn btn-ghost btn-sm" style="<?= $p === $page ? 'background:var(--color-primary);color:#fff;' : '' ?>"><?= $p ?></a>
       <?php endfor; ?>

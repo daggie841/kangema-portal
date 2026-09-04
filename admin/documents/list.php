@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/../../config/bootstrap.php';
 require_role(['super_admin', 'operations_manager', 'content_manager']);
 
@@ -51,7 +51,7 @@ require __DIR__ . '/../../includes/admin_header.php';
   </div>
 
   <form method="get" style="margin-bottom:18px;">
-    <div class="admin-search" style="width:340px;">
+    <div class="admin-search" style="width:340px;max-width:100%;">
       <span>&#128269;</span>
       <input type="text" name="q" placeholder="Search documents..." value="<?= e($search) ?>">
       <?php if ($filter !== ''): ?><input type="hidden" name="status" value="<?= e($filter) ?>"><?php endif; ?>

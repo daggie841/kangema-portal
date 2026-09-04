@@ -437,11 +437,12 @@ table.data-table { width: 100%; border-collapse: collapse; min-width: 560px; }
   /* Compact tables that keep the real table layout on phones (e.g. the
      dashboard work queues). Smaller font + tighter padding so it still fits. */
   .data-table.keep-table { min-width: 0; }
-  .data-table.keep-table th, .data-table.keep-table td { padding: 7px 8px; font-size: 0.78rem; }
-  .data-table.keep-table th { font-size: 0.66rem; }
+  .data-table.keep-table th, .data-table.keep-table td { padding: 7px 8px; font-size: 0.78rem; overflow-wrap: anywhere; }
+  .data-table.keep-table th { font-size: 0.66rem; white-space: nowrap; }
   .data-table.keep-table td:nth-child(2), .data-table.keep-table th:nth-child(2) { text-align: center; }
-  .data-table.keep-table td:last-child, .data-table.keep-table th:last-child { text-align: right; }
+  .data-table.keep-table td:last-child, .data-table.keep-table th:last-child { text-align: right; white-space: nowrap; }
   .data-table.keep-table .card-link { font-size: 0.78rem; }
+  .data-table.keep-table .badge { font-size: 0.66rem; padding: 3px 7px; }
 }
 
 /* Slim two-column table for short info pairs (e.g. office hours). Unlike
@@ -671,6 +672,7 @@ img.admin-avatar { object-fit: cover; border: 1px solid var(--color-border); fle
 .text-center { text-align: center; }
 .mt-0 { margin-top: 0; }
 .flex-between { display: flex; align-items: center; justify-content: space-between; }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* =================== RESPONSIVE =================== */

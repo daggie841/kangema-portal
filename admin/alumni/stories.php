@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/../../config/bootstrap.php';
 require_role(['super_admin', 'content_manager', 'editor']);
 
@@ -57,7 +57,7 @@ require __DIR__ . '/../../includes/admin_header.php';
     </table>
   </div>
   <?php if ($totalPages > 1): ?>
-    <div class="flex-between" style="margin-top:16px;">
+    <div class="pagination" style="margin-top:16px;">
       <?php if ($page > 1): ?><a href="?page=<?= $page - 1 ?>" class="btn btn-ghost btn-sm">&larr; Prev</a><?php else: ?><span></span><?php endif; ?>
       <div style="display:flex;gap:6px;">
         <?php for ($p = 1; $p <= $totalPages; $p++): ?>
