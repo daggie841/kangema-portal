@@ -670,6 +670,17 @@ img.admin-avatar { object-fit: cover; border: 1px solid var(--color-border); fle
 .admin-login-card .brand { justify-content: center; margin-bottom: 26px; }
 .admin-login-card h1 { text-align: center; font-size: 1.4rem; }
 .admin-login-card p.sub { text-align: center; color: var(--color-text-muted); margin-bottom: 26px; font-size: 0.9rem; }
+
+/* admin footer */
+.admin-footer {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  padding: 14px 28px; border-top: 1px solid var(--color-border); background: var(--color-surface);
+  font-size: 0.8rem; color: var(--color-text-muted);
+}
+.admin-footer-branding a { color: var(--color-text-muted); font-weight: 600; text-decoration: none; }
+.admin-footer-branding a:hover { color: var(--color-primary); }
+.admin-footer-dev a { color: var(--color-text-muted); text-decoration: none; font-weight: 700; letter-spacing: 0.02em; }
+.admin-footer-dev a:hover { color: var(--color-primary); }
 .divider-note { text-align: center; font-size: 0.78rem; color: var(--color-text-muted); margin-top: 20px; }
 
 /* =================== UTILITIES =================== */
@@ -771,6 +782,7 @@ img.admin-avatar { object-fit: cover; border: 1px solid var(--color-border); fle
 
 @media (max-width: 480px) {
   .admin-content { padding: 12px; }
+  .admin-footer { padding: 12px 14px; font-size: 0.74rem; }
   .admin-user { gap: 5px; }
   .admin-avatar, .admin-user img.admin-avatar { width: 26px; height: 26px; }
   .admin-user-meta { display: none; }
