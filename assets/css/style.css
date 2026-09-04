@@ -730,6 +730,45 @@ img.admin-avatar { object-fit: cover; border: 1px solid var(--color-border); fle
   .form-panel { padding: 18px; }
 }
 
+/* =================== ADMIN MOBILE =================== */
+@media (max-width: 560px) {
+  .admin-topbar { padding: 12px 14px; gap: 8px; flex-wrap: wrap; }
+  .admin-topbar h1 { font-size: 1.05rem; }
+  .admin-content { padding: 14px; }
+  .admin-brand strong { font-size: 0.92rem; }
+  .admin-brand span { font-size: 0.62rem; }
+  .admin-nav a { font-size: 0.92rem; }
+  .admin-nav a .nav-ico, .admin-nav-parent .nav-ico { font-size: 0.95rem; }
+  .admin-nav-parent .nav-lbl { font-size: 0.92rem; }
+  .admin-user .admin-avatar, .admin-user img.admin-avatar { width: 32px; height: 32px; }
+  .admin-user div div[style*="font-weight:700"] { font-size: 0.82rem; }
+  .admin-user div div[style*="font-size:0.76rem"] { font-size: 0.68rem; }
+}
+
+@media (max-width: 480px) {
+  .admin-sidebar-toggle { font-size: 0.82rem; padding: 8px 10px; }
+  .admin-content { padding: 12px; }
+  .kpi-card { padding: 14px; }
+  .kpi-value { font-size: 1.5rem; margin: 10px 0 2px; }
+  .kpi-label { font-size: 0.76rem; }
+  .kpi-icon { width: 34px; height: 34px; font-size: 0.95rem; }
+  .panel { padding: 16px; }
+  .panel-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .panel-head h3 { font-size: 0.95rem; }
+  .data-table.responsive-cards td { font-size: 0.84rem; padding: 6px 12px; }
+  .data-table.responsive-cards td::before { font-size: 0.74rem; }
+  .badge { font-size: 0.72rem; padding: 3px 8px; }
+  .card-link { font-size: 0.84rem; }
+  .activity-text { font-size: 0.82rem; }
+  .activity-time { font-size: 0.7rem; }
+  .form-note { font-size: 0.78rem; }
+  .admin-login-card { padding: 24px 18px; }
+  .admin-login-card h1 { font-size: 1.2rem; }
+  .admin-login-card p.sub { font-size: 0.82rem; margin-bottom: 20px; }
+  .admin-login-card .form-group label { font-size: 0.86rem; }
+  .btn { font-size: 0.9rem; padding: 10px 14px; }
+}
+
 /* =================== TOP PERFORMERS GRID =================== */
 .top-performers-grid {
   display: grid;
