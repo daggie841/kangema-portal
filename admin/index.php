@@ -64,14 +64,14 @@ for ($i = 6; $i >= 0; $i--) {
 require __DIR__ . '/../includes/admin_header.php';
 ?>
 <div class="kpi-grid">
-  <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon">&#128240;</div></div><div class="kpi-value"><?= (int)$counts['news'] ?></div><div class="kpi-label">News Articles</div></div>
-  <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon">&#128197;</div></div><div class="kpi-value"><?= (int)$counts['events'] ?></div><div class="kpi-label">Upcoming Events</div></div>
-  <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon">&#128247;</div></div><div class="kpi-value"><?= (int)$counts['gallery'] ?></div><div class="kpi-label">Gallery Images</div></div>
-  <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon">&#128172;</div></div><div class="kpi-value"><?= (int)$counts['messages_unread'] ?></div><div class="kpi-label">Unread Messages</div></div>
-  <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon">&#127891;</div></div><div class="kpi-value"><?= (int)$counts['academic_records'] ?></div><div class="kpi-label">Academic Records</div></div>
-  <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon">&#9989;</div></div><div class="kpi-value"><?= (int)$counts['published_results'] ?></div><div class="kpi-label">Published Results</div></div>
-  <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon">&#127968;</div></div><div class="kpi-value"><?= (int)$counts['facilities'] ?></div><div class="kpi-label">Facilities Listed</div></div>
-  <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon">&#128176;</div></div><div class="kpi-value"><?= (int)$counts['projects'] ?></div><div class="kpi-label">Projects In Progress</div></div>
+  <div class="kpi-card"><div class="kpi-icon">&#128240;</div><div class="kpi-body"><div class="kpi-value"><?= (int)$counts['news'] ?></div><div class="kpi-label">News Articles</div></div></div>
+  <div class="kpi-card"><div class="kpi-icon">&#128197;</div><div class="kpi-body"><div class="kpi-value"><?= (int)$counts['events'] ?></div><div class="kpi-label">Upcoming Events</div></div></div>
+  <div class="kpi-card"><div class="kpi-icon">&#128247;</div><div class="kpi-body"><div class="kpi-value"><?= (int)$counts['gallery'] ?></div><div class="kpi-label">Gallery Images</div></div></div>
+  <div class="kpi-card"><div class="kpi-icon">&#128172;</div><div class="kpi-body"><div class="kpi-value"><?= (int)$counts['messages_unread'] ?></div><div class="kpi-label">Unread Messages</div></div></div>
+  <div class="kpi-card"><div class="kpi-icon">&#127891;</div><div class="kpi-body"><div class="kpi-value"><?= (int)$counts['academic_records'] ?></div><div class="kpi-label">Academic Records</div></div></div>
+  <div class="kpi-card"><div class="kpi-icon">&#9989;</div><div class="kpi-body"><div class="kpi-value"><?= (int)$counts['published_results'] ?></div><div class="kpi-label">Published Results</div></div></div>
+  <div class="kpi-card"><div class="kpi-icon">&#127968;</div><div class="kpi-body"><div class="kpi-value"><?= (int)$counts['facilities'] ?></div><div class="kpi-label">Facilities Listed</div></div></div>
+  <div class="kpi-card"><div class="kpi-icon">&#128176;</div><div class="kpi-body"><div class="kpi-value"><?= (int)$counts['projects'] ?></div><div class="kpi-label">Projects In Progress</div></div></div>
 </div>
 
 <div class="admin-grid-2">

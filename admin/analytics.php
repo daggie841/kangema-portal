@@ -64,10 +64,10 @@ $mostVisited = $topPages[0]['page'] ?? null;
 require __DIR__ . '/../includes/admin_header.php';
 ?>
 <div class="kpi-grid">
-  <div class="kpi-card"><div class="kpi-icon">&#128200;</div><div class="kpi-value"><?= (int) $totalVisits ?></div><div class="kpi-label">Total Page Views</div></div>
-  <div class="kpi-card"><div class="kpi-icon">&#128197;</div><div class="kpi-value"><?= (int) $todayVisits ?></div><div class="kpi-label">Views Today</div></div>
-  <div class="kpi-card"><div class="kpi-icon">&#128336;</div><div class="kpi-value"><?= (int) $weekVisits ?></div><div class="kpi-label">Views (7 days)</div></div>
-  <div class="kpi-card"><div class="kpi-icon">&#128279;</div><div class="kpi-value"><?= (int) $distinctPages ?></div><div class="kpi-label">Distinct Pages</div></div>
+  <div class="kpi-card"><div class="kpi-icon">&#128200;</div><div class="kpi-body"><div class="kpi-value"><?= (int) $totalVisits ?></div><div class="kpi-label">Total Page Views</div></div></div>
+  <div class="kpi-card"><div class="kpi-icon">&#128197;</div><div class="kpi-body"><div class="kpi-value"><?= (int) $todayVisits ?></div><div class="kpi-label">Views Today</div></div></div>
+  <div class="kpi-card"><div class="kpi-icon">&#128336;</div><div class="kpi-body"><div class="kpi-value"><?= (int) $weekVisits ?></div><div class="kpi-label">Views (7 days)</div></div></div>
+  <div class="kpi-card"><div class="kpi-icon">&#128279;</div><div class="kpi-body"><div class="kpi-value"><?= (int) $distinctPages ?></div><div class="kpi-label">Distinct Pages</div></div></div>
 </div>
 
 <div class="admin-grid-2">
