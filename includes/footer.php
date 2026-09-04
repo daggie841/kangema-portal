@@ -18,7 +18,7 @@ try {
     <div class="footer-grid">
       <div class="footer-brand">
         <a href="<?= url('/index.php') ?>" class="brand">
-          <img src="<?= e(upload_url('logo-mark.png')) ?>" alt="<?= e($schoolName) ?> crest" class="brand-logo">
+          <img src="<?= e(upload_url('uploads/logo-mark.png')) ?>" alt="<?= e($schoolName) ?> crest" class="brand-logo">
           <span class="brand-text">
             <span class="brand-name" style="color:var(--color-text-inverse)"><?= e($schoolName) ?></span>
             <span class="brand-tagline" style="color:var(--color-accent)"><?= e($schoolTagline) ?></span>

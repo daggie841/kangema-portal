@@ -84,7 +84,7 @@ if (($_GET['action'] ?? '') === 'resend-otp') {
 <div class="admin-login-page">
   <div class="admin-login-card">
     <a href="<?= url('/index.php') ?>" class="brand">
-      <img src="<?= e(upload_url('logo-mark.png')) ?>" alt="KHS crest" class="brand-logo">
+      <img src="<?= e(upload_url('uploads/logo-mark.png')) ?>" alt="KHS crest" class="brand-logo">
       <span class="brand-text">
         <span class="brand-name">Kangema High School</span>
         <span class="brand-tagline">Admin Dashboard</span>
