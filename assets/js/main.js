@@ -55,6 +55,16 @@ document.addEventListener('DOMContentLoaded', function () {
     sidebarToggle.addEventListener('click', function () {
       sidebar.classList.toggle('open');
     });
+    document.addEventListener('click', function (e) {
+      if (!sidebar.classList.contains('open')) return;
+      if (sidebar.contains(e.target) || sidebarToggle.contains(e.target)) return;
+      sidebar.classList.remove('open');
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+        sidebar.classList.remove('open');
+      }
+    });
   }
 
   /* ---- Admin sidebar accordion: one group open at a time ---- */
