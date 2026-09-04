@@ -83,15 +83,10 @@ if (($_GET['action'] ?? '') === 'resend-otp') {
 <body class="admin-body">
 <div class="admin-login-page">
   <div class="admin-login-card">
-    <a href="<?= url('/index.php') ?>" class="brand">
-      <img src="<?= e(upload_url('uploads/logo-mark.png')) ?>" alt="KHS crest" class="brand-logo">
-      <span class="brand-text">
-        <span class="brand-name">Kangema High School</span>
-        <span class="brand-tagline">Admin Dashboard</span>
-      </span>
+    <a href="<?= url('/index.php') ?>" class="brand" style="justify-content:center;">
+      <img src="<?= e(upload_url('uploads/logo-mark.png')) ?>" alt="KHS crest" class="brand-logo" style="width:64px;height:64px;">
     </a>
-    <h1>Sign in to the dashboard</h1>
-    <p class="sub">Authorised staff only. All access is logged for security.</p>
+    <p class="sub" style="text-align:center;margin-top:8px;">Authorised staff only. All access is logged for security.</p>
     <?php if ($error): ?>
       <div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($error) ?></div>
     <?php endif; ?>
