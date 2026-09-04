@@ -614,8 +614,14 @@ body.admin-body { background: var(--color-surface-alt); }
 .admin-topbar {
   display: flex; align-items: center; justify-content: space-between; padding: 18px 28px;
   background: var(--color-surface); border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 10;
+  gap: 16px;
 }
 .admin-topbar h1 { font-size: 1.3rem; margin: 0; }
+.admin-topbar-left { min-width: 0; }
+.admin-topbar-actions { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+.admin-user-meta { min-width: 0; }
+.admin-user-name { font-weight: 700; font-size: 0.9rem; }
+.admin-user-role { font-size: 0.76rem; color: var(--color-text-muted); }
 .admin-search { display: flex; align-items: center; gap: 8px; background: var(--color-surface-alt); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 8px 14px; width: 280px; }
 .admin-search input { border: none; background: transparent; outline: none; font-size: 0.88rem; width: 100%; color: var(--color-text); }
 .admin-user { display: flex; align-items: center; gap: 10px; }
@@ -732,22 +738,30 @@ img.admin-avatar { object-fit: cover; border: 1px solid var(--color-border); fle
 
 /* =================== ADMIN MOBILE =================== */
 @media (max-width: 560px) {
-  .admin-topbar { padding: 12px 14px; gap: 8px; flex-wrap: wrap; }
-  .admin-topbar h1 { font-size: 1.05rem; }
+  .admin-topbar { padding: 10px 12px; gap: 8px; flex-wrap: nowrap; }
+  .admin-topbar h1 { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .admin-topbar-left { gap: 8px; }
+  .admin-topbar-actions { gap: 8px; }
+  .notif-bell { width: 34px; height: 34px; font-size: 0.95rem; }
+  .admin-user { gap: 7px; }
+  .admin-avatar, .admin-user img.admin-avatar { width: 30px; height: 30px; }
+  .admin-user-name { font-size: 0.8rem; }
+  .admin-user-role { font-size: 0.64rem; }
   .admin-content { padding: 14px; }
   .admin-brand strong { font-size: 0.92rem; }
   .admin-brand span { font-size: 0.62rem; }
   .admin-nav a { font-size: 0.92rem; }
   .admin-nav a .nav-ico, .admin-nav-parent .nav-ico { font-size: 0.95rem; }
   .admin-nav-parent .nav-lbl { font-size: 0.92rem; }
-  .admin-user .admin-avatar, .admin-user img.admin-avatar { width: 32px; height: 32px; }
-  .admin-user div div[style*="font-weight:700"] { font-size: 0.82rem; }
-  .admin-user div div[style*="font-size:0.76rem"] { font-size: 0.68rem; }
+  .admin-sidebar-toggle { font-size: 0.78rem; padding: 7px 9px; white-space: nowrap; }
 }
 
 @media (max-width: 480px) {
-  .admin-sidebar-toggle { font-size: 0.82rem; padding: 8px 10px; }
   .admin-content { padding: 12px; }
+  .admin-user { gap: 5px; }
+  .admin-avatar, .admin-user img.admin-avatar { width: 26px; height: 26px; }
+  .admin-user-meta { display: none; }
+  .admin-topbar h1 { font-size: 0.85rem; max-width: 34vw; }
   .kpi-card { padding: 14px; }
   .kpi-value { font-size: 1.5rem; margin: 10px 0 2px; }
   .kpi-label { font-size: 0.76rem; }

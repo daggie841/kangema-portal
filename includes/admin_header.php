@@ -137,11 +137,11 @@ function sb_can_view($roles): bool {
 
   <div class="admin-main">
     <div class="admin-topbar">
-      <div class="flex-between" style="gap:14px;">
+      <div class="admin-topbar-left flex-between" style="gap:14px;">
         <button class="admin-sidebar-toggle btn btn-ghost btn-sm">Menu</button>
         <h1><?= e($pageTitle) ?></h1>
       </div>
-      <div style="display:flex;align-items:center;gap:16px;">
+      <div class="admin-topbar-actions">
         <div class="notif-wrap" data-csrf="<?= e(csrf_token()) ?>" data-api="<?= e(url('/admin/notifications/api.php')) ?>">
           <button type="button" id="notif-bell" class="notif-bell" aria-label="Notifications" aria-expanded="false">
             &#128276;<span id="notif-count" class="notif-count" hidden>0</span>
@@ -160,9 +160,9 @@ function sb_can_view($roles): bool {
           <?php else: ?>
             <div class="admin-avatar admin-avatar-initials"><?= e(strtoupper(substr($user['name'] ?? '?', 0, 2))) ?></div>
           <?php endif; ?>
-          <div>
-            <div style="font-weight:700;font-size:0.9rem;"><?= e($user['name'] ?? '') ?></div>
-            <div style="font-size:0.76rem;color:var(--color-text-muted);"><?= e($user['role'] ?? '') ?></div>
+          <div class="admin-user-meta">
+            <div class="admin-user-name"><?= e($user['name'] ?? '') ?></div>
+            <div class="admin-user-role"><?= e($user['role'] ?? '') ?></div>
           </div>
         </div>
       </div>
