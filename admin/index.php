@@ -142,7 +142,7 @@ require __DIR__ . '/../includes/admin_header.php';
   <div class="panel-head"><h3>Recent contact messages</h3><a href="<?= url('/admin/messages/list.php') ?>" class="card-link">View all &rarr;</a></div>
   <?php if ($recentMessages): ?>
   <div class="table-wrap" style="border:none;">
-    <table class="data-table responsive-cards">
+    <table class="data-table keep-table">
       <thead><tr><th>Name</th><th>Subject</th><th>Received</th><th>Status</th></tr></thead>
       <tbody>
         <?php foreach ($recentMessages as $m): $badge = ['unread'=>'badge-warning','read'=>'badge-info','replied'=>'badge-success'][$m['status']]; ?>
