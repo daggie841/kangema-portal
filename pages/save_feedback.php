@@ -45,12 +45,16 @@ try {
         }
     }
     wf_record_intake('feedback', (int) db()->lastInsertId());
-    notify_admins(
+    notify_admins_bell(
         "New $type received",
         "Subject: $subject\nTracking code: $code\n" . ($anonymous ? 'Submitted anonymously.' : "From: $name <" . ($email ?? 'no email') . '>'),
         'feedback',
         '/admin/feedback/list.php'
     );
+    send_feedback_email($type, $subject, $code, (bool) $anonymous, $name, $email, $phone, $message);
+    if (!$anonymous && $email !== null) {
+        send_feedback_acknowledgement_email($email, $code, $type);
+    }
     flash_set('success', "Your submission has been received. Your tracking code is {$code} — keep it safe to follow progress on this page.");
 } catch (Throwable $e) {
     khs_log('database', 'Feedback insert failed: ' . $e->getMessage());

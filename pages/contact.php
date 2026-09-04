@@ -88,8 +88,8 @@ require __DIR__ . '/../includes/header.php';
       <div>
         <span class="eyebrow">Office Hours</span>
         <h2>School office hours</h2>
-        <div class="table-wrap">
-          <table class="data-table">
+        <div class="table-wrap" style="background:transparent;border:none;">
+          <table class="hours-table">
             <tbody>
               <tr><td>Monday &ndash; Friday</td><td>8:00 AM &ndash; 5:00 PM</td></tr>
               <tr><td>Saturday</td><td>9:00 AM &ndash; 1:00 PM</td></tr>

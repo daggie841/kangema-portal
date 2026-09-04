@@ -281,3 +281,325 @@ function notify_admins(string $title, string $body = '', string $type = 'general
         khs_mail(NOTIFY_EMAIL, "[KHS Portal] $title", $body);
     }
 }
+
+/**
+ * Email a branded copy of a contact-form message to the school mailbox
+ * (NOTIFY_EMAIL). Never throws on failure.
+ */
+function send_contact_message_email(string $name, string $email, string $phone, string $subject, string $message): void {
+    $schoolName = setting('school_name', 'Kangema High School');
+    if (!defined('NOTIFY_EMAIL') || NOTIFY_EMAIL === '') return;
+
+    $plain = "Subject: {$subject}\nFrom: {$name} <{$email}>" . ($phone !== '' ? "\nPhone: {$phone}" : '') . "\n\n{$message}";
+
+    $sendTo = NOTIFY_EMAIL;
+    $bodyHtml = '<p style="margin:0 0 14px 0;color:#374151;">A new message was submitted through the '
+        . '<a href="' . e(url('/pages/contact.php')) . '" style="color:#0b4a3a;">website contact form</a>.</p>'
+        . '<style>'
+        . '.cm-row{width:100%;border-collapse:collapse;margin:14px 0;font-family:\'Source Sans 3\',Segoe UI,Arial,sans-serif;}'
+        . '.cm-row th,.cm-row td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid #e5e7eb;font-size:14px;}'
+        . '.cm-row th{width:110px;font-weight:700;color:#0b4a3a;white-space:nowrap;}'
+        . '.cm-msg{background:#f6f8f7;border:1px solid #e5e7eb;border-left:4px solid #c9972c;border-radius:8px;padding:14px 16px;color:#1f2937;line-height:1.6;white-space:pre-line;}'
+        . '</style>'
+        . '<table role="presentation" class="cm-row" width="100%" cellpadding="0" cellspacing="0">'
+        . '<tr><th>Name</th><td>' . e($name) . '</td></tr>'
+        . '<tr><th>Email</th><td><a href="mailto:' . e($email) . '" style="color:#0b4a3a;">' . e($email) . '</a></td></tr>'
+        . ($phone !== '' ? '<tr><th>Phone</th><td>' . e($phone) . '</td></tr>' : '')
+        . '<tr><th>Subject</th><td>' . e($subject) . '</td></tr>'
+        . '</table>'
+        . '<div class="cm-msg">' . e($message) . '</div>';
+
+    try {
+        require_once __DIR__ . '/../email/email_template.php';
+        $html = khs_email_html(
+            'New contact message',
+            $bodyHtml,
+            ['url' => url('/admin/messages/list.php'), 'label' => 'View in admin'],
+            'Reply to ' . $name . ' at ' . $email . ' within two working days.',
+            ''
+        );
+        $ok = khs_mail($sendTo, "{$schoolName} — New message from {$name}", $plain, ['html' => $html]);
+        if (!$ok) {
+            khs_log('mail', "Contact message email to {$sendTo} reported failure");
+        }
+    } catch (Throwable $e) {
+        khs_log('mail', 'Contact message email failed: ' . $e->getMessage());
+    }
+}
+
+/**
+ * Email a short branded acknowledgement to the person who submitted a
+ * contact-form message. Never throws on failure.
+ */
+function send_contact_acknowledgement_email(string $name, string $to, string $subject): void {
+    $schoolName = setting('school_name', 'Kangema High School');
+    $mailbox = setting('email_primary', MAIL_FROM);
+
+    $plain = "Hello {$name},\n\n"
+        . "Thank you for contacting {$schoolName}. We have received your message"
+        . ($subject !== '' ? " \"" . $subject . "\"" : '') . " and our administration office will respond within two working days.\n\n"
+        . "You can reach us directly by replying to this email or calling the school office.\n\n"
+        . "- The {$schoolName} team";
+
+    $bodyHtml = '<p style="margin:0 0 14px 0;color:#374151;">Thank you for contacting '
+        . e($schoolName) . '.</p>'
+        . '<p style="margin:0 0 14px 0;color:#374151;">We have received your message'
+        . ($subject !== '' ? ' (<strong>' . e($subject) . '</strong>)' : '')
+        . ' and our administration office will respond within <strong>two working days</strong>.</p>'
+        . '<p style="margin:0 0 14px 0;color:#374151;">If your enquiry is urgent, reply to this email or call the school office and we will assist as soon as possible.</p>';
+
+    try {
+        require_once __DIR__ . '/../email/email_template.php';
+        $html = khs_email_html(
+            'We received your message',
+            $bodyHtml,
+            $mailbox !== '' ? ['url' => 'mailto:' . e($mailbox), 'label' => 'Reply by email'] : null,
+            'Our office is open Monday to Friday, 8:00 AM – 5:00 PM.',
+            ''
+        );
+        $ok = khs_mail($to, "{$schoolName} — we received your message", $plain, ['html' => $html]);
+        if (!$ok) {
+            khs_log('mail', "Contact acknowledgement email to {$to} reported failure");
+        }
+    } catch (Throwable $e) {
+        khs_log('mail', 'Contact acknowledgement email failed: ' . $e->getMessage());
+    }
+}
+
+/** Build an inline-styled key/value table for use inside branded HTML emails. */
+function khs_service_details_table(array $rows): string {
+    $out = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:14px 0;font-family:\'Source Sans 3\',Segoe UI,Arial,sans-serif;">';
+    foreach ($rows as $label => $value) {
+        $out .= '<tr>'
+            . '<th style="text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid #e5e7eb;font-size:14px;font-weight:700;color:#0b4a3a;white-space:nowrap;width:140px;">' . e((string) $label) . '</th>'
+            . '<td style="text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid #e5e7eb;font-size:14px;color:#1f2937;">' . ($value !== null && $value !== '' ? e((string) $value) : '<span style="color:#9ca3af;">—</span>') . '</td>'
+            . '</tr>';
+    }
+    return $out . '</table>';
+}
+
+/** Wrap a free-text message in a highlighted inline-styled box for HTML emails. */
+function khs_service_message_box(string $message): string {
+    return '<div style="background:#f6f8f7;border:1px solid #e5e7eb;border-left:4px solid #c9972c;border-radius:8px;padding:14px 16px;color:#1f2937;line-height:1.6;white-space:pre-line;">' . e($message) . '</div>';
+}
+
+/** Insert an in-app admin notification (bell) without sending any email. */
+function notify_admins_bell(string $title, string $body, string $type, ?string $link, ?string $targetRole = null): void {
+    try {
+        db_query(
+            'INSERT INTO notifications (type, title, body, link, target_role) VALUES (?, ?, ?, ?, ?)',
+            [$type, mb_substr($title, 0, 150), $body !== '' ? $body : null, $link, $targetRole]
+        );
+    } catch (Throwable $e) {
+        khs_log('database', 'Notification insert failed: ' . $e->getMessage(), ['type' => $type]);
+    }
+}
+
+/**
+ * Branded HTML email alerting the school mailbox (NOTIFY_EMAIL) about a new
+ * admissions enquiry, with full details and a link to the admin view.
+ */
+function send_enquiry_email(
+    string $studentName, ?string $dob, ?string $gender, ?string $currentSchool,
+    string $typeLabel, ?int $form, int $term, ?int $year,
+    string $parentName, string $email, string $phone, string $message, int $enquiryId
+): void {
+    if (!defined('NOTIFY_EMAIL') || NOTIFY_EMAIL === '') return;
+    $schoolName = setting('school_name', 'Kangema High School');
+    $termWord = ['', 'Term 1', 'Term 2', 'Term 3'][$term] ?? 'Term ' . $term;
+
+    $rows = [
+        'Student'       => $studentName,
+        'Date of birth' => $dob,
+        'Gender'        => $gender ? ucfirst($gender) : '',
+        'Current school'=> $currentSchool,
+        'Enquiry type'  => $typeLabel,
+        'Admission'     => ($form ? 'Form ' . $form : '') . ($year ? (($form ? ' · ' : '') . $year) : '') . ($termWord ? ($year || $form ? ' · ' : '') . $termWord : ''),
+        'Parent'        => $parentName,
+        'Contact email' => $email,
+        'Phone'         => $phone,
+    ];
+    if ($rows['Admission'] === '') unset($rows['Admission']);
+
+    $plain = "Student: {$studentName}\n"
+        . "Enquiry: {$typeLabel}, {$termWord} " . ($year ?: date('Y')) . ", Form " . ($form ?: '?') . "\n"
+        . "From: {$parentName} <{$email}>" . ($phone !== '' ? " / {$phone}" : '') . "\n\n{$message}";
+
+    $bodyHtml = '<p style="margin:0 0 14px 0;color:#374151;">A new admissions enquiry was submitted through the '
+        . '<a href="' . e(url('/pages/admissions.php')) . '" style="color:#0b4a3a;">admissions form</a> on the website.</p>'
+        . khs_service_details_table($rows)
+        . khs_service_message_box($message);
+
+    try {
+        require_once __DIR__ . '/../email/email_template.php';
+        $html = khs_email_html(
+            'New admissions enquiry',
+            $bodyHtml,
+            ['url' => url('/admin/enquiries/view.php?id=' . $enquiryId), 'label' => 'View in admin'],
+            'Respond to ' . $parentName . ' at ' . $email . '.',
+            ''
+        );
+        $ok = khs_mail(NOTIFY_EMAIL, "{$schoolName} — New enquiry: {$studentName}", $plain, ['html' => $html]);
+        if (!$ok) {
+            khs_log('mail', 'Admissions enquiry email to ' . NOTIFY_EMAIL . ' reported failure');
+        }
+    } catch (Throwable $e) {
+        khs_log('mail', 'Admissions enquiry email failed: ' . $e->getMessage());
+    }
+}
+
+/** Branded acknowledgement to the parent after an admissions enquiry is received. */
+function send_enquiry_acknowledgement_email(string $parentName, string $to): void {
+    $schoolName = setting('school_name', 'Kangema High School');
+    $mailbox = setting('email_primary', MAIL_FROM);
+
+    $plain = "Hello {$parentName},\n\n"
+        . "Thank you for your admissions enquiry at {$schoolName}. The admissions office has received it and will respond by email shortly.\n\n"
+        . "You can also call the school office or reply to this email for a faster response.\n\n"
+        . "- The {$schoolName} admissions office";
+
+    $bodyHtml = '<p style="margin:0 0 14px 0;color:#374151;">Thank you for your admissions enquiry at '
+        . e($schoolName) . '.</p>'
+        . '<p style="margin:0 0 14px 0;color:#374151;">Our admissions office has received it and will respond to this email address shortly. Please keep an eye on your inbox (and spam folder if needed).</p>'
+        . '<p style="margin:0 0 14px 0;color:#374151;">If your enquiry is urgent, reply to this email or call the school office directly.</p>';
+
+    try {
+        require_once __DIR__ . '/../email/email_template.php';
+        $html = khs_email_html(
+            'We received your enquiry',
+            $bodyHtml,
+            $mailbox !== '' ? ['url' => 'mailto:' . e($mailbox), 'label' => 'Reply by email'] : null,
+            'Our admissions office is open Monday to Friday, 8:00 AM – 5:00 PM.',
+            ''
+        );
+        $ok = khs_mail($to, "{$schoolName} — we received your admissions enquiry", $plain, ['html' => $html]);
+        if (!$ok) {
+            khs_log('mail', 'Admissions acknowledgement email to ' . $to . ' reported failure');
+        }
+    } catch (Throwable $e) {
+        khs_log('mail', 'Admissions acknowledgement email failed: ' . $e->getMessage());
+    }
+}
+
+/**
+ * Branded HTML email alerting the school mailbox (NOTIFY_EMAIL) about new
+ * feedback (complaint / compliment / suggestion), with the tracking code.
+ */
+function send_feedback_email(string $type, string $subject, string $trackingCode, bool $anonymous, ?string $name, ?string $email, ?string $phone, string $message): void {
+    if (!defined('NOTIFY_EMAIL') || NOTIFY_EMAIL === '') return;
+    $schoolName = setting('school_name', 'Kangema High School');
+
+    $rows = [
+        'Type'          => ucfirst($type),
+        'Subject'       => $subject,
+        'Tracking code' => $trackingCode,
+        'Submitted by'  => $anonymous ? 'Anonymous' : ($name ?? ''),
+        'Contact email' => $anonymous ? '' : ($email ?? ''),
+        'Phone'         => ($anonymous ? '' : $phone) ?? '',
+    ];
+
+    $plain = "Type: {$type}\nSubject: {$subject}\nTracking code: {$trackingCode}\n"
+        . ($anonymous ? 'Submitted anonymously.' : "From: " . ($name ?? '') . " <" . ($email ?? 'no email') . ">") . "\n\n{$message}";
+
+    $bodyHtml = '<p style="margin:0 0 14px 0;color:#374151;">New feedback was submitted through the website feedback form'
+        . ($anonymous ? ' — submitted anonymously.' : '') . '</p>'
+        . khs_service_details_table($rows)
+        . khs_service_message_box($message);
+
+    try {
+        require_once __DIR__ . '/../email/email_template.php';
+        $html = khs_email_html(
+            'New ' . $type . ' received',
+            $bodyHtml,
+            ['url' => url('/admin/feedback/list.php'), 'label' => 'View in admin'],
+            'Tracking code: ' . $trackingCode,
+            ''
+        );
+        $ok = khs_mail(NOTIFY_EMAIL, "{$schoolName} — New {$type}: {$subject}", $plain, ['html' => $html]);
+        if (!$ok) {
+            khs_log('mail', 'Feedback email to ' . NOTIFY_EMAIL . ' reported failure');
+        }
+    } catch (Throwable $e) {
+        khs_log('mail', 'Feedback email failed: ' . $e->getMessage());
+    }
+}
+
+/** Branded acknowledgement to the submitter, carrying the feedback tracking code. */
+function send_feedback_acknowledgement_email(string $to, string $trackingCode, string $type): void {
+    $schoolName = setting('school_name', 'Kangema High School');
+
+    $plain = "Hello,\n\n"
+        . "Thank you for your {$type} submitted to {$schoolName}.\n\n"
+        . "Your tracking code is: {$trackingCode}\n\n"
+        . "Use this code on the Feedback & Complaints page to follow progress. The school will contact you using the details you provided.\n\n"
+        . "- The {$schoolName} team";
+
+    $bodyHtml = '<p style="margin:0 0 14px 0;color:#374151;">Thank you for submitting your '
+        . e($type) . ' to ' . e($schoolName) . '.</p>'
+        . '<p style="margin:0 0 14px 0;color:#374151;">Your tracking code is <strong style="color:#0b4a3a;">' . e($trackingCode) . '</strong> — keep it safe. Use it on the Feedback &amp; Complaints page to follow the progress of your submission.</p>'
+        . '<p style="margin:0 0 14px 0;color:#374151;">The school will update you using the contact details you provided.</p>';
+
+    try {
+        require_once __DIR__ . '/../email/email_template.php';
+        $cta = [
+            'url' => url('/pages/feedback.php'),
+            'label' => 'Track your submission',
+        ];
+        $html = khs_email_html(
+            'We received your ' . $type,
+            $bodyHtml,
+            $cta,
+            'Tracking code: ' . $trackingCode,
+            ''
+        );
+        $ok = khs_mail($to, "{$schoolName} — we received your {$type}", $plain, ['html' => $html]);
+        if (!$ok) {
+            khs_log('mail', 'Feedback acknowledgement email to ' . $to . ' reported failure');
+        }
+    } catch (Throwable $e) {
+        khs_log('mail', 'Feedback acknowledgement email failed: ' . $e->getMessage());
+    }
+}
+
+/**
+ * Branded HTML email alerting the school mailbox (NOTIFY_EMAIL) about a new
+ * maintenance/issue report, with reference code, priority and description.
+ */
+function send_issue_email(string $title, string $ref, string $priority, ?string $location, ?int $facilityId, ?string $name, ?string $phone, string $description): void {
+    if (!defined('NOTIFY_EMAIL') || NOTIFY_EMAIL === '') return;
+    $schoolName = setting('school_name', 'Kangema High School');
+
+    $rows = [
+        'Title'        => $title,
+        'Reference'    => $ref,
+        'Priority'     => ucfirst($priority),
+        'Location'     => $location !== null ? $location : ($facilityId ? 'Facility #' . $facilityId : ''),
+        'Reported by'  => $name ?? '',
+        'Phone'        => $phone ?? '',
+    ];
+
+    $plain = "{$title} — ref {$ref} [" . strtoupper($priority) . "]\n"
+        . "Location: " . ($location ?? ('facility #' . ($facilityId ?: 'not given'))) . "\n"
+        . "Reported by: " . ($name ?? 'Not given') . ($phone ? " / {$phone}" : '') . "\n\n{$description}";
+
+    $bodyHtml = '<p style="margin:0 0 14px 0;color:#374151;">A maintenance issue was reported through the school website.</p>'
+        . khs_service_details_table($rows)
+        . khs_service_message_box($description);
+
+    try {
+        require_once __DIR__ . '/../email/email_template.php';
+        $html = khs_email_html(
+            'New maintenance report',
+            $bodyHtml,
+            ['url' => url('/admin/maintenance/list.php'), 'label' => 'View in admin'],
+            'Reference: ' . $ref,
+            ''
+        );
+        $ok = khs_mail(NOTIFY_EMAIL, "{$schoolName} — New maintenance report ({$priority}): {$title}", $plain, ['html' => $html]);
+        if (!$ok) {
+            khs_log('mail', 'Maintenance report email to ' . NOTIFY_EMAIL . ' reported failure');
+        }
+    } catch (Throwable $e) {
+        khs_log('mail', 'Maintenance report email failed: ' . $e->getMessage());
+    }
+}

@@ -48,12 +48,13 @@ try {
         }
     }
     wf_record_intake('maintenance', (int) db()->lastInsertId());
-    notify_admins(
+    notify_admins_bell(
         "New maintenance report ($priority)",
         "$title — ref $ref\n" . ($location ?? $facilityId ? "Location: " . ($location ?? ('facility #' . $facilityId)) : 'Location not given'),
         'maintenance',
         '/admin/maintenance/list.php'
     );
+    send_issue_email($title, $ref, $priority, $location, $facilityId, $name, $phone, $description);
     flash_set('success', "Thank you — your report has been received with reference {$ref}. The operations office will take it from here.");
 } catch (Throwable $e) {
     khs_log('database', 'Maintenance report insert failed: ' . $e->getMessage());

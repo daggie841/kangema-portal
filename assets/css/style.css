@@ -435,6 +435,14 @@ table.data-table { width: 100%; border-collapse: collapse; min-width: 560px; }
   .data-table.responsive-cards td::before { content: attr(data-label); font-weight: 700; color: var(--color-primary); text-align: left; }
 }
 
+/* Slim two-column table for short info pairs (e.g. office hours). Unlike
+   .data-table it has no 560px min-width, so it never overflows a column
+   or reaches the card/screen edge on tablet or mobile. */
+.hours-table { border-collapse: collapse; width: 100%; }
+.hours-table td { padding: 9px 6px 9px 0; border-bottom: 1px solid var(--color-border); font-size: 0.95rem; vertical-align: top; }
+.hours-table td:last-child { text-align: right; padding-right: 0; color: var(--color-text-muted); }
+.hours-table tr:last-child td { border-bottom: none; }
+
 /* =================== GALLERY =================== */
 .gallery-filters { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 34px; }
 .filter-chip {
@@ -719,7 +727,7 @@ img.admin-avatar { object-fit: cover; border: 1px solid var(--color-border); fle
   .page-hero { padding: 42px 0 34px; }
   .stats-strip { margin-top: -30px; }
   .map-frame { height: 250px; }
-  .form-panel { padding: 20px; }
+  .form-panel { padding: 18px; }
 }
 
 /* =================== TOP PERFORMERS GRID =================== */

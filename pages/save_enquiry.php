@@ -72,13 +72,32 @@ try {
     $enquiryId = (int) db()->lastInsertId();
     wf_record_intake('enquiry', $enquiryId);
     $typeLabel = $enquiryType === 'transfer' ? 'Transfer' : 'New Joiner';
-    notify_admins(
+    notify_admins_bell(
         'New admissions enquiry (' . $typeLabel . ')',
         "$studentName — $typeLabel, Term $intendedTerm " . ($intendedYear ?: date('Y')) . ", Form " . ($intendedForm ?: '?') . " — from {$parentName} <{$email}>.",
         'enquiry',
         '/admin/enquiries/view.php?id=' . $enquiryId
     );
-    flash_set('success', 'Thank you — your admissions enquiry has been received. The admissions office will respond by email.');
+    send_enquiry_email(
+        $studentName,
+        $dob !== '' && strtotime($dob) ? date('Y-m-d', strtotime($dob)) : null,
+        $gender,
+        $currentSchool ?: null,
+        $typeLabel,
+        in_array($intendedForm, [1, 2, 3, 4], true) ? $intendedForm : null,
+        $intendedTerm,
+        $intendedYear >= (int) date('Y') && $intendedYear <= (int) date('Y') + 1 ? $intendedYear : null,
+        $parentName,
+        $email,
+        $phone ?: '',
+        $message,
+        $enquiryId
+    );
+    send_enquiry_acknowledgement_email($parentName, $email);
+    $flashMsg = $resultSlipPath
+        ? 'Thank you — your admissions enquiry (with result slip) has been received. The admissions office will respond by email.'
+        : 'Thank you — your admissions enquiry has been received. The admissions office will respond by email.';
+    flash_set('success', $flashMsg);
 } catch (Throwable $e) {
     khs_log('database', 'Enquiry insert failed: ' . $e->getMessage());
     flash_set('error', 'Something went wrong submitting your enquiry. Please try again shortly.');
