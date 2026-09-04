@@ -15,7 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $description = clean($_POST['description'] ?? '');
         $cost = (float) ($_POST['estimated_cost'] ?? 0);
         $raised = (float) ($_POST['amount_raised'] ?? 0);
-        $status = in_array($_POST['status'] ?? '', ['proposed', 'in_progress'], true) ? $_POST['status'] : 'proposed';
+        $projectStages = array_keys(WF_FLOWS['project']['transitions'] ?? []);
+        $status = in_array($_POST['status'] ?? '', $projectStages, true) ? $_POST['status'] : 'proposed';
         $isPublic = isset($_POST['is_public']) ? 1 : 0;
 
         if ($name === '') {
@@ -26,11 +27,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     [$name, $description ?: null, $cost, $raised, $status, $isPublic]);
                 $projectId = (int) db()->lastInsertId();
                 wf_record_intake('project', $projectId);
-                if ($status === 'in_progress') {
-                    // Log a fast-tracked start through the pipeline history.
-                    wf_transition('project', $projectId, 'approved', [], 'Fast-tracked at intake');
-                    wf_transition('project', $projectId, 'funded', [], 'Fast-tracked at intake');
-                    wf_transition('project', $projectId, 'in_progress', [], 'Already underway when registered');
+                // Fast-track through the pipeline so the history mirrors the full lifecycle.
+                $stepOrder = array_keys(WF_FLOWS['project']['transitions']);
+                $startIdx = array_search('proposed', $stepOrder, true);
+                $endIdx = array_search($status, $stepOrder, true);
+                for ($i = $startIdx + 1; $i <= $endIdx; $i++) {
+                    wf_transition('project', $projectId, $stepOrder[$i], [], 'Set when the project was registered');
                 }
                 audit('create', 'development_projects', $projectId, $name);
                 flash_set('success', 'Project added.');
@@ -211,8 +213,11 @@ require __DIR__ . '/../../includes/admin_header.php';
       <div class="form-group">
         <label for="status">Starting Stage</label>
         <select id="status" name="status">
-          <option value="proposed">Proposed (enters approval pipeline)</option>
-          <option value="in_progress">Already underway (fast-tracked)</option>
+          <?php
+          $stages = array_keys(WF_FLOWS['project']['transitions'] ?? []);
+          foreach ($stages as $s): ?>
+            <option value="<?= e($s) ?>" <?= $s === 'proposed' ? 'selected' : '' ?>><?= e(wf_label($s)) ?><?= $s === 'proposed' ? ' (starts normal pipeline)' : ' (fast-tracked)' ?></option>
+          <?php endforeach; ?>
         </select>
         <p class="form-note">Lifecycle: Proposed &rarr; Approved &rarr; Funded &rarr; In Progress &rarr; Completed.</p>
       </div>
