@@ -187,18 +187,31 @@ require __DIR__ . '/includes/header.php';
 </script>
 <?php endif; ?>
 
+<?php
+$principalWelcome    = (string) setting('principal_welcome');
+$principalParagraphs = preg_split("/\r?\n\s*\r?\n/", trim($principalWelcome));
+$principalPLast      = !empty($principalParagraphs) ? end($principalParagraphs) : '';
+$principalPBefore    = array_slice($principalParagraphs, 0, -1);
+?>
 <section class="section">
   <div class="container">
-    <div class="card-grid cols-2" style="align-items:center;">
-      <div>
+    <div class="card-grid principal-welcome-grid">
+      <div class="pw-intro">
         <span class="eyebrow">Principal&rsquo;s Welcome</span>
         <h2>A community built on discipline and purpose</h2>
-        <p><?= nl2br(e(setting('principal_welcome'))) ?></p>
+        <?php foreach ($principalPBefore as $para): ?>
+          <p><?= nl2br(e($para)) ?></p>
+        <?php endforeach; ?>
+      </div>
+      <div class="pw-media card">
+        <div class="card-media"><img src="uploads/principal.webp" alt="Principal"></div>
+      </div>
+      <div class="pw-rest">
+        <?php if ($principalPLast !== ''): ?>
+          <p><?= nl2br(e($principalPLast)) ?></p>
+        <?php endif; ?>
         <p style="font-family:var(--font-display);font-style:italic;color:var(--color-primary);">&mdash; The Principal, <?= e(setting('school_name')) ?></p>
         <a href="<?= url('/pages/leadership.php') ?>" class="card-link">Meet our leadership team &rarr;</a>
-      </div>
-      <div class="card">
-        <div class="card-media"><img src="uploads/principal.webp" alt="Principal"></div>
       </div>
     </div>
   </div>

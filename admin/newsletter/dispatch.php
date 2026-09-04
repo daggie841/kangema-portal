@@ -33,7 +33,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$errors) {
             $sentBy = (current_user()['username'] ?? current_user()['name'] ?? 'admin');
             try {
-                $result = nl_dispatch_newsletter($sentBy, $subject, $body);
+                // Build a branded, styled message: brand header, the composed
+                // body, a "Visit our website" button, and a plain-text fallback.
+                require_once __DIR__ . '/../../email/email_template.php';
+                $siteUrl = url('/');
+                $plainText = khs_email_text($subject, $body, $siteUrl);
+                $mailOpts = [
+                    'html' => khs_email_html(
+                        $subject,
+                        '<div style="white-space:pre-line;">' . e($body) . '</div>',
+                        ['url' => $siteUrl, 'label' => 'Visit our website'],
+                        'Having trouble? Copy the link below into your browser, or tap the button above.',
+                        '%UNSUB_LINK%'
+                    ),
+                ];
+                $result = nl_dispatch_newsletter($sentBy, $subject, $plainText, $mailOpts);
                 audit('create', 'newsletter_dispatches', 0, "Dispatch \"{$subject}\" to {$result['total']} subscribers");
                 if ($result['failed'] > 0) {
                     flash_set('success', 'Newsletter sent to ' . $result['sent'] . " of {$result['total']} subscribers. " . $result['failed'] . ' failed.');

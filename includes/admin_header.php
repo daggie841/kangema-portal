@@ -8,6 +8,15 @@
 $pageTitle = $pageTitle ?? 'Dashboard';
 $activeSidebar = $activeSidebar ?? '';
 $user = current_user();
+$userPhoto = '';
+if ($user && !empty($user['id'])) {
+    try {
+        $uRow = db_query('SELECT profile_photo FROM users WHERE id = ?', [(int) $user['id']])->fetch();
+        $userPhoto = (string) ($uRow['profile_photo'] ?? '');
+    } catch (Throwable $e) {
+        $userPhoto = '';
+    }
+}
 
 function sb_active(string $key, string $active): string {
     return $key === $active ? 'active' : '';
@@ -64,6 +73,7 @@ $ADMIN_NAV = [
         ['key' => 'users', 'url' => '/admin/users/list.php', 'label' => 'Users &amp; Access', 'roles' => []],
     ]],
     ['label' => 'Account', 'icon' => '👤', 'items' => [
+        ['key' => 'myProfile', 'url' => '/admin/my_profile.php', 'label' => 'My Profile', 'roles' => '*'],
         ['key' => 'myPassword', 'url' => '/admin/my_password.php', 'label' => 'Change Password', 'roles' => '*'],
         ['key' => 'logout', 'url' => '/admin/logout.php', 'label' => 'Log Out', 'roles' => '*'],
     ]],
@@ -145,7 +155,11 @@ function sb_can_view($roles): bool {
           </div>
         </div>
         <div class="admin-user">
-          <div class="admin-avatar"><?= e(strtoupper(substr($user['name'] ?? '?', 0, 2))) ?></div>
+          <?php if ($userPhoto !== ''): ?>
+            <img class="admin-avatar" src="<?= e(upload_url($userPhoto)) ?>" alt="Profile photo of <?= e($user['name'] ?? '') ?>">
+          <?php else: ?>
+            <div class="admin-avatar admin-avatar-initials"><?= e(strtoupper(substr($user['name'] ?? '?', 0, 2))) ?></div>
+          <?php endif; ?>
           <div>
             <div style="font-weight:700;font-size:0.9rem;"><?= e($user['name'] ?? '') ?></div>
             <div style="font-size:0.76rem;color:var(--color-text-muted);"><?= e($user['role'] ?? '') ?></div>

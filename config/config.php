@@ -111,6 +111,7 @@ define('ALLOWED_DOCUMENT_TYPES', ['application/pdf']);
 define('SESSION_NAME', 'khs_admin_session');
 define('MAX_LOGIN_ATTEMPTS', 5);
 define('LOCKOUT_MINUTES', 15);
+define('LOGIN_OTP_TTL', 600); // seconds an unlock code stays valid (10 minutes)
 
 // ---- Mail / notifications ----
 define('MAIL_FROM', env('MAIL_FROM', 'no-reply@kangemahighschool.ac.ke'));

@@ -15,4 +15,7 @@ uploads/admissions/*
 !uploads/documents/.gitkeep
 !uploads/maintenance/.gitkeep
 !uploads/admissions/.gitkeep
+uploads/profiles/*
+uploads/db/*
+!uploads/db/.gitkeep
 .DS_Store
