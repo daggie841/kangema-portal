@@ -761,7 +761,7 @@ img.admin-avatar { object-fit: cover; border: 1px solid var(--color-border); fle
   .admin-user-meta { display: none; }
   .admin-topbar h1 { font-size: 0.85rem; max-width: 34vw; }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .kpi-card { padding: 12px 14px; gap: 10px; flex-direction: column; align-items: flex-start; }
+  .kpi-card { padding: 12px 14px; gap: 10px; }
   .kpi-value { font-size: 1.3rem; }
   .kpi-label { font-size: 0.72rem; }
   .kpi-icon { width: 34px; height: 34px; font-size: 0.95rem; }
