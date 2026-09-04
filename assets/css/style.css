@@ -645,8 +645,8 @@ img.admin-avatar { object-fit: cover; border: 1px solid var(--color-border); fle
 .activity-time { font-size: 0.76rem; color: var(--color-text-muted); }
 
 /* admin login */
-.admin-login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-dark) 100%); padding: 24px; }
-.admin-login-card { background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: 40px; width: 100%; max-width: 420px; }
+.admin-login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #ffffff; padding: 24px; }
+.admin-login-card { background: #ffffff; border: 1px solid #000000; border-radius: var(--radius-lg); padding: 40px; width: 100%; max-width: 420px; }
 .admin-login-card .brand { justify-content: center; margin-bottom: 26px; }
 .admin-login-card h1 { text-align: center; font-size: 1.4rem; }
 .admin-login-card p.sub { text-align: center; color: var(--color-text-muted); margin-bottom: 26px; font-size: 0.9rem; }
