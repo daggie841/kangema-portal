@@ -59,9 +59,10 @@ require __DIR__ . '/../../includes/admin_header.php';
           <td data-label="Status"><span class="badge <?= $statusBadge[$a['status']] ?>"><?= ucfirst($a['status']) ?></span></td>
           <td data-label="Date"><?= e(format_date($a['published_at'] ?: $a['created_at'])) ?></td>
           <td>
-            <a href="<?= url('/admin/news/edit.php?id=') ?><?= (int) $a['id'] ?>" class="card-link">Edit</a>
-            &nbsp;|&nbsp;
-            <a href="<?= url('/admin/news/delete.php?id=') ?><?= (int) $a['id'] ?>" class="card-link" style="color:var(--color-danger);" data-confirm="Delete this article? This cannot be undone.">Delete</a>
+            <div class="row-actions">
+              <a href="<?= url('/admin/news/edit.php?id=') ?><?= (int) $a['id'] ?>" class="card-link">Edit</a>
+              <a href="<?= url('/admin/news/delete.php?id=') ?><?= (int) $a['id'] ?>" class="card-link" style="color:var(--color-danger);" data-confirm="Delete this article? This cannot be undone.">Delete</a>
+            </div>
           </td>
         </tr>
         <?php endforeach; ?>

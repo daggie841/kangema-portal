@@ -445,6 +445,10 @@ table.data-table { width: 100%; border-collapse: collapse; min-width: 560px; }
   .data-table.keep-table .badge { font-size: 0.66rem; padding: 3px 7px; }
 }
 
+/* Stacked row actions (Edit above Delete) */
+.row-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.row-actions .card-link { white-space: nowrap; }
+
 /* Slim two-column table for short info pairs (e.g. office hours). Unlike
    .data-table it has no 560px min-width, so it never overflows a column
    or reaches the card/screen edge on tablet or mobile. */
