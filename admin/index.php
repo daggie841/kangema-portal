@@ -78,7 +78,7 @@ require __DIR__ . '/../includes/admin_header.php';
   <div class="panel">
     <div class="panel-head"><h3>Work queues &mdash; open items</h3></div>
     <div class="table-wrap" style="border:none;">
-      <table class="data-table responsive-cards">
+      <table class="data-table keep-table">
         <thead><tr><th>Queue</th><th>Open</th><th></th></tr></thead>
         <tbody>
           <tr><td data-label="Queue">Admissions enquiries</td><td data-label="Open"><strong><?= (int)$counts['enquiries_open'] ?></strong></td><td><a href="<?= url('/admin/enquiries/list.php?status=new') ?>" class="card-link">Open &rarr;</a></td></tr>

@@ -433,6 +433,15 @@ table.data-table { width: 100%; border-collapse: collapse; min-width: 560px; }
   .data-table.responsive-cards tr { border-bottom: 8px solid var(--color-bg); padding: 10px 0; }
   .data-table.responsive-cards td { border: none; padding: 6px 18px; display: flex; justify-content: space-between; gap: 12px; text-align: right; }
   .data-table.responsive-cards td::before { content: attr(data-label); font-weight: 700; color: var(--color-primary); text-align: left; }
+
+  /* Compact tables that keep the real table layout on phones (e.g. the
+     dashboard work queues). Smaller font + tighter padding so it still fits. */
+  .data-table.keep-table { min-width: 0; }
+  .data-table.keep-table th, .data-table.keep-table td { padding: 7px 8px; font-size: 0.78rem; }
+  .data-table.keep-table th { font-size: 0.66rem; }
+  .data-table.keep-table td:nth-child(2), .data-table.keep-table th:nth-child(2) { text-align: center; }
+  .data-table.keep-table td:last-child, .data-table.keep-table th:last-child { text-align: right; }
+  .data-table.keep-table .card-link { font-size: 0.78rem; }
 }
 
 /* Slim two-column table for short info pairs (e.g. office hours). Unlike
