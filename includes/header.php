@@ -72,7 +72,13 @@ track_page_view(basename($_SERVER['SCRIPT_NAME'] ?? 'index.php'), trim($_SERVER[
             <li><a href="<?= url('/pages/leadership.php') ?>">Leadership</a></li>
           </ul>
         </li>
-        <li><a href="<?= url('/pages/academics.php') ?>" class="<?= nav_class('academics', $activeNav) ?>">Academics</a></li>
+        <li class="has-dropdown">
+          <a href="<?= url('/pages/academics.php') ?>" class="<?= in_array($activeNav, ['academics', 'assignments'], true) ? 'active' : '' ?>" aria-expanded="false">Academics</a>
+          <ul class="dropdown">
+            <li><a href="<?= url('/pages/academics.php') ?>">Academic Performance</a></li>
+            <li><a href="<?= url('/pages/assignments.php') ?>">Assignments</a></li>
+          </ul>
+        </li>
         <li class="has-dropdown">
           <a href="<?= url('/pages/admissions.php') ?>" class="<?= nav_class('services', $activeNav) ?>" aria-expanded="false">Services</a>
           <ul class="dropdown">

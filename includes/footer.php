@@ -49,6 +49,7 @@ try {
         <ul>
           <li><a href="<?= url('/pages/about.php') ?>">About the School</a></li>
           <li><a href="<?= url('/pages/academics.php') ?>">Academic Performance</a></li>
+          <li><a href="<?= url('/pages/assignments.php') ?>">Assignments</a></li>
           <li><a href="<?= url('/pages/facilities.php') ?>">Facilities</a></li>
           <li><a href="<?= url('/pages/finance.php') ?>">Financial Information</a></li>
           <li><a href="<?= url('/pages/alumni.php') ?>">Alumni</a></li>
