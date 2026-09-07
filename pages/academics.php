@@ -116,7 +116,7 @@ require __DIR__ . '/../includes/header.php';
         <div class="section-head" style="text-align:left;"><span class="eyebrow">Strengths</span><h2>Best-performing subjects (<?= e($latestYear) ?>)</h2></div>
         <?php if ($subjects): ?>
         <div class="table-wrap">
-          <table class="data-table responsive-cards">
+          <table class="data-table keep-table">
             <thead><tr><th>Subject</th><th>Mean Grade</th><th>Trend</th></tr></thead>
             <tbody>
               <?php foreach ($subjects as $s): $badge = ['up'=>'badge-success','stable'=>'badge-info','down'=>'badge-warning'][$s['trend']]; $arrow = ['up'=>'&uarr;','stable'=>'&rarr;','down'=>'&darr;'][$s['trend']]; ?>
