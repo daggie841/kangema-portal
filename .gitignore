@@ -19,3 +19,6 @@ uploads/profiles/*
 uploads/db/*
 !uploads/db/.gitkeep
 .DS_Store
+
+uploads/assignments/*
+!uploads/assignments/.gitkeep
