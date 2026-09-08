@@ -62,4 +62,19 @@ require __DIR__ . '/../includes/header.php';?>
     <div class="text-center"><a href="<?= url('/pages/leadership.php') ?>" class="btn btn-ghost">View Full Leadership Directory &rarr;</a></div>
   </div>
 </section>
+
+<section class="section" id="jss-cbc" style="scroll-margin-top:calc(var(--header-height) + 20px);">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">Curriculum</span><h2>Junior Secondary School (JSS) &amp; the CBC system</h2></div>
+    <div class="cbc-media">
+      <img src="<?= e(upload_url('/uploads/gallery/classroom-session.jpg')) ?>" alt="Junior secondary learners in a classroom at <?= e(setting('school_name')) ?>" loading="lazy">
+    </div>
+    <div class="panel cbc-panel">
+      <p>The introduction of the <strong>Competency-Based Curriculum (CBC)</strong> in Kenya marked a major shift in how learners are assessed and prepared for the future. Moving away from the old exam-focused system, CBC nurtures every learner&rsquo;s talents, skills and values so that they can apply knowledge in real-life situations.</p>
+      <p>Under CBC, learners progress through <strong>Junior Secondary School (JSS)</strong> — Grades 7, 8 and 9 — before joining Senior School. JSS helps learners explore their abilities through a broad range of learning areas, including sciences, languages, mathematics, creative arts and technology subjects. At the end of Grade 9, learners sit national assessments that guide their placement into senior school pathways.</p>
+      <p>At <?= e(setting('school_name')) ?>, we have fully embraced the CBC system. Our laboratories, subject workshops and ICT resources are aligned to JSS requirements, and our teachers are trained in CBC pedagogy — assessing learners continuously through projects, portfolios and practical tasks rather than examinations alone.</p>
+      <p class="form-note">Want to know how your child will fit into the JSS programme? <a href="<?= url('/pages/admissions.php') ?>" class="card-link">Visit our Admissions page &rarr;</a></p>
+    </div>
+  </div>
+</section>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
