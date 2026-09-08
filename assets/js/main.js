@@ -387,6 +387,20 @@ document.addEventListener('DOMContentLoaded', function () {
     bar.style.width = bar.dataset.percent + '%';
   });
 
+  /* ---- FAQ accordion: opening one item closes the others ---- */
+  document.querySelectorAll('.faq-item summary').forEach(function (summary) {
+    summary.addEventListener('click', function () {
+      var container = summary.closest('.faq-item');
+      var currentlyOpen = container.hasAttribute('open');
+      document.querySelectorAll('.faq-item[open]').forEach(function (item) {
+        item.removeAttribute('open');
+      });
+      if (!currentlyOpen) {
+        container.setAttribute('open', '');
+      }
+    });
+  });
+
   /* ---- Flash alerts auto-dismiss after 3 seconds ---- */
   document.querySelectorAll('.alert.show').forEach(function (alert) {
     setTimeout(function () {
