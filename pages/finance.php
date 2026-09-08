@@ -78,7 +78,7 @@ require __DIR__ . '/../includes/header.php';
     <?php if ($fees): ?>
       <p class="form-note">Showing fees for <strong><?= $searchYear ?></strong><?= $searchTerm > 0 ? ' — ' . e($termLabel[$searchTerm]) : ' (all terms)' ?>:</p>
       <div class="table-wrap" style="margin-top:14px;">
-        <table class="data-table responsive-cards">
+        <table class="data-table keep-table">
           <thead><tr><th>Form</th><th>Term</th><th>Fees Per Term</th><th>Fee Structure PDF</th></tr></thead>
           <tbody>
           <?php foreach ($fees as $f): ?>
@@ -127,7 +127,7 @@ require __DIR__ . '/../includes/header.php';
     <div class="section-head"><span class="eyebrow">Reports</span><h2>Financial reports</h2></div>
     <?php if ($documents): ?>
     <div class="table-wrap">
-      <table class="data-table responsive-cards">
+      <table class="data-table keep-table">
         <thead><tr><th>Report</th><th>Period</th><th>Published</th><th>Document</th></tr></thead>
         <tbody>
         <?php foreach ($documents as $d): ?>
