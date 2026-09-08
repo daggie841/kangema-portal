@@ -67,7 +67,7 @@ require __DIR__ . '/../includes/header.php';?>
   <div class="container">
     <div class="section-head"><span class="eyebrow">Curriculum</span><h2>Junior Secondary School (JSS) &amp; the CBC system</h2></div>
     <div class="cbc-media">
-      <img src="<?= e(upload_url('/uploads/gallery/classroom-session.jpg')) ?>" alt="Junior secondary learners in a classroom at <?= e(setting('school_name')) ?>" loading="lazy">
+      <img src="<?= e(url('/uploads/logo.webp')) ?>" alt="Junior secondary learners at <?= e(setting('school_name')) ?>" loading="lazy">
     </div>
     <div class="panel cbc-panel">
       <p>The introduction of the <strong>Competency-Based Curriculum (CBC)</strong> in Kenya marked a major shift in how learners are assessed and prepared for the future. Moving away from the old exam-focused system, CBC nurtures every learner&rsquo;s talents, skills and values so that they can apply knowledge in real-life situations.</p>
