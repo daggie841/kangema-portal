@@ -1003,13 +1003,18 @@ img.admin-avatar { object-fit: cover; border: 1px solid var(--color-border); fle
   .foundation-media { height: 200px; }
 }
 /* --- About: Junior Secondary School / CBC section --- */
-.cbc-media { border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-md); height: 380px; margin-bottom: 24px; }
+.cbc-split { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 24px; align-items: stretch; }
+.cbc-media { border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-md); min-height: 380px; }
 .cbc-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cbc-panel { line-height: 1.75; }
 .cbc-panel p { margin-bottom: 14px; }
 .cbc-panel p:last-child { margin-bottom: 0; }
+@media (max-width: 940px) {
+  .cbc-split { grid-template-columns: 1fr; gap: 20px; }
+  .cbc-media { min-height: 260px; }
+}
 @media (max-width: 620px) {
-  .cbc-media { height: 220px; }
+  .cbc-media { min-height: 200px; }
 }
 .compact-card {
   padding: 26px 24px;
