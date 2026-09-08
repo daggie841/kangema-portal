@@ -101,4 +101,40 @@ require __DIR__ . '/../includes/header.php';
     </div>
   </div>
 </section>
+
+<section class="section section-alt" id="faq">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">Questions &amp; Answers</span><h2>Frequently asked questions</h2></div>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>How do I enrol my child at <?= e(setting('school_name')) ?>?</summary>
+        <div class="faq-body"><p>Admission applications open in January each year for the following academic year. Visit our <a href="<?= url('/pages/admissions.php') ?>" class="card-link">Admissions page &rarr;</a> for the application form, requirements and key dates. You can also call the school office for guidance.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>How much are the school fees per term?</summary>
+        <div class="faq-body"><p>Fee structures are published per year and term and broken down by form level. View them on our <a href="<?= url('/pages/finance.php') ?>#fees" class="card-link">Finance &amp; Fees page &rarr;</a> and download the official fee structure PDF.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>How can I pay school fees?</summary>
+        <div class="faq-body"><p>Fees are payable through the official school payment methods. Please contact the school office or check the finance section for the current payment details and development project fundraising information.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Where can I download assignments and exam papers?</summary>
+        <div class="faq-body"><p>Teachers upload assignments and past papers to the portal. Use the search on our <a href="<?= url('/pages/assignments.php') ?>" class="card-link">Assignments page &rarr;</a> to filter by year, term and subject, then download the files.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Where can I find KCSE results and academic performance?</summary>
+        <div class="faq-body"><p>Published results and performance summaries live on the <a href="<?= url('/pages/academics.php') ?>" class="card-link">Academics page &rarr;</a>. Individual student report cards are issued by the school and are never published online.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Can I join the alumni, make a donation or submit a story?</summary>
+        <div class="faq-body"><p>Absolutely. Register on our <a href="<?= url('/pages/alumni.php') ?>" class="card-link">Alumni page &rarr;</a>, submit your story, or reach out through the contact form to explore reunion events and giving opportunities.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>How do I report a maintenance or facilities problem?</summary>
+        <div class="faq-body"><p>Use the <a href="<?= url('/pages/report_issue.php') ?>" class="card-link">Report an Issue page &rarr;</a> to log faults and track their status. Feedback and complaints can also be sent through our <a href="<?= url('/pages/feedback.php') ?>" class="card-link">Feedback page &rarr;</a>.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
