@@ -389,7 +389,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ---- FAQ accordion: opening one item closes the others ---- */
   document.querySelectorAll('.faq-item summary').forEach(function (summary) {
-    summary.addEventListener('click', function () {
+    summary.addEventListener('click', function (e) {
+      e.preventDefault(); // take over the native <details> toggle
       var container = summary.closest('.faq-item');
       var currentlyOpen = container.hasAttribute('open');
       document.querySelectorAll('.faq-item[open]').forEach(function (item) {
