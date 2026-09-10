@@ -482,6 +482,16 @@ table.data-table { width: 100%; border-collapse: collapse; min-width: 560px; }
 .faq-item summary:hover { background: var(--color-surface-alt); }
 .faq-item .faq-body { padding: 0 18px 18px; line-height: 1.7; font-size: 0.95rem; }
 
+/* Assignments: encouragement message below the download table */
+.assignment-message { max-width: 860px; margin: 0 auto; }
+.assignment-message p { margin-bottom: 14px; line-height: 1.75; }
+.assignment-quote {
+  margin: 18px 0; padding: 14px 20px; border-left: 4px solid var(--color-primary);
+  background: var(--color-surface-alt); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 1.05rem; font-style: italic; color: var(--color-text);
+}
+.assignment-quote cite { display: block; margin-top: 6px; font-size: 0.85rem; font-style: normal; color: var(--color-text-muted); }
+
 /* =================== GALLERY =================== */
 .gallery-filters { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 34px; }
 .filter-chip {

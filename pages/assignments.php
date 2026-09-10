@@ -104,4 +104,19 @@ require __DIR__ . '/../includes/header.php';
     <?php endif; ?>
   </div>
 </section>
+
+<section class="section section-alt" id="assignment-message">
+  <div class="container">
+    <div class="panel assignment-message">
+      <span class="eyebrow">A word to our learners</span>
+      <h2 style="font-size:1.5rem;margin:6px 0 14px;">Assignments are stepping stones, not punishment</h2>
+      <p>Dear student, whenever you download an assignment, remember this: your teachers do not give you work to punish you. Every assignment is a <strong>bridge between what you learned today and what you will master tomorrow</strong>. Think of the mathematician who solves problems again and again so numbers finally obey her; the footballer who drills the same pass until it feels effortless; the chef who repeats a recipe until it wins him praise. Practice is what turns a struggle into strength.</p>
+      <p>The school day is only a small window — assignments give you a <strong>quiet room where your mind stretches</strong>, without loud competition, without fear of being wrong. You are allowed to be stuck. Being stuck is the first step to getting unstuck. A few honest attempts at a hard problem will teach you more than a whole day of easy ones.</p>
+      <p>So do not see the paper as a sentence. See it as a <strong>training ground</strong> where you sharpen the skills that will carry you through KCSE, through college and through life. The one who does today's work calmly is the one who walks into tomorrow's examination room with a smile.</p>
+      <blockquote class="assignment-quote">&ldquo;The roots of education are bitter, but the fruit is sweet.&rdquo;<cite>— Aristotle</cite></blockquote>
+      <blockquote class="assignment-quote">&ldquo;I am not discouraged, because every wrong attempt discarded is another step forward.&rdquo;<cite>— Thomas Edison</cite></blockquote>
+      <p class="form-note" style="margin-top:6px;"><strong>Example:</strong> A Form Two student who struggled with quadratic expressions completed every assignment from Term One to Term Three, checking each correction. By the end-of-year exam she had stopped fearing the topic and was helping her classmates. Her secret? She treated each assignment not as a chore to finish, but as a chance to <em>become</em>.</p>
+    </div>
+  </div>
+</section>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
