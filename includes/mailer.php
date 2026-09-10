@@ -278,7 +278,24 @@ function notify_admins(string $title, string $body = '', string $type = 'general
     }
 
     if (defined('NOTIFY_EMAIL') && NOTIFY_EMAIL !== '') {
-        khs_mail(NOTIFY_EMAIL, "[KHS Portal] $title", $body);
+        $schoolName = setting('school_name', 'Kangema High School');
+        try {
+            require_once __DIR__ . '/../email/email_template.php';
+            $bodyHtml = '<p style="margin:0 0 14px 0;color:#374151;">' . nl2br(e($body !== '' ? $body : $title)) . '</p>';
+            $html = khs_email_html(
+                $title,
+                $bodyHtml,
+                $link ? ['url' => url($link), 'label' => 'View details'] : null,
+                '',
+                ''
+            );
+            $sent = khs_mail(NOTIFY_EMAIL, "{$schoolName} — {$title}", $body, ['html' => $html]);
+            if (!$sent) {
+                khs_log('mail', 'notify_admins email to ' . NOTIFY_EMAIL . ' reported failure', ['title' => $title]);
+            }
+        } catch (Throwable $e) {
+            khs_log('mail', 'notify_admins email build failed: ' . $e->getMessage(), ['title' => $title]);
+        }
     }
 }
 
@@ -601,5 +618,48 @@ function send_issue_email(string $title, string $ref, string $priority, ?string 
         }
     } catch (Throwable $e) {
         khs_log('mail', 'Maintenance report email failed: ' . $e->getMessage());
+    }
+}
+
+/**
+ * Branded welcome email to a newly approved teacher, carrying their
+ * username and a link to the staff sign-in page. Never throws.
+ */
+function send_teacher_approved_email(string $to, string $name, string $username): void {
+    $schoolName = setting('school_name', 'Kangema High School');
+    $mailbox = setting('email_primary', MAIL_FROM);
+    $loginUrl = url('/admin/login.php');
+
+    $plain = "Hello {$name},\n\n"
+        . "Your teacher account at {$schoolName} has been approved. You can now sign in to the Teacher Portal and upload assignments for students.\n\n"
+        . "Username: {$username}\n"
+        . "Sign-in page: {$loginUrl}\n\n"
+        . "Remember to use the password you chose when you registered.\n\n"
+        . "If you have questions, reply to this email or contact the school office.\n\n"
+        . "- The {$schoolName} team";
+
+    $bodyHtml = '<p style="margin:0 0 14px 0;color:#374151;">Dear '
+        . e($name) . ',</p>'
+        . '<p style="margin:0 0 14px 0;color:#374151;">Your teacher account at '
+        . e($schoolName) . ' has been <strong>approved</strong>. You can now sign in to the Teacher Portal and upload assignments for students.</p>'
+        . '<p style="margin:0 0 14px 0;color:#374151;">Your username is <strong style="color:#0b4a3a;">'
+        . e($username) . '</strong> — use it together with the password you chose when you registered.</p>'
+        . '<p style="margin:0 0 14px 0;color:#374151;">If you did not request this account or need help, reply to this email and the school office will assist you.</p>';
+
+    try {
+        require_once __DIR__ . '/../email/email_template.php';
+        $html = khs_email_html(
+            'Your teacher account is approved',
+            $bodyHtml,
+            ['url' => $loginUrl, 'label' => 'Sign in to the Teacher Portal'],
+            ($mailbox !== '' ? 'Questions? Reply to ' . e($mailbox) . '.' : ''),
+            ''
+        );
+        $ok = khs_mail($to, "{$schoolName} — your teacher account is approved", $plain, ['html' => $html]);
+        if (!$ok) {
+            khs_log('mail', 'Teacher approval email to ' . $to . ' reported failure');
+        }
+    } catch (Throwable $e) {
+        khs_log('mail', 'Teacher approval email failed: ' . $e->getMessage());
     }
 }
