@@ -63,6 +63,7 @@ try {
           <li><a href="<?= url('/pages/gallery.php') ?>">Photo Gallery</a></li>
           <li><a href="<?= url('/pages/contact.php#location') ?>">How to Get Here</a></li>
           <li><a href="<?= url('/admin/login.php') ?>">Staff / Admin Login</a></li>
+          <li><a href="<?= url('/pages/teacher_register.php') ?>">Teacher Registration</a></li>
         </ul>
       </div>
       <div class="footer-col">

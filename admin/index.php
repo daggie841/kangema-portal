@@ -2,9 +2,12 @@
 require_once __DIR__ . '/../config/bootstrap.php';
 require_login();
 
-// Alumni use the portal, not the staff dashboard.
+// Alumni and teachers use their own dashboards, not the staff dashboard.
 if (has_role(['alumni'])) {
     redirect('/admin/alumni/my_story.php');
+}
+if (has_role(['teacher'])) {
+    redirect('/admin/teacher/index.php');
 }
 
 $pageTitle = 'Dashboard';

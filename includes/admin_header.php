@@ -30,6 +30,11 @@ function sb_active(string $key, string $active): string {
 $ADMIN_NAV = [
     ['key' => 'dashboard', 'icon' => '📊', 'url' => '/admin/index.php', 'label' => 'Dashboard', 'roles' => '*'],
     ['key' => 'analytics', 'icon' => '📈', 'url' => '/admin/analytics.php', 'label' => 'Site Traffic', 'roles' => ['super_admin', 'content_manager', 'editor']],
+    ['label' => 'Teacher Portal', 'icon' => '🍎', 'items' => [
+        ['key' => 'teacherDashboard', 'url' => '/admin/teacher/index.php', 'label' => 'My Dashboard', 'roles' => ['teacher']],
+        ['key' => 'teacherUpload', 'url' => '/admin/teacher/upload.php', 'label' => 'Upload Assignment', 'roles' => ['teacher']],
+        ['key' => 'myAssignments', 'url' => '/admin/teacher/my_assignments.php', 'label' => 'My Assignments', 'roles' => ['teacher']],
+    ]],
     ['label' => 'Website Content', 'icon' => '📝', 'items' => [
         ['key' => 'leadership', 'url' => '/admin/leadership/list.php', 'label' => 'History &amp; Leadership', 'roles' => ['content_manager', 'editor']],
         ['key' => 'blogs', 'url' => '/admin/blogs/list.php', 'label' => 'Blog', 'roles' => ['content_manager', 'editor']],
@@ -72,6 +77,7 @@ $ADMIN_NAV = [
         ['key' => 'settings', 'url' => '/admin/settings/general.php', 'label' => 'Homepage &amp; Settings', 'roles' => []],
         ['key' => 'foundation', 'url' => '/admin/settings/foundation.php', 'label' => 'Our Foundation Section', 'roles' => []],
         ['key' => 'users', 'url' => '/admin/users/list.php', 'label' => 'Users &amp; Access', 'roles' => []],
+        ['key' => 'teachers', 'url' => '/admin/teacher/list.php', 'label' => 'Teacher Accounts', 'roles' => ['academic_manager']],
     ]],
     ['label' => 'Account', 'icon' => '👤', 'items' => [
         ['key' => 'myProfile', 'url' => '/admin/my_profile.php', 'label' => 'My Profile', 'roles' => '*'],

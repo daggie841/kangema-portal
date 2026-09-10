@@ -13,7 +13,8 @@ INSERT INTO roles (name, description) VALUES
 ('finance_manager', 'Manages fees, financial reports, development projects'),
 ('editor', 'Can create and edit content, cannot manage administrators'),
 ('operations_manager', 'Manages maintenance work orders, assets and the document centre'),
-('alumni', 'Approved alumni who can write and edit their own story');
+('alumni', 'Approved alumni who can write and edit their own story'),
+('teacher', 'Approved teacher who can log in and upload assignments');
 
 -- Default super admin
 -- Username: admin   Password: ChangeMe!2026   (CHANGE THIS IMMEDIATELY AFTER FIRST LOGIN)
