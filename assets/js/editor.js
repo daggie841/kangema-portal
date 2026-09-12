@@ -53,6 +53,7 @@
   document.addEventListener('click', function (e) {
     const btn = e.target.closest('[data-cmd]');
     if (!btn) return;
+    if (btn.tagName === 'SELECT') return; // let native dropdowns open and handle their own clicks
     const cmd = btn.getAttribute('data-cmd');
     const value = btn.getAttribute('data-value') || null;
 
