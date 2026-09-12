@@ -29,7 +29,7 @@ function sb_active(string $key, string $active): string {
  */
 $ADMIN_NAV = [
     ['key' => 'dashboard', 'icon' => '📊', 'url' => '/admin/index.php', 'label' => 'Dashboard', 'roles' => '*'],
-    ['key' => 'analytics', 'icon' => '📈', 'url' => '/admin/analytics.php', 'label' => 'Site Traffic', 'roles' => ['super_admin', 'content_manager', 'editor']],
+    ['key' => 'analytics', 'icon' => '📈', 'url' => '/admin/analytics.php', 'label' => 'Site Traffic', 'roles' => ['super_admin']],
     ['label' => 'Teacher Portal', 'icon' => '🍎', 'items' => [
         ['key' => 'teacherDashboard', 'url' => '/admin/teacher/index.php', 'label' => 'My Dashboard', 'roles' => ['teacher']],
         ['key' => 'teacherUpload', 'url' => '/admin/teacher/upload.php', 'label' => 'Upload Assignment', 'roles' => ['teacher']],
@@ -137,7 +137,9 @@ function sb_can_view($roles): bool {
               </ul>
             </div>
           <?php else: ?>
-            <li><a href="<?= url($group0['url']) ?>" class="<?= sb_active($group0['key'], $activeSidebar) ?>"><span class="nav-ico"><?= $group0['icon'] ?? '' ?></span><span class="nav-lbl"><?= $group0['label'] ?></span></a></li>
+            <?php if (sb_can_view($group0['roles'] ?? [])): ?>
+              <li><a href="<?= url($group0['url']) ?>" class="<?= sb_active($group0['key'], $activeSidebar) ?>"><span class="nav-ico"><?= $group0['icon'] ?? '' ?></span><span class="nav-lbl"><?= $group0['label'] ?></span></a></li>
+            <?php endif; ?>
           <?php endif; ?>
         <?php endforeach; ?>
       </ul>

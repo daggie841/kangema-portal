@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../config/bootstrap.php';
-require_role(['super_admin', 'content_manager', 'editor']);
+require_role(['super_admin']);
 
 $pageTitle = 'Site Traffic';
 $activeSidebar = 'analytics';
