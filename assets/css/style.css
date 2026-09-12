@@ -1075,8 +1075,8 @@ img.admin-avatar { object-fit: cover; border: 1px solid var(--color-border); fle
 
 /* =================== RICH-TEXT EDITOR (lesson plans) =================== */
 .rte-wrap { border: 1px solid var(--color-border); border-radius: var(--radius-md); background: #fff; overflow: hidden; }
-.rte-toolbar { border-bottom: 1px solid var(--color-border); background: var(--color-surface-alt); padding: 6px 8px; }
-.rte-toolbar ul { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; padding: 0; list-style: none; align-items: center; }
+.rte-toolbar { border-bottom: 1px solid var(--color-border); background: var(--color-surface-alt); padding: 6px 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.rte-toolbar ul { display: flex; flex-wrap: nowrap; gap: 3px; margin: 0; padding: 0; list-style: none; align-items: center; width: max-content; }
 .rte-toolbar li { margin: 0; }
 .rte-btn {
   min-width: 30px; height: 30px; padding: 0 7px;
@@ -1133,4 +1133,4 @@ img.admin-avatar { object-fit: cover; border: 1px solid var(--color-border); fle
 .lp-meta-grid .lp-cell { background: var(--color-surface-alt); border: 1px solid var(--color-border); border-radius: 8px; padding: 10px 12px; }
 .lp-cell .lp-key { display: block; font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase; color: var(--color-text-muted); font-weight: 700; }
 .lp-cell .lp-val { font-size: 0.9rem; font-weight: 600; color: var(--color-text); margin-top: 2px; }
-@media (max-width: 620px) { .rte-toolbar { overflow-x: auto; } .rte-toolbar ul { flex-wrap: nowrap; width: max-content; } .rte-editor { min-height: 300px; } }
+@media (max-width: 620px) { .rte-editor { min-height: 300px; } }
