@@ -34,6 +34,8 @@ $ADMIN_NAV = [
         ['key' => 'teacherDashboard', 'url' => '/admin/teacher/index.php', 'label' => 'My Dashboard', 'roles' => ['teacher']],
         ['key' => 'teacherUpload', 'url' => '/admin/teacher/upload.php', 'label' => 'Upload Assignment', 'roles' => ['teacher']],
         ['key' => 'myAssignments', 'url' => '/admin/teacher/my_assignments.php', 'label' => 'My Assignments', 'roles' => ['teacher']],
+        ['key' => 'teacherLessonPlans', 'url' => '/admin/teacher/lesson_plans.php', 'label' => 'Lesson Plans', 'roles' => ['teacher']],
+        ['key' => 'teacherLessonAdd', 'url' => '/admin/teacher/lesson_plan_add.php', 'label' => 'New Lesson Plan', 'roles' => ['teacher']],
     ]],
     ['label' => 'Website Content', 'icon' => '📝', 'items' => [
         ['key' => 'leadership', 'url' => '/admin/leadership/list.php', 'label' => 'History &amp; Leadership', 'roles' => ['content_manager', 'editor']],

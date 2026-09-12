@@ -10,6 +10,67 @@ function e(?string $value): string {
 }
 
 /**
+ * Sanitize rich-text HTML produced by the lesson-plan editor.
+ * Allows formatting tags only; strips scripts, event handlers,
+ * javascript: URLs and unknown tags. Returns cleaned markup.
+ */
+function sanitize_rich_html(?string $html): string {
+    if ($html === null || $html === '') return '';
+
+    // Strip UTF-8 BOM / zero-width characters that break HTML parsing.
+    $html = str_replace("\xEF\xBB\xBF", '', $html);
+    $html = str_replace("\xFEFF", '', $html);
+
+    $allowedTags = [
+        'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'strike', 'sub', 'sup',
+        'h1', 'h2', 'h3', 'h4', 'blockquote', 'pre', 'code', 'div',
+        'ul', 'ol', 'li', 'a', 'span', 'font', 'img', 'table', 'thead', 'tbody',
+        'tr', 'th', 'td', 'hr',
+    ];
+    $allowedAttrs = [
+        'href', 'target', 'rel', 'title', 'style', 'src', 'alt', 'width', 'height', 'color', 'face',
+    ];
+
+    try {
+        $html = mb_encode_numericentity('<?xml encoding="UTF-8">' . $html, [0x80, 0x10FFFF, 0, 0x1FFFFF], 'UTF-8');
+        $dom = new DOMDocument();
+        libxml_use_internal_errors(true);
+        $dom->loadHTML($html, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        libxml_clear_errors();
+
+        $xpath = new DOMXPath($dom);
+        foreach ($xpath->query('//*') as $node) {
+            if (!$node instanceof DOMElement) continue;
+            if (!in_array(strtolower($node->tagName), $allowedTags, true)) {
+                $node->parentNode->replaceChild($dom->createTextNode($node->textContent), $node);
+                continue;
+            }
+            foreach ($node->attributes as $attr) {
+                $attrName = strtolower($attr->nodeName);
+                if (in_array($attrName, ['onclick', 'onerror', 'onload', 'onmouseover', 'onfocus', 'onblur', 'onsubmit', 'onchange'], true)) {
+                    $node->removeAttribute($attr->nodeName);
+                    continue;
+                }
+                if (!in_array($attrName, $allowedAttrs, true)) {
+                    $node->removeAttribute($attr->nodeName);
+                    continue;
+                }
+                if (($attrName === 'href' || $attrName === 'src')
+                    && preg_match('#^\s*(javascript:|data:)#i', (string) $attr->nodeValue)) {
+                    $node->removeAttribute($attr->nodeName);
+                }
+            }
+        }
+
+        $clean = $dom->saveHTML();
+        $clean = preg_replace('#^<\?xml encoding="UTF-8">#i', '', $clean ?: '');
+        return trim((string) $clean);
+    } catch (Throwable $e) {
+        return htmlspecialchars($html, ENT_QUOTES, 'UTF-8');
+    }
+}
+
+/**
  * Build a friendly filename for the `download` attribute.
  * Files stay stored under random names; this only controls what the
  * browser names the file when the user saves it, e.g.

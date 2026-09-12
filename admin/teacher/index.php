@@ -31,9 +31,12 @@ require __DIR__ . '/../../includes/admin_header.php';
 <div class="panel">
   <div class="panel-head">
     <h3>Welcome, <?= e(current_user()['name'] ?? '') ?> 👋</h3>
-    <a href="<?= url('/admin/teacher/upload.php') ?>" class="btn btn-primary btn-sm">+ Upload Assignment</a>
+    <div style="display:flex;gap:8px;">
+      <a href="<?= url('/admin/teacher/lesson_plan_add.php') ?>" class="btn btn-ghost btn-sm">+ New Lesson Plan</a>
+      <a href="<?= url('/admin/teacher/upload.php') ?>" class="btn btn-primary btn-sm">+ Upload Assignment</a>
+    </div>
   </div>
-  <p class="form-note" style="margin:0;">Upload assignment papers, exam papers and practice questions for students. Published items appear on the public Assignments page.</p>
+  <p class="form-note" style="margin:0;">Upload assignment papers and build formatted lesson plans. Published items appear across the portal.</p>
 </div>
 
 <div class="kpi-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0;">
