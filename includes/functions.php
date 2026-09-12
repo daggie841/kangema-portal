@@ -38,11 +38,13 @@ function clean(?string $value): string {
  * redirect(), which calls it automatically) instead of hardcoding paths
  * like "/admin/index.php" directly in href/action/src attributes.
  *
- *   url('/admin/index.php')  ->  '/admin/index.php'          (root deploy)
- *   url('/admin/index.php')  ->  '/kangema-app/admin/index.php' (subfolder)
+*  url('/admin/index.php')  ->  '/admin/index'          (root deploy)
+ *  url('/admin/index.php')  ->  '/kangema-app/admin/index' (subfolder)
+ *  url('/admin/teacher/edit.php?id=3') -> '/admin/teacher/edit?id=3'
  */
 function url(string $path): string {
-    return BASE_URL . '/' . ltrim($path, '/');
+    $clean = preg_replace('/\.(php|html)(?=[?#]|$)/i', '', (string) $path);
+    return BASE_URL . '/' . ltrim(($clean !== null ? $clean : $path), '/');
 }
 
 /**
