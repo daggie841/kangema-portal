@@ -120,20 +120,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $targetDate = (string) ($_POST['target_date'] ?? date('Y-m-d'));
                 if ($targetYear < $year) { $targetYear = $year; }
                 if ($targetTerm > 3) { $targetYear++; $targetTerm = 1; }
-                $targetClass = att_class_label($targetForm, $targetStream);
-                $students = att_active_enrollments($class, $term, $year);
-                $moved = 0;
-                foreach ($students as $s) {
-                    if (att_enrollment((int) $s['student_id'], $targetClass, $targetTerm, $targetYear)) continue;
-                    db_query(
-                        'INSERT INTO attendance_enrollments (student_id, class_label, form, stream, term, year, enrolled_on, status, created_by)
-                         VALUES (?, ?, ?, ?, ?, ?, ?, "active", ?)',
-                        [(int) $s['student_id'], $targetClass, $targetForm, $targetStream, $targetTerm, $targetYear, $targetDate, $uid]
-                    );
-                    $moved++;
+                if ($targetForm < 1) { $errors[] = 'A valid target form is required.'; }
+                elseif ($targetStream === 'all') {
+                    $parse = att_parse_class($class);
+                    $groups = db_query(
+                        'SELECT DISTINCT class_label, form, stream FROM attendance_enrollments WHERE term = ? AND year = ? AND form = ? ORDER BY stream',
+                        [$term, $year, $parse['form']]
+                    )->fetchAll();
+                    $moved = 0;
+                    foreach ($groups as $g) {
+                        $gTargetClass = att_class_label($targetForm, $g['stream'] ?: null);
+                        foreach (att_active_enrollments($g['class_label'], $term, $year) as $s) {
+                            if (att_enrollment((int) $s['student_id'], $gTargetClass, $targetTerm, $targetYear)) continue;
+                            db_query(
+                                'INSERT INTO attendance_enrollments (student_id, class_label, form, stream, term, year, enrolled_on, status, created_by)
+                                 VALUES (?, ?, ?, ?, ?, ?, ?, "active", ?)',
+                                [(int) $s['student_id'], $gTargetClass, $targetForm, $g['stream'], $targetTerm, $targetYear, $targetDate, $uid]
+                            );
+                            $moved++;
+                        }
+                    }
+                    audit('create', 'attendance_enrollment', $targetForm, 'Bulk promotion of all streams of ' . $class . ': ' . $moved . ' students to ' . (att_forms()[$targetForm] ?? 'next class') . ' T' . $targetTerm . ' ' . $targetYear);
+                    $ok = 'Bulk promotion complete across all streams: ' . $moved . ' student(s) advanced to ' . (att_forms()[$targetForm] ?? 'next class') . ' (Term ' . $targetTerm . ' ' . $targetYear . '), each keeping their stream.';
+                } else {
+                    $targetClass = att_class_label($targetForm, $targetStream);
+                    $students = att_active_enrollments($class, $term, $year);
+                    $moved = 0;
+                    foreach ($students as $s) {
+                        if (att_enrollment((int) $s['student_id'], $targetClass, $targetTerm, $targetYear)) continue;
+                        db_query(
+                            'INSERT INTO attendance_enrollments (student_id, class_label, form, stream, term, year, enrolled_on, status, created_by)
+                             VALUES (?, ?, ?, ?, ?, ?, ?, "active", ?)',
+                            [(int) $s['student_id'], $targetClass, $targetForm, $targetStream, $targetTerm, $targetYear, $targetDate, $uid]
+                        );
+                        $moved++;
+                    }
+                    audit('create', 'attendance_enrollment', $targetForm, 'Bulk promotion of ' . $class . ': ' . $moved . ' students to ' . $targetClass . ' T' . $targetTerm . ' ' . $targetYear);
+                    $ok = 'Bulk promotion complete: ' . $moved . ' student(s) advanced to ' . $targetClass . ' (Term ' . $targetTerm . ' ' . $targetYear . ').';
                 }
-                audit('create', 'attendance_enrollment', $targetForm, 'Bulk promotion of ' . $class . ': ' . $moved . ' students to ' . $targetClass . ' T' . $targetTerm . ' ' . $targetYear);
-                $ok = 'Bulk promotion complete: ' . $moved . ' student(s) advanced to ' . $targetClass . ' (Term ' . $targetTerm . ' ' . $targetYear . ').';
             } elseif ($action === 'csv') {
                 $moved = att_import_csv($class, $term, $year, $uid);
                 if (is_array($moved)) { $errors = $moved; } else { $ok = 'Roster import complete: ' . $moved . ' student(s) added.'; }
@@ -171,6 +195,19 @@ if ($class !== '') {
     $historyMap = [];
     foreach ($allEnrollments as $row) $historyMap[(int) $row['student_id']][] = $row;
     $classesList = att_classes_for_term($uid, $term, $year);
+    $streams = [];
+    try {
+        $streams = db_query(
+            'SELECT stream FROM (
+                 SELECT stream FROM attendance_classes WHERE stream IS NOT NULL AND stream <> ""
+                 UNION
+                 SELECT stream FROM attendance_enrollments WHERE stream IS NOT NULL AND stream <> "" AND term = ? AND year = ?
+             ) t ORDER BY stream',
+            [$term, $year]
+        )->fetchAll();
+    } catch (Throwable $e) {
+        khs_log('attendance', 'Stream list load failed: ' . $e->getMessage());
+    }
 }
 
 require __DIR__ . '/../../includes/admin_header.php';
@@ -305,7 +342,7 @@ require __DIR__ . '/../../includes/admin_header.php';
       <input type="hidden" name="action" value="promote">
       <input type="hidden" name="class" value="<?= e($class) ?>"><input type="hidden" name="term" value="<?= $term ?>"><input type="hidden" name="year" value="<?= $year ?>">
       <div class="form-group" style="margin:0;"><label for="p-form">To form</label><select id="p-form" name="target_form"><?php foreach (att_forms() as $f => $lbl): ?><option value="<?= $f ?>" <?= $f === $nextForm ? 'selected' : '' ?>><?= $lbl ?></option><?php endforeach; ?></select></div>
-      <div class="form-group" style="margin:0;"><label for="p-stream">Stream</label><select id="p-stream" name="target_stream"><option value="">(none)</option><option value="East">East</option><option value="West">West</option></select></div>
+      <div class="form-group" style="margin:0;"><label for="p-stream">Stream</label><select id="p-stream" name="target_stream"><option value="all" selected>All streams</option><?php foreach ($streams as $g): ?><option value="<?= e($g['stream']) ?>"><?= e($g['stream']) ?></option><?php endforeach; ?></select></div>
       <div class="form-group" style="margin:0;"><label for="p-term">To term</label><select id="p-term" name="target_term"><?php foreach ([1, 2, 3] as $t): ?><option value="<?= $t ?>" <?= $t === $term ? 'selected' : '' ?>>Term <?= $t ?></option><?php endforeach; ?></select></div>
       <div class="form-group" style="margin:0;"><label for="p-year">To year</label><select id="p-year" name="target_year"><?php for ($y = (int) date('Y'); $y >= (int) date('Y') - 4; $y--): ?><option value="<?= $y ?>" <?= $y === $year ? 'selected' : '' ?>><?= $y ?></option><?php endfor; ?></select></div>
       <div class="form-group" style="margin:0;"><label for="p-date">Effective date</label><input id="p-date" name="target_date" type="date" value="<?= e(date('Y-m-d')) ?>"></div>
