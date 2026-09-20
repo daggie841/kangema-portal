@@ -409,6 +409,52 @@ document.addEventListener('DOMContentLoaded', function () {
     }, 3000);
   });
 
+  /* ---- Reusable modal popups (open via [data-open-modal], close by X,
+         Cancel, backdrop click or the Escape key) ---- */
+  var openModal = function (id) {
+    var m = document.getElementById(id);
+    if (!m) return;
+    m.classList.add('open');
+    document.body.classList.add('modal-open');
+    var first = m.querySelector('input, select, textarea, button');
+    if (first) first.focus();
+  };
+  var closeModal = function (m) {
+    m.classList.remove('open');
+    if (!document.querySelector('.khs-modal.open')) {
+      document.body.classList.remove('modal-open');
+    }
+  };
+  document.addEventListener('click', function (e) {
+    var opener = e.target.closest('[data-open-modal]');
+    if (opener) {
+      e.preventDefault();
+      openModal(opener.getAttribute('data-open-modal'));
+      return;
+    }
+    if (e.target.closest('.khs-modal-close') || e.target.closest('[data-close-modal]')) {
+      var mod = e.target.closest('.khs-modal');
+      if (mod) closeModal(mod);
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.classList && e.target.classList.contains('khs-modal')) {
+      closeModal(e.target);
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      var open = document.querySelector('.khs-modal.open');
+      if (open) closeModal(open);
+    }
+  });
+  document.querySelectorAll('[data-open-modal]').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      openModal(btn.getAttribute('data-open-modal'));
+    });
+  });
+
   /* ---- Newsletter strip: dismiss hides + remembers ---- */
   var nlStrip = document.getElementById('nl-strip');
   if (nlStrip) {

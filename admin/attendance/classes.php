@@ -129,28 +129,7 @@ require __DIR__ . '/../../includes/admin_header.php';
           <td data-label="Status"><?= (int) $c['is_active'] === 1 ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-neutral">Off</span>' ?></td>
           <td data-label="Actions">
             <div class="row-actions">
-              <details class="manage">
-                <summary>Edit</summary>
-                <div class="manage-body">
-                  <form method="post" action="<?= url('/admin/attendance/classes.php') ?>" class="form-stack" style="display:flex;flex-direction:column;gap:10px;width:280px;max-width:100%;">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="edit">
-                    <input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
-                    <div class="form-group">
-                      <label for="e-form-<?= (int) $c['id'] ?>">Form</label>
-                      <select id="e-form-<?= (int) $c['id'] ?>" name="form" style="width:100%;">
-                        <?php foreach ($forms as $fn => $fl): ?><option value="<?= $fn ?>" <?= (int) $c['form'] === $fn ? 'selected' : '' ?>><?= e($fl) ?></option><?php endforeach; ?>
-                      </select>
-                    </div>
-                    <div class="form-group">
-                      <label for="e-stream-<?= (int) $c['id'] ?>" class="field-label">Stream</label>
-                      <input id="e-stream-<?= (int) $c['id'] ?>" name="stream" maxlength="40" value="<?= e($c['stream'] ?? '') ?>" style="width:100%;">
-                    </div>
-                    <label class="form-stack-check"><input type="checkbox" name="is_active" value="1" <?= (int) $c['is_active'] === 1 ? 'checked' : '' ?>> Active</label>
-                    <button type="submit" class="btn btn-primary btn-sm">Save</button>
-                  </form>
-                </div>
-              </details>
+              <button type="button" class="card-link" data-open-modal="modal-class-<?= (int) $c['id'] ?>" style="background:none;border:none;padding:0;cursor:pointer;">Edit</button>
               <form method="post" action="<?= url('/admin/attendance/classes.php') ?>" style="display:inline;">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="toggle">
@@ -164,6 +143,26 @@ require __DIR__ . '/../../includes/admin_header.php';
                 <button type="submit" class="card-link" style="background:none;border:none;padding:0;cursor:pointer;color:var(--color-danger);">Delete</button>
               </form>
             </div>
+
+            <?= khs_modal_open('modal-class-' . (int) $c['id'], 'Edit class — ' . att_class_label((int) $c['form'], $c['stream'])) ?>
+            <form method="post" action="<?= url('/admin/attendance/classes.php') ?>" class="form-stack">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="edit">
+              <input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
+              <div class="form-group">
+                <label for="e-form-<?= (int) $c['id'] ?>">Form</label>
+                <select id="e-form-<?= (int) $c['id'] ?>" name="form">
+                  <?php foreach ($forms as $fn => $fl): ?><option value="<?= $fn ?>" <?= (int) $c['form'] === $fn ? 'selected' : '' ?>><?= e($fl) ?></option><?php endforeach; ?>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="e-stream-<?= (int) $c['id'] ?>" class="field-label">Stream</label>
+                <input id="e-stream-<?= (int) $c['id'] ?>" name="stream" maxlength="40" value="<?= e($c['stream'] ?? '') ?>">
+              </div>
+              <label class="form-stack-check"><input type="checkbox" name="is_active" value="1" <?= (int) $c['is_active'] === 1 ? 'checked' : '' ?>> Active</label>
+              <button type="submit" class="btn btn-primary btn-sm">Save class</button>
+            </form>
+            <?= khs_modal_close() ?>
           </td>
         </tr>
       <?php endforeach; ?>

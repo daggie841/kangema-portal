@@ -186,6 +186,22 @@ function khs_alerts(array $errors = [], string $ok = '', array $warnings = []): 
     return $out;
 }
 
+// ---------------- Reusable modal popups ----------------
+function khs_modal_open(string $id, string $title): string {
+    return '<div class="khs-modal" id="' . e($id) . '" role="dialog" aria-modal="true" aria-labelledby="' . e($id) . '-title">' . PHP_EOL
+         . '  <div class="khs-modal-box">' . PHP_EOL
+         . '    <div class="khs-modal-head"><h3 id="' . e($id) . '-title">' . e($title) . '</h3><button type="button" class="khs-modal-close" aria-label="Close">&times;</button></div>' . PHP_EOL
+         . '    <div class="khs-modal-body">' . PHP_EOL;
+}
+
+function khs_modal_close(string $foot = ''): string {
+    $out = PHP_EOL . '    </div>' . PHP_EOL;
+    if ($foot !== '') {
+        $out .= '    <div class="khs-modal-foot"><button type="button" class="btn btn-ghost btn-sm" data-close-modal>Cancel</button>' . PHP_EOL . $foot . PHP_EOL . '    </div>' . PHP_EOL;
+    }
+    return $out . '  </div>' . PHP_EOL . '</div>' . PHP_EOL;
+}
+
 // ---------------- Misc ----------------
 function slugify(string $text): string {
     $text = strtolower(trim($text));

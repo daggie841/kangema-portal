@@ -37,7 +37,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             if ($active === 1) db_query('UPDATE attendance_terms SET is_active = 0 WHERE is_active = 1 AND NOT (year = ? AND term = ?)', [$year, $termNo]);
             $ok = 'Term saved. The active term flag sets the date a register opens at the start of a new term.';
-        } elseif ($action === 'override_add') {
+        } elseif ($action === 'override_save') {
+            $id = (int) ($_POST['id'] ?? 0);
             $date = (string) ($_POST['day_date'] ?? '');
             $label = trim((string) ($_POST['label'] ?? ''));
             $isSchoolDay = isset($_POST['is_school_day']) ? 1 : 0;
@@ -50,8 +51,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                      ON DUPLICATE KEY UPDATE label = VALUES(label), is_school_day = VALUES(is_school_day), term = VALUES(term), year = VALUES(year)',
                     [$date, $ovTerm, $ovYear, mb_substr($label, 0, 120), $isSchoolDay]
                 );
-                audit('create', 'attendance_day_override', 0, 'Set ' . $date . ' as ' . ($isSchoolDay ? 'school day' : 'non-school day') . ' - ' . $label);
-                $ok = 'Day override saved.';
+                if ($id > 0) {
+                    audit('update', 'attendance_day_override', $id, 'Edited ' . $date . ' as ' . ($isSchoolDay ? 'school day' : 'non-school day') . ' - ' . $label);
+                    $ok = 'Day override updated.';
+                } else {
+                    audit('create', 'attendance_day_override', 0, 'Set ' . $date . ' as ' . ($isSchoolDay ? 'school day' : 'non-school day') . ' - ' . $label);
+                    $ok = 'Day override saved.';
+                }
             }
         } elseif ($action === 'override_delete') {
             $id = (int) ($_POST['id'] ?? 0);
@@ -68,13 +74,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $terms = att_terms();
 $overrides = [];
 try { $overrides = db_query('SELECT * FROM attendance_day_overrides ORDER BY day_date DESC LIMIT 200')->fetchAll(); } catch (Throwable $e) {}
+$activeTerm = att_current_term();
 
 require __DIR__ . '/../../includes/admin_header.php';
 ?>
 <div class="panel">
   <div class="panel-head"><h3>School Calendar</h3></div>
-  <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
-  <?php if ($ok !== ''): ?><div class="alert show"><?= $ok ?></div><?php endif; ?>
+  <div class="alerts-top-fallback">
+    <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
+    <?php if ($ok !== ''): ?><?= khs_alert('success', $ok) ?><?php endif; ?>
+  </div>
 
   <?php
   $termMap = [];
@@ -89,19 +98,7 @@ require __DIR__ . '/../../includes/admin_header.php';
   ?>
   <div class="panel-head" style="border-bottom:1px solid var(--color-border);padding-bottom:8px;flex-wrap:wrap;gap:8px;">
     <h3>Term calendar</h3>
-    <details>
-      <summary class="btn btn-ghost btn-sm" style="list-style:none;cursor:pointer;">+ Add a term</summary>
-      <form method="post" class="form-row" style="align-items:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px;">
-        <?= csrf_field() ?>
-        <input type="hidden" name="action" value="term_save">
-        <div class="form-group" style="margin:0;"><label>Year</label><input name="year" type="number" value="<?= $cy ?>"></div>
-        <div class="form-group" style="margin:0;"><label>Term</label><select name="term"><?php foreach ([1, 2, 3] as $tn): ?><option value="<?= $tn ?>">Term <?= $tn ?></option><?php endforeach; ?></select></div>
-        <div class="form-group" style="margin:0;"><label>Starts</label><input name="starts_on" type="date"></div>
-        <div class="form-group" style="margin:0;"><label>Ends</label><input name="ends_on" type="date"></div>
-        <label style="display:flex;align-items:center;gap:6px;padding-bottom:10px;"><input type="checkbox" name="is_active" value="1"> Active term</label>
-        <button type="submit" class="btn btn-primary btn-sm">Add</button>
-      </form>
-    </details>
+    <button type="button" class="btn btn-ghost btn-sm" data-open-modal="modal-add-term" style="cursor:pointer;">+ Add a term</button>
   </div>
 
   <div class="table-wrap" style="margin-top:10px;">
@@ -118,36 +115,63 @@ require __DIR__ . '/../../includes/admin_header.php';
                 <?= $cell['starts_on'] ? e(format_date($cell['starts_on'])) : '—' ?> &rarr; <?= $cell['ends_on'] ? e(format_date($cell['ends_on'])) : '—' ?>
               </div>
               <span class="badge <?= (int) $cell['is_active'] === 1 ? 'badge-success' : 'badge-neutral' ?>"><?= (int) $cell['is_active'] === 1 ? 'Active' : 'Set dates' ?></span>
-              <details class="cell-edit" style="margin-top:6px;">
-                <summary class="card-link" style="margin:0;cursor:pointer;">Edit</summary>
-                <form method="post" class="form-grid-sm">
-                  <?= csrf_field() ?>
-                  <input type="hidden" name="action" value="term_save">
-                  <input type="hidden" name="id" value="<?= (int) $cell['id'] ?>">
-                  <div class="form-group" style="margin:0;"><label>Year</label><input name="year" type="number" value="<?= (int) $cell['year'] ?>"></div>
-                  <div class="form-group" style="margin:0;"><label>Term</label><select name="term"><?php foreach ([1, 2, 3] as $tn2): ?><option value="<?= $tn2 ?>" <?= $tn2 === (int) $cell['term'] ? 'selected' : '' ?>>Term <?= $tn2 ?></option><?php endforeach; ?></select></div>
-                  <div class="form-group" style="margin:0;"><label>Starts</label><input name="starts_on" type="date" value="<?= e($cell['starts_on'] ?? '') ?>"></div>
-                  <div class="form-group" style="margin:0;"><label>Ends</label><input name="ends_on" type="date" value="<?= e($cell['ends_on'] ?? '') ?>"></div>
-                  <label style="display:flex;align-items:center;gap:6px;margin-top:10px;grid-column:1/-1;"><input type="checkbox" name="is_active" value="1" <?= (int) $cell['is_active'] === 1 ? 'checked' : '' ?>> Active term</label>
-                  <button type="submit" class="btn btn-primary btn-sm">Save</button>
-                </form>
-              </details>
+              <br>
+              <button type="button" class="card-link" data-open-modal="modal-term-<?= (int) $cell['id'] ?>" style="margin-top:6px;cursor:pointer;">Edit</button>
+
+              <?= khs_modal_open('modal-term-' . (int) $cell['id'], 'Edit Term ' . $tn . ' (' . $y . ')') ?>
+              <form method="post" class="form-stack">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="term_save">
+                <input type="hidden" name="id" value="<?= (int) $cell['id'] ?>">
+                <div class="form-group">
+                  <label for="t-y-<?= (int) $cell['id'] ?>">Year</label>
+                  <input id="t-y-<?= (int) $cell['id'] ?>" name="year" type="number" value="<?= (int) $cell['year'] ?>">
+                </div>
+                <div class="form-group">
+                  <label for="t-n-<?= (int) $cell['id'] ?>">Term</label>
+                  <select id="t-n-<?= (int) $cell['id'] ?>" name="term"><?php foreach ([1, 2, 3] as $tn2): ?><option value="<?= $tn2 ?>" <?= $tn2 === (int) $cell['term'] ? 'selected' : '' ?>>Term <?= $tn2 ?></option><?php endforeach; ?></select>
+                </div>
+                <div class="form-group">
+                  <label for="t-s-<?= (int) $cell['id'] ?>">Starts</label>
+                  <input id="t-s-<?= (int) $cell['id'] ?>" name="starts_on" type="date" value="<?= e($cell['starts_on'] ?? '') ?>">
+                </div>
+                <div class="form-group">
+                  <label for="t-e-<?= (int) $cell['id'] ?>">Ends</label>
+                  <input id="t-e-<?= (int) $cell['id'] ?>" name="ends_on" type="date" value="<?= e($cell['ends_on'] ?? '') ?>">
+                </div>
+                <label class="form-stack-check"><input type="checkbox" name="is_active" value="1" <?= (int) $cell['is_active'] === 1 ? 'checked' : '' ?>> Active term</label>
+                <button type="submit" class="btn btn-primary btn-sm">Save term</button>
+              </form>
+              <?= khs_modal_close() ?>
             <?php else: ?>
               <span class="form-note" style="margin:0;">—</span>
-              <details class="cell-edit" style="margin-top:6px;">
-                <summary class="card-link" style="margin:0;cursor:pointer;">+ Add term</summary>
-                <form method="post" class="form-grid-sm">
-                  <?= csrf_field() ?>
-                  <input type="hidden" name="action" value="term_save">
-                  <div class="form-group" style="margin:0;"><label>Year</label><input name="year" type="number" value="<?= $y ?>"></div>
-                  <input type="hidden" name="term" value="<?= $tn ?>">
-                  <div class="form-group" style="margin:0;"><label>Term</label><strong>Term <?= $tn ?></strong></div>
-                  <div class="form-group" style="margin:0;"><label>Starts</label><input name="starts_on" type="date"></div>
-                  <div class="form-group" style="margin:0;"><label>Ends</label><input name="ends_on" type="date"></div>
-                  <label style="display:flex;align-items:center;gap:6px;margin-top:10px;grid-column:1/-1;"><input type="checkbox" name="is_active" value="1"> Active term</label>
-                  <button type="submit" class="btn btn-primary btn-sm">Add</button>
-                </form>
-              </details>
+              <br>
+              <button type="button" class="card-link" data-open-modal="modal-add-<?= $y ?>-<?= $tn ?>" style="margin-top:6px;cursor:pointer;">+ Add term</button>
+
+              <?= khs_modal_open('modal-add-' . $y . '-' . $tn, 'Add Term ' . $tn . ' (' . $y . ')') ?>
+              <form method="post" class="form-stack">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="term_save">
+                <div class="form-group">
+                  <label for="a-y-<?= $y ?>-<?= $tn ?>">Year</label>
+                  <input id="a-y-<?= $y ?>-<?= $tn ?>" name="year" type="number" value="<?= $y ?>">
+                </div>
+                <div class="form-group">
+                  <label for="a-n-<?= $y ?>-<?= $tn ?>">Term</label>
+                  <input id="a-n-<?= $y ?>-<?= $tn ?>" name="term" type="number" readonly value="<?= $tn ?>">
+                </div>
+                <div class="form-group">
+                  <label for="a-s-<?= $y ?>-<?= $tn ?>">Starts</label>
+                  <input id="a-s-<?= $y ?>-<?= $tn ?>" name="starts_on" type="date">
+                </div>
+                <div class="form-group">
+                  <label for="a-e-<?= $y ?>-<?= $tn ?>">Ends</label>
+                  <input id="a-e-<?= $y ?>-<?= $tn ?>" name="ends_on" type="date">
+                </div>
+                <label class="form-stack-check"><input type="checkbox" name="is_active" value="1"> Active term</label>
+                <button type="submit" class="btn btn-primary btn-sm">Add term</button>
+              </form>
+              <?= khs_modal_close() ?>
             <?php endif; ?>
           </td>
           <?php endforeach; ?>
@@ -157,17 +181,10 @@ require __DIR__ . '/../../includes/admin_header.php';
     </table>
   </div>
 
-  <div class="panel-head" style="border-top:1px solid var(--color-border);margin-top:16px;padding-bottom:10px;"><h3>Add a day override (holiday, exam day, out-of-term session)</h3></div>
-  <form method="post" class="form-row" style="align-items:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-    <?= csrf_field() ?>
-    <input type="hidden" name="action" value="override_add">
-    <div class="form-group" style="margin:0;"><label for="o-date">Date</label><input id="o-date" name="day_date" type="date" required></div>
-    <div class="form-group" style="margin:0;"><label for="o-term">Term</label><input id="o-term" name="term" type="number" min="1" max="3" value="<?= (int) att_current_term()['term'] ?>"></div>
-    <div class="form-group" style="margin:0;"><label for="o-year">Year</label><input id="o-year" name="year" type="number" value="<?= (int) att_current_term()['year'] ?>"></div>
-    <div class="form-group" style="margin:0;"><label for="o-label">Label</label><input id="o-label" name="label" placeholder="e.g. Mid-term holiday" maxlength="120" required></div>
-    <label style="display:flex;align-items:center;gap:6px;padding-bottom:10px;"><input type="checkbox" name="is_school_day" value="1" checked> Is a school day</label>
-    <button type="submit" class="btn btn-primary btn-sm">Save override</button>
-  </form>
+  <div class="panel-head" style="border-top:1px solid var(--color-border);margin-top:16px;padding-bottom:10px;">
+    <h3>Day overrides (holidays, exams, out-of-term sessions)</h3>
+    <button type="button" class="btn btn-ghost btn-sm" data-open-modal="modal-override-add" style="cursor:pointer;">Add override</button>
+  </div>
 
   <div class="table-wrap">
     <table class="data-table keep-table">
@@ -179,12 +196,41 @@ require __DIR__ . '/../../includes/admin_header.php';
           <td data-label="Label"><?= e($o['label']) ?></td>
           <td data-label="Type"><?= (int) $o['is_school_day'] === 1 ? '<span class="badge badge-success">School day</span>' : '<span class="badge badge-warning">Non-school day</span>' ?></td>
           <td data-label="Actions">
-            <form method="post" action="<?= url('/admin/attendance/calendar.php') ?>" onsubmit="return confirm('Remove this override?');" style="display:inline;">
+            <div class="row-actions">
+              <button type="button" class="card-link" data-open-modal="modal-override-<?= (int) $o['id'] ?>" style="background:none;border:none;padding:0;cursor:pointer;">Edit</button>
+              <form method="post" action="<?= url('/admin/attendance/calendar.php') ?>" onsubmit="return confirm('Remove this override?');" style="display:inline;">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="override_delete">
+                <input type="hidden" name="id" value="<?= (int) $o['id'] ?>">
+                <button type="submit" class="card-link" style="background:none;border:none;padding:0;cursor:pointer;color:var(--color-danger);">Remove</button>
+              </form>
+            </div>
+
+            <?= khs_modal_open('modal-override-' . (int) $o['id'], 'Edit override — ' . format_date($o['day_date'])) ?>
+            <form method="post" class="form-stack">
               <?= csrf_field() ?>
-              <input type="hidden" name="action" value="override_delete">
+              <input type="hidden" name="action" value="override_save">
               <input type="hidden" name="id" value="<?= (int) $o['id'] ?>">
-              <button type="submit" class="card-link" style="background:none;border:none;padding:0;cursor:pointer;color:var(--color-danger);">Remove</button>
+              <div class="form-group">
+                <label for="o-d-<?= (int) $o['id'] ?>">Date</label>
+                <input id="o-d-<?= (int) $o['id'] ?>" name="day_date" type="date" required value="<?= e($o['day_date']) ?>">
+              </div>
+              <div class="form-group">
+                <label for="o-l-<?= (int) $o['id'] ?>">Label</label>
+                <input id="o-l-<?= (int) $o['id'] ?>" name="label" maxlength="120" required value="<?= e($o['label']) ?>">
+              </div>
+              <div class="form-group">
+                <label for="o-t-<?= (int) $o['id'] ?>">Term</label>
+                <input id="o-t-<?= (int) $o['id'] ?>" name="term" type="number" min="1" max="3" value="<?= (int) ($o['term'] ?? $activeTerm['term']) ?>">
+              </div>
+              <div class="form-group">
+                <label for="o-y-<?= (int) $o['id'] ?>">Year</label>
+                <input id="o-y-<?= (int) $o['id'] ?>" name="year" type="number" value="<?= (int) ($o['year'] ?? $activeTerm['year']) ?>">
+              </div>
+              <label class="form-stack-check"><input type="checkbox" name="is_school_day" value="1" <?= (int) $o['is_school_day'] === 1 ? 'checked' : '' ?>> Is a school day</label>
+              <button type="submit" class="btn btn-primary btn-sm">Save override</button>
             </form>
+            <?= khs_modal_close() ?>
           </td>
         </tr>
       <?php endforeach; ?>
@@ -193,4 +239,54 @@ require __DIR__ . '/../../includes/admin_header.php';
     </table>
   </div>
 </div>
+
+<?= khs_modal_open('modal-add-term', 'Add a term') ?>
+<form method="post" class="form-stack">
+  <?= csrf_field() ?>
+  <input type="hidden" name="action" value="term_save">
+  <div class="form-group">
+    <label for="at-year">Year</label>
+    <input id="at-year" name="year" type="number" value="<?= $cy ?>">
+  </div>
+  <div class="form-group">
+    <label for="at-term">Term</label>
+    <select id="at-term" name="term"><?php foreach ([1, 2, 3] as $tn): ?><option value="<?= $tn ?>">Term <?= $tn ?></option><?php endforeach; ?></select>
+  </div>
+  <div class="form-group">
+    <label for="at-starts">Starts</label>
+    <input id="at-starts" name="starts_on" type="date">
+  </div>
+  <div class="form-group">
+    <label for="at-ends">Ends</label>
+    <input id="at-ends" name="ends_on" type="date">
+  </div>
+  <label class="form-stack-check"><input type="checkbox" name="is_active" value="1"> Active term</label>
+  <button type="submit" class="btn btn-primary btn-sm">Add term</button>
+</form>
+<?= khs_modal_close() ?>
+
+<?= khs_modal_open('modal-override-add', 'Add a day override') ?>
+<form method="post" class="form-stack">
+  <?= csrf_field() ?>
+  <input type="hidden" name="action" value="override_save">
+  <div class="form-group">
+    <label for="ov-date">Date</label>
+    <input id="ov-date" name="day_date" type="date" required>
+  </div>
+  <div class="form-group">
+    <label for="ov-label">Label</label>
+    <input id="ov-label" name="label" placeholder="e.g. Mid-term holiday" maxlength="120" required>
+  </div>
+  <div class="form-group">
+    <label for="ov-term">Term</label>
+    <input id="ov-term" name="term" type="number" min="1" max="3" value="<?= (int) $activeTerm['term'] ?>">
+  </div>
+  <div class="form-group">
+    <label for="ov-year">Year</label>
+    <input id="ov-year" name="year" type="number" value="<?= (int) $activeTerm['year'] ?>">
+  </div>
+  <label class="form-stack-check"><input type="checkbox" name="is_school_day" value="1" checked> Is a school day</label>
+  <button type="submit" class="btn btn-primary btn-sm">Save override</button>
+</form>
+<?= khs_modal_close() ?>
 <?php require __DIR__ . '/../../includes/admin_footer.php'; ?>
