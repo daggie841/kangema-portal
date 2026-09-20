@@ -158,7 +158,7 @@ if ($class !== '') {
             [$class, $term, $year]
         )->fetchAll();
         $parse = att_parse_class($class);
-        $nextForm = $parse['form'] > 0 ? min(4, $parse['form'] + 1) : 1;
+        $nextForm = att_next_form($parse['form']) ?? ($parse['form'] > 0 ? $parse['form'] : 1);
         $allEnrollments = db_query(
             'SELECT e.*, s.full_name FROM attendance_enrollments e JOIN attendance_students s ON s.id = e.student_id
              WHERE e.student_id IN (SELECT student_id FROM attendance_enrollments WHERE class_label = ? AND term = ? AND year = ?)

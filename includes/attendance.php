@@ -5,7 +5,21 @@ function att_is_admin(): bool {
 }
 
 function att_forms(): array {
-    return [1 => 'Form 1', 2 => 'Form 2', 3 => 'Form 3', 4 => 'Form 4'];
+    return [
+        9  => 'Grade 9',
+        10 => 'Grade 10',
+        1  => 'Form 1',
+        2  => 'Form 2',
+        3  => 'Form 3',
+        4  => 'Form 4',
+    ];
+}
+
+/** Next level in school progression: Grade 9 -> Grade 10 -> Form 1 .. Form 4. */
+function att_next_form(int $form): ?int {
+    $order = [9, 10, 1, 2, 3, 4];
+    $idx = array_search($form, $order, true);
+    return $idx === false ? null : ($order[$idx + 1] ?? null);
 }
 
 function att_class_label(int $form, ?string $stream): string {
@@ -18,7 +32,7 @@ function att_defined_classes(bool $activeOnly = true): array {
     try {
         $sql = 'SELECT id, form, stream, is_active FROM attendance_classes';
         if ($activeOnly) $sql .= ' WHERE is_active = 1';
-        $sql .= ' ORDER BY form, stream';
+        $sql .= ' ORDER BY CASE form WHEN 9 THEN 0 WHEN 10 THEN 1 ELSE form + 2 END, stream';
         return db_query($sql)->fetchAll();
     } catch (Throwable $e) {
         khs_log('attendance', 'att_defined_classes failed: ' . $e->getMessage());
@@ -29,7 +43,7 @@ function att_defined_classes(bool $activeOnly = true): array {
 function att_parse_class(string $classLabel): array {
     $form = 0;
     $stream = null;
-    if (preg_match('/form\s+(\d)/i', $classLabel, $m)) $form = (int) $m[1];
+    if (preg_match('/(?:form|grade)\s+(\d+)/i', $classLabel, $m)) $form = (int) $m[1];
     if (preg_match('/\b(A|B|C|East|West|North|South)\b/i', $classLabel, $m2)) $stream = $m2[1];
     return ['form' => $form, 'stream' => $stream, 'label' => $classLabel];
 }

@@ -17,8 +17,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stream = strtoupper(trim((string) ($_POST['stream'] ?? '')));
             $stream = $stream === '' ? null : mb_substr($stream, 0, 40);
             $active = isset($_POST['is_active']) ? 1 : 0;
-            if ($form < 1 || $form > 4) {
-                $errors[] = 'Choose a form between Form 1 and Form 4.';
+            if (!in_array($form, array_keys(att_forms()), true)) {
+                $errors[] = 'Choose a valid class level (Grade 9, Grade 10, or Form 1–4).';
             } elseif ($stream !== null && !preg_match('/^[A-Za-z0-9 -]{1,40}$/', $stream)) {
                 $errors[] = 'The stream name can only contain letters, numbers, spaces and hyphens.';
             } else {
