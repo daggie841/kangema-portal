@@ -168,6 +168,9 @@ if ($class !== '') {
     } catch (Throwable $e) {
         khs_log('attendance', 'Roster load failed: ' . $e->getMessage());
     }
+    $historyMap = [];
+    foreach ($allEnrollments as $row) $historyMap[(int) $row['student_id']][] = $row;
+    $classesList = att_classes_for_term($uid, $term, $year);
 }
 
 require __DIR__ . '/../../includes/admin_header.php';
@@ -243,9 +246,9 @@ require __DIR__ . '/../../includes/admin_header.php';
       <h3>Active Register (<?= count($active) ?>)</h3>
       <a href="<?= url('/admin/attendance/index.php') ?>?class=<?= e($class) ?>&term=<?= $term ?>&year=<?= $year ?>" class="card-link">Open register</a>
     </div>
-    <div class="table-wrap">
-      <table class="data-table keep-table">
-        <thead><tr><th>#</th><th>Student</th><th>Adm no</th><th>UPI</th><th>Actions</th></tr></thead>
+    <div class="table-wrap table-wrap-scroll">
+      <table class="data-table keep-table compact">
+        <thead><tr><th style="width:44px;">#</th><th>Student</th><th>Adm no</th><th>UPI</th><th style="width:90px;">Actions</th></tr></thead>
         <tbody>
         <?php foreach ($active as $i => $s): ?>
           <tr>
@@ -254,38 +257,38 @@ require __DIR__ . '/../../includes/admin_header.php';
             <td data-label="Adm no"><?= e($s['admission_no'] ?? '—') ?></td>
             <td data-label="UPI"><?= e($s['upi'] ?? '—') ?></td>
             <td data-label="Actions">
-              <div class="row-actions">
-                <form method="post" action="<?= url('/admin/attendance/students.php') ?>" onsubmit="return confirm('Remove this student from the active register? History is kept.');">
-                  <?= csrf_field() ?>
-                  <input type="hidden" name="action" value="softdelete">
-                  <input type="hidden" name="class" value="<?= e($class) ?>"><input type="hidden" name="term" value="<?= $term ?>"><input type="hidden" name="year" value="<?= $year ?>">
-                  <input type="hidden" name="enrollment_id" value="<?= (int) $s['id'] ?>">
-                  <select name="remove_status" required>
-                    <option value="withdrawn">Withdrawn</option>
-                    <option value="transferred">Transferred</option>
-                    <option value="expelled">Expelled</option>
-                  </select>
-                  <input type="text" name="leave_reason" placeholder="Reason (required)" required maxlength="200">
-                  <button type="submit" class="card-link" style="background:none;border:none;padding:0;cursor:pointer;color:var(--color-danger);">Remove</button>
-                </form>
-                <form method="post" action="<?= url('/admin/attendance/students.php') ?>">
-                  <?= csrf_field() ?>
-                  <input type="hidden" name="action" value="transfer">
-                  <input type="hidden" name="class" value="<?= e($class) ?>"><input type="hidden" name="term" value="<?= $term ?>"><input type="hidden" name="year" value="<?= $year ?>">
-                  <input type="hidden" name="enrollment_id" value="<?= (int) $s['id'] ?>">
-                  <select name="target_class" required><?php foreach (att_classes_for_term($uid, $term, $year) as $c): if ($c === $class) continue; ?><option value="<?= e($c) ?>"><?= e($c) ?></option><?php endforeach; ?><option value="">Custom…</option></select>
-                  <input type="text" name="target_class_custom" placeholder="Custom class" maxlength="80" value="">
-                  <button type="submit" class="card-link" style="background:none;border:none;padding:0;cursor:pointer;">Move</button>
-                </form>
-                <details>
-                  <summary class="card-link" style="cursor:pointer;">History</summary>
-                  <div class="form-note" style="margin-top:6px;">
-                    <?php foreach ($allEnrollments as $row): if ((int) $row['student_id'] !== (int) $s['student_id']) continue; ?>
-                      • <?= e($row['class_label']) ?> — Term <?= (int) $row['term'] ?> <?= (int) $row['year'] ?> (<?= e($row['status']) ?>)<br>
+              <details class="manage">
+                <summary>Manage</summary>
+                <div class="manage-body">
+                  <form method="post" action="<?= url('/admin/attendance/students.php') ?>" onsubmit="return confirm('Remove this student from the active register? History is kept.');">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="softdelete">
+                    <input type="hidden" name="class" value="<?= e($class) ?>"><input type="hidden" name="term" value="<?= $term ?>"><input type="hidden" name="year" value="<?= $year ?>">
+                    <input type="hidden" name="enrollment_id" value="<?= (int) $s['id'] ?>">
+                    <select name="remove_status" required>
+                      <option value="withdrawn">Withdrawn</option>
+                      <option value="transferred">Transferred</option>
+                      <option value="expelled">Expelled</option>
+                    </select>
+                    <input type="text" name="leave_reason" placeholder="Reason (required)" required maxlength="200">
+                    <button type="submit" class="btn btn-danger btn-sm manage-btn">Remove</button>
+                  </form>
+                  <form method="post" action="<?= url('/admin/attendance/students.php') ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="transfer">
+                    <input type="hidden" name="class" value="<?= e($class) ?>"><input type="hidden" name="term" value="<?= $term ?>"><input type="hidden" name="year" value="<?= $year ?>">
+                    <input type="hidden" name="enrollment_id" value="<?= (int) $s['id'] ?>">
+                    <select name="target_class" required><?php foreach ($classesList as $c): if ($c === $class) continue; ?><option value="<?= e($c) ?>"><?= e($c) ?></option><?php endforeach; ?><option value="">Custom…</option></select>
+                    <input type="text" name="target_class_custom" placeholder="Custom class" maxlength="80" value="">
+                    <button type="submit" class="btn btn-ghost btn-sm manage-btn">Move</button>
+                  </form>
+                  <div class="manage-hist">
+                    <?php foreach ($historyMap[(int) $s['student_id']] ?? [] as $row): ?>
+                      • <?= e($row['class_label']) ?> — T<?= (int) $row['term'] ?> <?= (int) $row['year'] ?> (<?= e($row['status']) ?>)<br>
                     <?php endforeach; ?>
                   </div>
-                </details>
-              </div>
+                </div>
+              </details>
             </td>
           </tr>
         <?php endforeach; ?>
@@ -313,8 +316,8 @@ require __DIR__ . '/../../includes/admin_header.php';
   <div class="panel">
     <div class="panel-head"><h3>Removed from Register (<?= count($removed) ?>)</h3></div>
     <?php if ($removed): ?>
-      <div class="table-wrap">
-        <table class="data-table keep-table">
+      <div class="table-wrap table-wrap-scroll">
+        <table class="data-table keep-table compact">
           <thead><tr><th>Student</th><th>Status</th><th>Left on</th><th>Reason</th><th></th></tr></thead>
           <tbody>
           <?php foreach ($removed as $s): ?>
