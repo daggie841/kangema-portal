@@ -1,0 +1,101 @@
+# Class Attendance Module
+
+Teacher-side attendance tracking with per-class registers, a soft-delete student lifecycle,
+register locking / backdating, delegation with safety rails, and a reporting layer.
+
+## Scope
+
+- Daily register marking (single full-day session in the current build; the schema supports
+  AM/PM sessions for a future change).
+- Class roster management: add, soft-delete (withdrawn / transferred / expelled), restore,
+  per-student transfer, whole-class bulk promotion, CSV import.
+- Weekly Mon-Fri grid with per-student pattern highlighting.
+- Delegations: a class teacher (or admin) can let a listed subject teacher mark a register.
+- Term reports (HTML, print, CSV), chronic-absence alerts, parent-message notices.
+- Admin tools: overview dashboard, reason-code manager, school calendar (terms + day overrides).
+
+## Roles
+
+| Role | Registers | Roster | Delegations | Reports | Sensitive reasons |
+| --- | --- | --- | --- | --- | --- |
+| Class teacher | Edit, incl. locked (with reason) | Manage | Grant/revoke | Own class | Visible |
+| Delegated subject teacher | Mark open dates only | Read-excluded | No | Own class | Masked |
+| Academic manager | All classes | Manage | Grant/revoke | All | Visible |
+| Super admin | All classes (bypass) | Manage | Grant/revoke | All | Visible |
+
+`attendance_teaching_staff` (per class/term/year) is the allow-list of whom a class teacher may
+delegate to. A delegated teacher can never edit a locked register, manage the roster, delegate
+further, or see sensitive absence reasons. A delegation can be scoped `day` / `week` /
+`until_revoked` with optional `valid_until`, and is revocable only by the granter or an admin.
+
+## Data model (see `database/migration_phase13.sql`)
+
+Four separate concerns rather than one wide table:
+
+1. `attendance_students` — person core (name, admission no, UPI, gender, dob).
+2. `attendance_enrollments` — one row per student/class/term/year. **History is never
+   overwritten.** Leaving a class is a soft delete (`status` + `left_on` + `leave_reason`);
+   promotion, transfer and re-enrolment add new rows.
+3. `attendance_registers` + `attendance_records` — the day's register with per-student
+   status/reason rows.
+4. `attendance_delegations` — replacement for editing `attendance_class_teachers`.
+
+Supporting tables: `attendance_terms`, `attendance_day_overrides`, `attendance_reasons`,
+`attendance_class_teachers`, `attendance_teaching_staff`, `attendance_notices`.
+
+Design notes:
+
+- **Deliberate denormalisation**: `class_label`, `form`, `term`, `year` are stored on every
+  record row so reporting never needs joins across the class roster to answer "how often was
+  student X absent?".
+- **Locking**: a submitted register has `status='locked'`. Editing it records the editor, time
+  and reason, and bumps `edit_count`. Locked registers can only be touched by the class teacher
+  or an admin.
+- **Backdating**: filling a past date with no submitted register sets `is_backfilled=1` and
+  flags `backfilled_by`.
+- **Notices** feed the parent-communication channel: one notice per student/type/date
+  (`INSERT IGNORE`), generated on absent/late marking and on hitting the chronic-absence
+  threshold (`att_absences_threshold`, default 3).
+
+## Calendar rules
+
+`att_school_day_status()` decides if a register may be opened: within the active term's
+`starts_on..ends_on`, not a weekend, not in the future, and not overridden. Admins can add
+per-date overrides (holidays, exam days, out-of-term sessions).
+
+## Flow
+
+1. Teacher opens **Mark Register**, picks class/term/date (defaults current term, today).
+2. Selects status per student ("Mark all present" or a multi-select bulk bar), adds optional
+   reasons. Past dates warn they will be recorded as late entries.
+3. Submit locks the register. Editing a locked register requires a reason.
+4. Absences/lates raise parent notices; consecutive absences at the threshold raise chronic
+   alerts. Everything past the first submission is audited.
+
+## Files
+
+- `admin/attendance/index.php` — daily register (mark / re-open for edit).
+- `admin/attendance/weekly.php` — Mon-Fri grid.
+- `admin/attendance/students.php` — roster, soft-delete/restore, transfer, promote, CSV.
+- `admin/attendance/delegations.php` — grant/revoke register access.
+- `admin/attendance/report.php` — term report with print + CSV export.
+- `admin/attendance/overview.php` — school-wide stats (admins).
+- `admin/attendance/reasons.php` — absence reason codes (admins).
+- `admin/attendance/calendar.php` — terms + day overrides (admins).
+- `includes/attendance.php` — RBAC + data helpers.
+- `includes/attendance_report.php` — notices, absenteeism alerts, grids, CSV import.
+- `database/migration_phase13.sql` — schema + seeds (reason codes, term 3 2026).
+
+## Security review
+
+- Every page calls `require_role(['teacher','academic_manager'])` (super admin bypasses) and
+  re-checks class-level rights with `att_can_*` helpers.
+- All database access is parameterised (`db_query`); user text is passed through `clean()` and
+  `e()`; CSRF tokens on every POST (`require_csrf()`).
+- Sensitive reason codes (`is_sensitive=1`) are filtered from dropdowns and masked as
+  "Confidential" for delegated teachers.
+- Ip/output: uploads are CSV-only parsing via `fgetcsv` in `att_import_csv`; no HTML allowed.
+- Audit trail on registrations, roster changes, delegations and reason edits (`audit()` →
+  `audit_logs`).
+- Test accounts, records and audit rows created during development were removed; the module was
+  exercised end-to-end as class teacher, delegated teacher, and administrator.

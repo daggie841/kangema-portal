@@ -1,0 +1,285 @@
+<?php
+
+function att_is_admin(): bool {
+    return has_role(['super_admin', 'academic_manager']);
+}
+
+function att_forms(): array {
+    return [1 => 'Form 1', 2 => 'Form 2', 3 => 'Form 3', 4 => 'Form 4'];
+}
+
+function att_class_label(int $form, ?string $stream): string {
+    $base = att_forms()[$form] ?? 'Form ' . $form;
+    return ($stream === null || $stream === '') ? $base : $base . ' ' . $stream;
+}
+
+function att_parse_class(string $classLabel): array {
+    $form = 0;
+    $stream = null;
+    if (preg_match('/form\s+(\d)/i', $classLabel, $m)) $form = (int) $m[1];
+    if (preg_match('/\b(A|B|C|East|West|North|South)\b/i', $classLabel, $m2)) $stream = $m2[1];
+    return ['form' => $form, 'stream' => $stream, 'label' => $classLabel];
+}
+
+function att_terms(): array {
+    try {
+        $rows = db_query('SELECT term, year, starts_on, ends_on, is_active FROM attendance_terms ORDER BY year DESC, term DESC')->fetchAll();
+        if ($rows) return $rows;
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_terms failed: ' . $e->getMessage());
+    }
+    $y = (int) date('Y');
+    return [['term' => 3, 'year' => $y, 'starts_on' => date('Y-m-d'), 'ends_on' => date('Y-m-d'), 'is_active' => 1]];
+}
+
+function att_current_term(): array {
+    foreach (att_terms() as $t) {
+        if (!empty($t['is_active'])) return $t;
+    }
+    return att_terms()[0];
+}
+
+function att_enrollment(int $studentId, string $class, int $term, int $year): ?array {
+    try {
+        $row = db_query(
+            'SELECT * FROM attendance_enrollments WHERE student_id = ? AND class_label = ? AND term = ? AND year = ? LIMIT 1',
+            [$studentId, $class, $term, $year]
+        )->fetch();
+        return $row ?: null;
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_enrollment failed: ' . $e->getMessage());
+        return null;
+    }
+}
+
+function att_class_teacher_id(string $class, int $term, int $year): ?int {
+    try {
+        $row = db_query(
+            'SELECT teacher_id FROM attendance_class_teachers WHERE class_label = ? AND term = ? AND year = ? LIMIT 1',
+            [$class, $term, $year]
+        )->fetch();
+        return $row ? (int) $row['teacher_id'] : null;
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_class_teacher_id failed: ' . $e->getMessage());
+        return null;
+    }
+}
+
+function att_is_class_teacher(int $uid, string $class, int $term, int $year): bool {
+    return att_class_teacher_id($class, $term, $year) === $uid;
+}
+
+function att_teaching_staff(string $class, int $term, int $year): array {
+    try {
+        return db_query(
+            'SELECT ts.id, ts.subject, ts.teacher_id, u.full_name
+             FROM attendance_teaching_staff ts
+             JOIN users u ON u.id = ts.teacher_id
+             WHERE ts.class_label = ? AND ts.term = ? AND ts.year = ? AND u.is_active = 1
+             ORDER BY u.full_name',
+            [$class, $term, $year]
+        )->fetchAll();
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_teaching_staff failed: ' . $e->getMessage());
+        return [];
+    }
+}
+
+function att_delegation_active(int $uid, string $class, int $term, int $year, ?string $date = null): bool {
+    $d = $date ?? date('Y-m-d');
+    try {
+        $row = db_query(
+            'SELECT id FROM attendance_delegations
+             WHERE teacher_id = ? AND class_label = ? AND term = ? AND year = ?
+             AND revoked_at IS NULL AND valid_from <= ? AND (valid_until IS NULL OR valid_until >= ?)
+             LIMIT 1',
+            [$uid, $class, $term, $year, $d, $d]
+        )->fetch();
+        return (bool) $row;
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_delegation_active failed: ' . $e->getMessage());
+        return false;
+    }
+}
+
+function att_can_mark(int $uid, string $class, int $term, int $year, ?string $date = null): bool {
+    if (att_is_admin()) return true;
+    if (att_is_class_teacher($uid, $class, $term, $year)) return true;
+    return att_delegation_active($uid, $class, $term, $year, $date);
+}
+
+function att_can_manage_students(int $uid, string $class, int $term, int $year): bool {
+    return att_is_admin() || att_is_class_teacher($uid, $class, $term, $year);
+}
+
+function att_can_edit_locked(int $uid, string $class, int $term, int $year): bool {
+    return att_is_admin() || att_is_class_teacher($uid, $class, $term, $year);
+}
+
+function att_can_delegate(int $uid, string $class, int $term, int $year): bool {
+    return att_is_admin() || att_is_class_teacher($uid, $class, $term, $year);
+}
+
+function att_can_view_sensitive(int $uid, string $class, int $term, int $year): bool {
+    return att_is_admin() || att_is_class_teacher($uid, $class, $term, $year);
+}
+
+function att_classes_for(int $uid): array {
+    return att_classes_for_term($uid, (int) att_current_term()['term'], (int) att_current_term()['year']);
+}
+
+function att_classes_for_term(int $uid, int $term, int $year): array {
+    $list = [];
+    try {
+        if (att_is_admin()) {
+            $rows = db_query(
+                'SELECT class_label FROM attendance_class_teachers WHERE term = ? AND year = ? GROUP BY class_label',
+                [$term, $year]
+            )->fetchAll();
+            foreach ($rows as $r) $list[$r['class_label']] = 1;
+            $rows = db_query(
+                'SELECT class_label FROM attendance_enrollments WHERE term = ? AND year = ? GROUP BY class_label',
+                [$term, $year]
+            )->fetchAll();
+            foreach ($rows as $r) $list[$r['class_label']] = 1;
+            return array_keys($list);
+        }
+        $rows = db_query(
+            'SELECT class_label FROM attendance_class_teachers WHERE teacher_id = ? AND term = ? AND year = ? GROUP BY class_label',
+            [$uid, $term, $year]
+        )->fetchAll();
+        foreach ($rows as $r) $list[$r['class_label']] = 1;
+        $rows = db_query(
+            'SELECT class_label FROM attendance_delegations WHERE teacher_id = ? AND term = ? AND year = ? AND revoked_at IS NULL GROUP BY class_label',
+            [$uid, $term, $year]
+        )->fetchAll();
+        foreach ($rows as $r) $list[$r['class_label']] = 1;
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_classes_for_term failed: ' . $e->getMessage());
+    }
+    return array_keys($list);
+}
+
+function att_active_enrollments(string $class, int $term, int $year, ?string $onOrBefore = null): array {
+    $date = $onOrBefore ?? date('Y-m-d');
+    try {
+        return db_query(
+            'SELECT e.*, s.full_name, s.admission_no, s.upi, s.gender, s.date_of_birth
+             FROM attendance_enrollments e
+             JOIN attendance_students s ON s.id = e.student_id
+             WHERE e.class_label = ? AND e.term = ? AND e.year = ?
+             AND e.enrolled_on <= ?
+             AND (e.status = "active" OR e.left_on IS NULL OR e.left_on >= ?)
+             ORDER BY s.full_name',
+            [$class, $term, $year, $date, $date]
+        )->fetchAll();
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_active_enrollments failed: ' . $e->getMessage());
+        return [];
+    }
+}
+
+function att_register(?string $class, int $term, int $year, string $date): ?array {
+    try {
+        if ($class === null || $class === '') return null;
+        $row = db_query(
+            'SELECT * FROM attendance_registers WHERE class_label = ? AND term = ? AND year = ? AND register_date = ? LIMIT 1',
+            [$class, $term, $year, $date]
+        )->fetch();
+        return $row ?: null;
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_register failed: ' . $e->getMessage());
+        return null;
+    }
+}
+
+function att_records_map(?string $class, int $term, int $year, string $date, string $session = 'FULL'): array {
+    try {
+        $rows = db_query(
+            'SELECT * FROM attendance_records WHERE class_label = ? AND term = ? AND year = ? AND attendance_date = ? AND session = ?',
+            [$class, $term, $year, $date, $session]
+        )->fetchAll();
+        $map = [];
+        foreach ($rows as $r) $map[(int) $r['student_id']] = $r;
+        return $map;
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_records_map failed: ' . $e->getMessage());
+        return [];
+    }
+}
+
+function att_school_day_status(int $term, int $year, ?string $date): array {
+    $date = $date ?? date('Y-m-d');
+    $today = date('Y-m-d');
+    $dow = (int) date('N', strtotime($date));
+    $termRow = null;
+    foreach (att_terms() as $t) {
+        if ((int) $t['term'] === $term && (int) $t['year'] === $year) { $termRow = $t; break; }
+    }
+    if (!$termRow || !$termRow['starts_on'] || !$termRow['ends_on']) {
+        return ['is_school_day' => false, 'label' => 'No calendar entry for this term.', 'reason' => 'outside_term'];
+    }
+    if ($date < $termRow['starts_on'] || $date > $termRow['ends_on']) {
+        return ['is_school_day' => false, 'label' => 'Date is outside the term calendar.', 'reason' => 'outside_term'];
+    }
+    $override = null;
+    try {
+        $override = db_query('SELECT * FROM attendance_day_overrides WHERE day_date = ? LIMIT 1', [$date])->fetch();
+    } catch (Throwable $e) { $override = null; }
+    if ($override) {
+        if ((int) $override['is_school_day'] === 0) {
+            return ['is_school_day' => false, 'label' => ($override['label'] ?? 'Non-school day'), 'reason' => 'override'];
+        }
+        return ['is_school_day' => true, 'label' => ($override['label'] ?? 'School day (override)'), 'reason' => 'override'];
+    }
+    if ($dow === 6 || $dow === 7) {
+        return ['is_school_day' => false, 'label' => 'Weekend', 'reason' => 'weekend'];
+    }
+    if ($date > $today) {
+        return ['is_school_day' => false, 'label' => 'Date is in the future.', 'reason' => 'future'];
+    }
+    return ['is_school_day' => true, 'label' => 'School day', 'reason' => 'ok'];
+}
+
+function att_reason_codes(bool $includeSensitive = true): array {
+    try {
+        $sql = 'SELECT * FROM attendance_reasons WHERE is_active = 1';
+        if (!$includeSensitive) $sql .= ' AND is_sensitive = 0';
+        return db_query($sql . ' ORDER BY sort_order, label')->fetchAll();
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_reason_codes failed: ' . $e->getMessage());
+        return [];
+    }
+}
+
+function att_reason_is_sensitive(string $code): bool {
+    try {
+        $row = db_query('SELECT is_sensitive FROM attendance_reasons WHERE code = ? LIMIT 1', [$code])->fetch();
+        return $row ? (int) $row['is_sensitive'] === 1 : false;
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
+function att_status_label(string $status): string {
+    $labels = [
+        'present' => 'Present',
+        'absent' => 'Absent',
+        'late' => 'Late',
+        'left_early' => 'Left early',
+        'excused' => 'Excused',
+    ];
+    return $labels[$status] ?? ucfirst($status);
+}
+
+function att_reason_label(?string $code, ?string $detail, bool $canViewSensitive): string {
+    if (!$code) return '';
+    if (att_reason_is_sensitive($code) && !$canViewSensitive) return 'Confidential';
+    $label = '';
+    try {
+        $row = db_query('SELECT label FROM attendance_reasons WHERE code = ? LIMIT 1', [$code])->fetch();
+        $label = $row ? $row['label'] : $code;
+    } catch (Throwable $e) { $label = $code; }
+    if ($detail !== null && $detail !== '') return $label . ' — ' . $detail;
+    return $label;
+}

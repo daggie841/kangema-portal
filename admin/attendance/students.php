@@ -1,0 +1,337 @@
+<?php
+require_once __DIR__ . '/../../config/bootstrap.php';
+require_once __DIR__ . '/../../includes/attendance.php';
+require_once __DIR__ . '/../../includes/attendance_report.php';
+require_role(['teacher', 'academic_manager']);
+
+$pageTitle = 'Class Roster';
+$activeSidebar = 'attStudents';
+$uid = (int) current_user()['id'];
+
+$term = (int) ($_GET['term'] ?? $_POST['term'] ?? att_current_term()['term']);
+$year = (int) ($_GET['year'] ?? $_POST['year'] ?? att_current_term()['year']);
+$classes = att_classes_for_term($uid, $term, $year);
+$class = $_GET['class'] ?? $_POST['class'] ?? ($classes[0] ?? '');
+$errors = [];
+$ok = '';
+
+if ($class !== '') {
+    if (!att_can_manage_students($uid, $class, $term, $year)) {
+        flash_set('error', 'Only the class teacher or an administrator can manage this roster.');
+        redirect('/admin/attendance/index.php');
+    }
+}
+
+$action = $_POST['action'] ?? '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
+    $class = clean($_POST['class'] ?? $class);
+    $term = (int) ($_POST['term'] ?? $term);
+    $year = (int) ($_POST['year'] ?? $year);
+
+    if (!in_array($class, att_classes_for_term($uid, $term, $year), true)) {
+        $errors[] = 'Invalid class selected.';
+    } elseif (!att_can_manage_students($uid, $class, $term, $year)) {
+        $errors[] = 'Only the class teacher or an administrator can manage this roster.';
+    }
+
+    if (!$errors) {
+        try {
+            if ($action === 'add') {
+                $name = trim((string) $_POST['full_name']);
+                $admission = trim((string) $_POST['admission_no']) ?: null;
+                $upi = trim((string) $_POST['upi']) ?: null;
+                $gender = in_array($_POST['gender'] ?? '', ['male', 'female', 'other'], true) ? $_POST['gender'] : 'other';
+                $dob = (string) ($_POST['date_of_birth'] ?? '');
+                $enrolledOn = (string) ($_POST['enrolled_on'] ?? date('Y-m-d'));
+                if ($name === '') { $errors[] = 'Student name is required.'; }
+                else {
+                    $parse = att_parse_class($class);
+                    db_query(
+                        'INSERT INTO attendance_students (full_name, admission_no, upi, gender, date_of_birth, created_by) VALUES (?, ?, ?, ?, ?, ?)',
+                        [$name, $admission, $upi, $gender, $dob !== '' ? $dob : null, $uid]
+                    );
+                    $sid = (int) db()->lastInsertId();
+                    db_query(
+                        'INSERT INTO attendance_enrollments (student_id, class_label, form, stream, term, year, enrolled_on, status, created_by)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, "active", ?)',
+                        [$sid, $class, $parse['form'] ?: 0, $parse['stream'], $term, $year, $enrolledOn, $uid]
+                    );
+                    audit('create', 'attendance_student', $sid, 'Added ' . $name . ' to ' . $class . ' T' . $term . ' ' . $year);
+                    $ok = 'Student ' . $name . ' added to ' . $class . '.';
+                }
+            } elseif ($action === 'softdelete') {
+                $enrollId = (int) ($_POST['enrollment_id'] ?? 0);
+                $reason = trim((string) $_POST['leave_reason']);
+                $status = $_POST['remove_status'] ?? 'withdrawn';
+                if (!in_array($status, ['withdrawn', 'transferred', 'expelled'], true)) { $status = 'withdrawn'; }
+                if ($reason === '') { $errors[] = 'A reason is required when removing a student.'; }
+                else {
+                    $row = db_query('SELECT * FROM attendance_enrollments WHERE id = ?', [$enrollId])->fetch();
+                    if ($row && $row['class_label'] === $class && (int) $row['term'] === $term && (int) $row['year'] === $year) {
+                        db_query(
+                            'UPDATE attendance_enrollments SET status = ?, left_on = ?, leave_reason = ? WHERE id = ?',
+                            [$status, date('Y-m-d'), mb_substr($reason, 0, 200), $enrollId]
+                        );
+                        audit('update', 'attendance_enrollment', $enrollId, 'Removed ' . $row['student_id'] . ' from ' . $class . ' (' . $status . '): ' . $reason);
+                        $ok = 'Student removed from ' . $class . ' with status &quot;' . $status . '&quot;. History is preserved.';
+                    } else { $errors[] = 'Enrollment not found.'; }
+                }
+            } elseif ($action === 'restore') {
+                $enrollId = (int) ($_POST['enrollment_id'] ?? 0);
+                $row = db_query('SELECT * FROM attendance_enrollments WHERE id = ?', [$enrollId])->fetch();
+                if ($row && $row['class_label'] === $class && (int) $row['term'] === $term && (int) $row['year'] === $year) {
+                    db_query('UPDATE attendance_enrollments SET status = "active", left_on = NULL, leave_reason = NULL WHERE id = ?', [$enrollId]);
+                    audit('update', 'attendance_enrollment', $enrollId, 'Restored student ' . $row['student_id'] . ' to ' . $class);
+                    $ok = 'Student restored to the active register.';
+                } else { $errors[] = 'Enrollment not found.'; }
+            } elseif ($action === 'transfer') {
+                $enrollId = (int) ($_POST['enrollment_id'] ?? 0);
+                $targetClass = clean($_POST['target_class'] ?? '');
+                if ($targetClass === '') $targetClass = clean($_POST['target_class_custom'] ?? '');
+                $targetTerm = (int) ($_POST['target_term'] ?? $term);
+                $targetYear = (int) ($_POST['target_year'] ?? $year);
+                $targetDate = (string) ($_POST['target_date'] ?? date('Y-m-d'));
+                if ($targetClass === '') { $errors[] = 'A target class is required.'; }
+                else {
+                    $row = db_query('SELECT e.*, s.full_name FROM attendance_enrollments e JOIN attendance_students s ON s.id = e.student_id WHERE e.id = ?', [$enrollId])->fetch();
+                    if ($row) {
+                        $targetParse = att_parse_class($targetClass);
+                        if (att_enrollment((int) $row['student_id'], $targetClass, $targetTerm, $targetYear)) {
+                            $errors[] = 'That student already has an enrollment dated ' . $targetTerm . '/' . $targetYear . ' in ' . $targetClass . '.';
+                        } else {
+                            db_query(
+                                'INSERT INTO attendance_enrollments (student_id, class_label, form, stream, term, year, enrolled_on, status, created_by)
+                                 VALUES (?, ?, ?, ?, ?, ?, ?, "active", ?)',
+                                [(int) $row['student_id'], $targetClass, $targetParse['form'] ?: 0, $targetParse['stream'], $targetTerm, $targetYear, $targetDate, $uid]
+                            );
+                            db_query('UPDATE attendance_enrollments SET status = "transferred", left_on = ?, leave_reason = ? WHERE id = ?', [date('Y-m-d'), 'Moved to ' . $targetClass . ' T' . $targetTerm . ' ' . $targetYear, $enrollId]);
+                            $newEnrollId = (int) db()->lastInsertId();
+                            audit('create', 'attendance_enrollment', $newEnrollId, 'Moved ' . $row['full_name'] . ' to ' . $targetClass . ' T' . $targetTerm . ' ' . $targetYear);
+                            $ok = $row['full_name'] . ' moved to ' . $targetClass . '. Old term history is untouched.';
+                        }
+                    } else { $errors[] = 'Enrollment not found.'; }
+                }
+            } elseif ($action === 'promote') {
+                $targetForm = (int) ($_POST['target_form'] ?? 0);
+                $targetStream = trim((string) ($_POST['target_stream'] ?? '')) ?: null;
+                $targetTerm = (int) ($_POST['target_term'] ?? $term + 1);
+                $targetYear = (int) ($_POST['target_year'] ?? $year);
+                $targetDate = (string) ($_POST['target_date'] ?? date('Y-m-d'));
+                if ($targetYear < $year) { $targetYear = $year; }
+                if ($targetTerm > 3) { $targetYear++; $targetTerm = 1; }
+                $targetClass = att_class_label($targetForm, $targetStream);
+                $students = att_active_enrollments($class, $term, $year);
+                $moved = 0;
+                foreach ($students as $s) {
+                    if (att_enrollment((int) $s['student_id'], $targetClass, $targetTerm, $targetYear)) continue;
+                    db_query(
+                        'INSERT INTO attendance_enrollments (student_id, class_label, form, stream, term, year, enrolled_on, status, created_by)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, "active", ?)',
+                        [(int) $s['student_id'], $targetClass, $targetForm, $targetStream, $targetTerm, $targetYear, $targetDate, $uid]
+                    );
+                    $moved++;
+                }
+                audit('create', 'attendance_enrollment', $targetForm, 'Bulk promotion of ' . $class . ': ' . $moved . ' students to ' . $targetClass . ' T' . $targetTerm . ' ' . $targetYear);
+                $ok = 'Bulk promotion complete: ' . $moved . ' student(s) advanced to ' . $targetClass . ' (Term ' . $targetTerm . ' ' . $targetYear . ').';
+            } elseif ($action === 'csv') {
+                $moved = att_import_csv($class, $term, $year, $uid);
+                if (is_array($moved)) { $errors = $moved; } else { $ok = 'Roster import complete: ' . $moved . ' student(s) added.'; }
+            }
+        } catch (Throwable $e) {
+            khs_log('attendance', 'Roster action failed: ' . $e->getMessage());
+            $errors[] = 'Could not complete that action. The error has been logged.';
+        }
+    }
+}
+
+$active = [];
+$removed = [];
+$allEnrollments = [];
+if ($class !== '') {
+    $active = att_active_enrollments($class, $term, $year);
+    try {
+        $removed = db_query(
+            'SELECT e.*, s.full_name, s.admission_no FROM attendance_enrollments e JOIN attendance_students s ON s.id = e.student_id
+             WHERE e.class_label = ? AND e.term = ? AND e.year = ? AND (e.status <> "active" OR e.left_on IS NOT NULL)
+             ORDER BY e.left_on DESC',
+            [$class, $term, $year]
+        )->fetchAll();
+        $parse = att_parse_class($class);
+        $nextForm = $parse['form'] > 0 ? min(4, $parse['form'] + 1) : 1;
+        $allEnrollments = db_query(
+            'SELECT e.*, s.full_name FROM attendance_enrollments e JOIN attendance_students s ON s.id = e.student_id
+             WHERE e.student_id IN (SELECT student_id FROM attendance_enrollments WHERE class_label = ? AND term = ? AND year = ?)
+             ORDER BY s.full_name, e.year DESC, e.term DESC',
+            [$class, $term, $year]
+        )->fetchAll();
+    } catch (Throwable $e) {
+        khs_log('attendance', 'Roster load failed: ' . $e->getMessage());
+    }
+}
+
+require __DIR__ . '/../../includes/admin_header.php';
+?>
+<div class="panel">
+  <div class="panel-head">
+    <h3>Class Roster — <?= e($class === '' ? 'No class' : $class) ?> (Term <?= $term ?> <?= $year ?>)</h3>
+  </div>
+
+  <form method="get" class="form-row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;">
+    <div class="form-group" style="margin:0;">
+      <label for="att-class">Class</label>
+      <select id="att-class" name="class" style="min-width:160px;">
+        <?php foreach ($classes as $c): ?>
+          <option value="<?= e($c) ?>" <?= $c === $class ? 'selected' : '' ?>><?= e($c) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label for="att-term">Term</label>
+      <select id="att-term" name="term"><?php foreach ([1, 2, 3] as $t): ?><option value="<?= $t ?>" <?= $t === $term ? 'selected' : '' ?>>Term <?= $t ?></option><?php endforeach; ?></select>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label for="att-year">Year</label>
+      <select id="att-year" name="year"><?php for ($y = (int) date('Y'); $y >= (int) date('Y') - 4; $y--): ?><option value="<?= $y ?>" <?= $y === $year ? 'selected' : '' ?>><?= $y ?></option><?php endfor; ?></select>
+    </div>
+    <button type="submit" class="btn btn-ghost btn-sm">View</button>
+  </form>
+</div>
+
+<?php if ($class === ''): ?>
+  <div class="panel"><p class="form-note" style="margin:0;">No class selected.</p></div>
+<?php else: ?>
+  <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
+  <?php if ($ok !== ''): ?><div class="alert show"><?= $ok ?></div><?php endif; ?>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Add Student</h3></div>
+    <form method="post" class="form-row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;">
+      <?= csrf_field() ?>
+      <input type="hidden" name="action" value="add">
+      <input type="hidden" name="class" value="<?= e($class) ?>">
+      <input type="hidden" name="term" value="<?= $term ?>">
+      <input type="hidden" name="year" value="<?= $year ?>">
+      <div class="form-group" style="margin:0;"><label for="s-name">Full name</label><input id="s-name" name="full_name" type="text" maxlength="120" required></div>
+      <div class="form-group" style="margin:0;"><label for="s-adm">Admission no</label><input id="s-adm" name="admission_no" maxlength="40"></div>
+      <div class="form-group" style="margin:0;"><label for="s-upi">UPI</label><input id="s-upi" name="upi" maxlength="40"></div>
+      <div class="form-group" style="margin:0;"><label for="s-gender">Gender</label><select id="s-gender" name="gender"><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></div>
+      <div class="form-group" style="margin:0;"><label for="s-dob">D.O.B</label><input id="s-dob" name="date_of_birth" type="date"></div>
+      <div class="form-group" style="margin:0;"><label for="s-enroll">Enrolled on</label><input id="s-enroll" name="enrolled_on" type="date" value="<?= e(date('Y-m-d')) ?>"></div>
+      <button type="submit" class="btn btn-primary btn-sm">Add</button>
+    </form>
+
+    <details style="margin-top:14px;">
+      <summary class="card-link" style="cursor:pointer;">Import a full roster from CSV (or spreadsheet)</summary>
+      <form method="post" enctype="multipart/form-data" class="form-row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;margin-top:10px;">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="csv">
+        <input type="hidden" name="class" value="<?= e($class) ?>">
+        <input type="hidden" name="term" value="<?= $term ?>">
+        <input type="hidden" name="year" value="<?= $year ?>">
+        <div class="form-group" style="margin:0;">
+          <label for="s-csv">CSV file (columns: name, admission_no, upi, gender, dob, enrolled_on)</label>
+          <input id="s-csv" type="file" name="roster_csv" accept=".csv,text/csv">
+        </div>
+        <button type="submit" class="btn btn-ghost btn-sm">Import</button>
+      </form>
+    </details>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h3>Active Register (<?= count($active) ?>)</h3>
+      <a href="<?= url('/admin/attendance/index.php') ?>?class=<?= e($class) ?>&term=<?= $term ?>&year=<?= $year ?>" class="card-link">Open register</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table keep-table">
+        <thead><tr><th>#</th><th>Student</th><th>Adm no</th><th>UPI</th><th>Actions</th></tr></thead>
+        <tbody>
+        <?php foreach ($active as $i => $s): ?>
+          <tr>
+            <td data-label="#"><?= $i + 1 ?></td>
+            <td data-label="Student"><?= e($s['full_name']) ?></td>
+            <td data-label="Adm no"><?= e($s['admission_no'] ?? '—') ?></td>
+            <td data-label="UPI"><?= e($s['upi'] ?? '—') ?></td>
+            <td data-label="Actions">
+              <div class="row-actions">
+                <form method="post" action="<?= url('/admin/attendance/students.php') ?>" onsubmit="return confirm('Remove this student from the active register? History is kept.');">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="action" value="softdelete">
+                  <input type="hidden" name="class" value="<?= e($class) ?>"><input type="hidden" name="term" value="<?= $term ?>"><input type="hidden" name="year" value="<?= $year ?>">
+                  <input type="hidden" name="enrollment_id" value="<?= (int) $s['id'] ?>">
+                  <select name="remove_status" required>
+                    <option value="withdrawn">Withdrawn</option>
+                    <option value="transferred">Transferred</option>
+                    <option value="expelled">Expelled</option>
+                  </select>
+                  <input type="text" name="leave_reason" placeholder="Reason (required)" required maxlength="200">
+                  <button type="submit" class="card-link" style="background:none;border:none;padding:0;cursor:pointer;color:var(--color-danger);">Remove</button>
+                </form>
+                <form method="post" action="<?= url('/admin/attendance/students.php') ?>">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="action" value="transfer">
+                  <input type="hidden" name="class" value="<?= e($class) ?>"><input type="hidden" name="term" value="<?= $term ?>"><input type="hidden" name="year" value="<?= $year ?>">
+                  <input type="hidden" name="enrollment_id" value="<?= (int) $s['id'] ?>">
+                  <select name="target_class" required><?php foreach (att_classes_for_term($uid, $term, $year) as $c): if ($c === $class) continue; ?><option value="<?= e($c) ?>"><?= e($c) ?></option><?php endforeach; ?><option value="">Custom…</option></select>
+                  <input type="text" name="target_class_custom" placeholder="Custom class" maxlength="80" value="">
+                  <button type="submit" class="card-link" style="background:none;border:none;padding:0;cursor:pointer;">Move</button>
+                </form>
+                <details>
+                  <summary class="card-link" style="cursor:pointer;">History</summary>
+                  <div class="form-note" style="margin-top:6px;">
+                    <?php foreach ($allEnrollments as $row): if ((int) $row['student_id'] !== (int) $s['student_id']) continue; ?>
+                      • <?= e($row['class_label']) ?> — Term <?= (int) $row['term'] ?> <?= (int) $row['year'] ?> (<?= e($row['status']) ?>)<br>
+                    <?php endforeach; ?>
+                  </div>
+                </details>
+              </div>
+            </td>
+          </tr>
+        <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Bulk Promotion (whole class)</h3></div>
+    <form method="post" class="form-row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;"
+          onsubmit="return confirm('Advance all active students to the next class? This creates a new enrollment for everyone — no history is overwritten.');">
+      <?= csrf_field() ?>
+      <input type="hidden" name="action" value="promote">
+      <input type="hidden" name="class" value="<?= e($class) ?>"><input type="hidden" name="term" value="<?= $term ?>"><input type="hidden" name="year" value="<?= $year ?>">
+      <div class="form-group" style="margin:0;"><label for="p-form">To form</label><select id="p-form" name="target_form"><?php foreach (att_forms() as $f => $lbl): ?><option value="<?= $f ?>" <?= $f === $nextForm ? 'selected' : '' ?>><?= $lbl ?></option><?php endforeach; ?></select></div>
+      <div class="form-group" style="margin:0;"><label for="p-stream">Stream</label><select id="p-stream" name="target_stream"><option value="">(none)</option><option value="East">East</option><option value="West">West</option></select></div>
+      <div class="form-group" style="margin:0;"><label for="p-term">To term</label><select id="p-term" name="target_term"><?php foreach ([1, 2, 3] as $t): ?><option value="<?= $t ?>" <?= $t === $term ? 'selected' : '' ?>>Term <?= $t ?></option><?php endforeach; ?></select></div>
+      <div class="form-group" style="margin:0;"><label for="p-year">To year</label><select id="p-year" name="target_year"><?php for ($y = (int) date('Y'); $y >= (int) date('Y') - 4; $y--): ?><option value="<?= $y ?>" <?= $y === $year ? 'selected' : '' ?>><?= $y ?></option><?php endfor; ?></select></div>
+      <div class="form-group" style="margin:0;"><label for="p-date">Effective date</label><input id="p-date" name="target_date" type="date" value="<?= e(date('Y-m-d')) ?>"></div>
+      <button type="submit" class="btn btn-primary btn-sm">Promote class</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Removed from Register (<?= count($removed) ?>)</h3></div>
+    <?php if ($removed): ?>
+      <div class="table-wrap">
+        <table class="data-table keep-table">
+          <thead><tr><th>Student</th><th>Status</th><th>Left on</th><th>Reason</th><th></th></tr></thead>
+          <tbody>
+          <?php foreach ($removed as $s): ?>
+            <tr>
+              <td data-label="Student"><?= e($s['full_name']) ?></td>
+              <td data-label="Status"><span class="badge badge-neutral"><?= e($s['status']) ?></span></td>
+              <td data-label="Left on"><?= $s['left_on'] ? e(format_date($s['left_on'])) : '—' ?></td>
+              <td data-label="Reason"><?= e($s['leave_reason'] ?? '—') ?></td>
+              <td data-label="Actions"><form method="post" action="<?= url('/admin/attendance/students.php') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="restore"><input type="hidden" name="class" value="<?= e($class) ?>"><input type="hidden" name="term" value="<?= $term ?>"><input type="hidden" name="year" value="<?= $year ?>"><input type="hidden" name="enrollment_id" value="<?= (int) $s['id'] ?>"><button type="submit" class="card-link" style="background:none;border:none;padding:0;cursor:pointer;">Restore</button></form></td>
+            </tr>
+          <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    <?php else: ?>
+      <p class="form-note" style="margin:0;">No students have been removed this term.</p>
+    <?php endif; ?>
+  </div>
+<?php endif; ?>
+<?php require __DIR__ . '/../../includes/admin_footer.php'; ?>

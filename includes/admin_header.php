@@ -37,6 +37,16 @@ $ADMIN_NAV = [
         ['key' => 'teacherLessonPlans', 'url' => '/admin/teacher/lesson_plans.php', 'label' => 'Lesson Plans', 'roles' => ['teacher']],
         ['key' => 'teacherLessonAdd', 'url' => '/admin/teacher/lesson_plan_add.php', 'label' => 'New Lesson Plan', 'roles' => ['teacher']],
     ]],
+    ['label' => 'Attendance', 'icon' => '📋', 'items' => [
+        ['key' => 'attMark', 'url' => '/admin/attendance/index.php', 'label' => 'Mark Register', 'roles' => ['teacher', 'academic_manager']],
+        ['key' => 'attWeekly', 'url' => '/admin/attendance/weekly.php', 'label' => 'Weekly Grid', 'roles' => ['teacher', 'academic_manager']],
+        ['key' => 'attStudents', 'url' => '/admin/attendance/students.php', 'label' => 'Class Roster', 'roles' => ['teacher', 'academic_manager']],
+        ['key' => 'attDelegations', 'url' => '/admin/attendance/delegations.php', 'label' => 'Delegations', 'roles' => ['teacher', 'academic_manager']],
+        ['key' => 'attReport', 'url' => '/admin/attendance/report.php', 'label' => 'Term Report', 'roles' => ['teacher', 'academic_manager']],
+        ['key' => 'attOverview', 'url' => '/admin/attendance/overview.php', 'label' => 'Overview', 'roles' => ['academic_manager']],
+        ['key' => 'attReasons', 'url' => '/admin/attendance/reasons.php', 'label' => 'Reason Codes', 'roles' => ['academic_manager']],
+        ['key' => 'attCalendar', 'url' => '/admin/attendance/calendar.php', 'label' => 'School Calendar', 'roles' => ['academic_manager']],
+    ]],
     ['label' => 'Website Content', 'icon' => '📝', 'items' => [
         ['key' => 'leadership', 'url' => '/admin/leadership/list.php', 'label' => 'History &amp; Leadership', 'roles' => ['content_manager', 'editor']],
         ['key' => 'blogs', 'url' => '/admin/blogs/list.php', 'label' => 'Blog', 'roles' => ['content_manager', 'editor']],
