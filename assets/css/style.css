@@ -609,8 +609,8 @@ table.data-table { width: 100%; border-collapse: collapse; min-width: 560px; }
 .alert-warning { background: var(--color-warning-tint); color: var(--color-warning); border: 1px solid var(--color-warning); }
 .alert { transition: opacity .6s ease, transform .6s ease, margin .6s ease, padding .6s ease; }
 .alert.alert-hide { opacity: 0; transform: translateY(-8px); margin-bottom: 0; padding-top: 0; padding-bottom: 0; border-width: 0; pointer-events: none; }
-.alerts-top { margin-bottom: 14px; }
-.alerts-top .alert:last-child { margin-bottom: 0; }
+.alerts-top { position: fixed; top: 14px; right: 14px; z-index: 1200; width: 340px; max-width: calc(100vw - 28px); display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.alerts-top .alert { margin-bottom: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14); pointer-events: auto; }
 .form-stack { display: flex; flex-direction: column; gap: 10px; max-width: 380px; align-items: stretch; }
 .form-stack .form-group { margin: 0; }
 .form-stack label, .form-stack .field-label { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted); margin-bottom: 3px; font-weight: 700; }

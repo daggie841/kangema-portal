@@ -109,8 +109,8 @@ track_page_view(basename($_SERVER['SCRIPT_NAME'] ?? 'index.php'), trim($_SERVER[
   </div>
 </header>
 <main id="main">
+<div class="alerts-top">
 <?php foreach (flash_all() as $flash): ?>
-  <div class="container" style="padding-top:20px;">
     <?= khs_alert($flash['type'], $flash['message']) ?>
-  </div>
-<?php endforeach; ?>
+  <?php endforeach; ?>
+</div>
