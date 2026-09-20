@@ -140,6 +140,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'registe
         flash_set('success', 'Register for ' . $class . ' on ' . format_date($date) . ' saved' . ($isBackfilled ? ' (late entry)' : '') . '.');
         redirect('/admin/attendance/index.php?class=' . urlencode($class) . '&term=' . $term . '&year=' . $year . '&date=' . $date);
     }
+    foreach ($errors as $er) {
+        flash_set('error', $er);
+    }
+}
+
+$locked = $register && $register['status'] === 'locked';
+if ($locked && att_can_edit_locked($uid, $class, $term, $year)) {
+    flash_set('warning', 'This register is already submitted. Your edits will be recorded with your name, the time and the reason you provide.');
+}
+if ($class !== '' && $day['is_school_day'] && $date < date('Y-m-d') && !$register) {
+    flash_set('warning', 'This is a past date with no submitted register — filling it now will be flagged as a late entry.');
 }
 
 require __DIR__ . '/../../includes/admin_header.php';
@@ -186,10 +197,6 @@ require __DIR__ . '/../../includes/admin_header.php';
   </form>
 </div>
 
-<?php foreach ($errors as $err): ?>
-  <?= khs_alert('error', $err) ?>
-<?php endforeach; ?>
-
 <?php if ($class === ''): ?>
   <div class="panel"><p class="form-note" style="margin:0;">No classes are assigned to you for this term, and no register access has been granted yet. Contact the school administrator or the class teacher.</p></div>
 <?php elseif ($register && $register['status'] === 'locked' && !att_can_edit_locked($uid, $class, $term, $year)): ?>
@@ -218,17 +225,6 @@ require __DIR__ . '/../../includes/admin_header.php';
 <?php else: ?>
   <?php $locked = $register && $register['status'] === 'locked'; ?>
   <div class="panel">
-    <?php if ($locked): ?>
-      <div class="alert show" style="background:var(--color-warning-tint);">
-        This register is already submitted. Your edits will be recorded with your name, the time and the reason you provide.
-      </div>
-    <?php endif; ?>
-    <?php if ($date < date('Y-m-d') && !$register): ?>
-      <div class="alert show">
-        This is a past date with no submitted register — filling it now will be flagged as a <strong>late entry</strong>.
-      </div>
-    <?php endif; ?>
-
     <form method="post" id="att-register-form" action="<?= url('/admin/attendance/index.php') ?>">
       <?= csrf_field() ?>
       <input type="hidden" name="form" value="register">
