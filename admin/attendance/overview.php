@@ -60,16 +60,16 @@ require __DIR__ . '/../../includes/admin_header.php';
 ?>
 <div class="panel">
   <div class="panel-head"><h3>Attendance Overview — Term <?= $term ?> <?= $year ?></h3></div>
-  <form method="get" class="form-row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;">
-    <div class="form-group" style="margin:0;">
-      <label for="att-term">Term</label>
-      <select id="att-term" name="term"><?php foreach ([1, 2, 3] as $t): ?><option value="<?= $t ?>" <?= $t === $term ? 'selected' : '' ?>>Term <?= $t ?></option><?php endforeach; ?></select>
+  <form method="get" class="filter-bar" style="display:flex;align-items:flex-end;gap:8px;flex-wrap:nowrap;">
+    <div class="form-group" style="margin:0;flex:0 1 auto;min-width:0;">
+      <label for="att-term" style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-muted);margin-bottom:3px;font-weight:700;">Term</label>
+      <select id="att-term" name="term" style="min-width:58px;font-size:0.85rem;padding:5px 9px;font-weight:600;"><?php foreach ([1, 2, 3] as $t): ?><option value="<?= $t ?>" <?= $t === $term ? 'selected' : '' ?>>T<?= $t ?></option><?php endforeach; ?></select>
     </div>
-    <div class="form-group" style="margin:0;">
-      <label for="att-year">Year</label>
-      <select id="att-year" name="year"><?php for ($y = (int) date('Y'); $y >= (int) date('Y') - 4; $y--): ?><option value="<?= $y ?>" <?= $y === $year ? 'selected' : '' ?>><?= $y ?></option><?php endfor; ?></select>
+    <div class="form-group" style="margin:0;flex:0 1 auto;min-width:0;">
+      <label for="att-year" style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-muted);margin-bottom:3px;font-weight:700;">Year</label>
+      <select id="att-year" name="year" style="min-width:70px;font-size:0.85rem;padding:5px 9px;font-weight:600;"><?php for ($y = (int) date('Y'); $y >= (int) date('Y') - 4; $y--): ?><option value="<?= $y ?>" <?= $y === $year ? 'selected' : '' ?>><?= $y ?></option><?php endfor; ?></select>
     </div>
-    <button type="submit" class="btn btn-ghost btn-sm">View</button>
+    <button type="submit" class="btn btn-ghost btn-sm" style="margin-bottom:1px;flex:0 0 auto;">View</button>
   </form>
 </div>
 

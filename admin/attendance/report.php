@@ -68,22 +68,22 @@ require __DIR__ . '/../../includes/admin_header.php';
     </div>
   </div>
 
-  <form method="get" class="form-row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;">
-    <div class="form-group" style="margin:0;">
-      <label for="att-class">Class</label>
-      <select id="att-class" name="class" style="min-width:160px;"><?php foreach ($classes as $c): ?><option value="<?= e($c) ?>" <?= $c === $class ? 'selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?></select>
+  <form method="get" class="filter-bar" style="display:flex;align-items:flex-end;gap:8px;flex-wrap:nowrap;">
+    <div class="form-group" style="margin:0;flex:0 1 auto;min-width:0;">
+      <label for="att-class" style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-muted);margin-bottom:3px;font-weight:700;">Class</label>
+      <select id="att-class" name="class" style="min-width:150px;font-size:0.85rem;padding:5px 9px;font-weight:600;"><?php foreach ($classes as $c): ?><option value="<?= e($c) ?>" <?= $c === $class ? 'selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?></select>
     </div>
-    <div class="form-group" style="margin:0;">
-      <label for="att-term">Term</label>
-      <select id="att-term" name="term"><?php foreach ([1, 2, 3] as $t): ?><option value="<?= $t ?>" <?= $t === $term ? 'selected' : '' ?>>Term <?= $t ?></option><?php endforeach; ?></select>
+    <div class="form-group" style="margin:0;flex:0 1 auto;min-width:0;">
+      <label for="att-term" style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-muted);margin-bottom:3px;font-weight:700;">Term</label>
+      <select id="att-term" name="term" style="min-width:58px;font-size:0.85rem;padding:5px 9px;font-weight:600;"><?php foreach ([1, 2, 3] as $t): ?><option value="<?= $t ?>" <?= $t === $term ? 'selected' : '' ?>>T<?= $t ?></option><?php endforeach; ?></select>
     </div>
-    <div class="form-group" style="margin:0;">
-      <label for="att-year">Year</label>
-      <select id="att-year" name="year"><?php for ($y = (int) date('Y'); $y >= (int) date('Y') - 4; $y--): ?><option value="<?= $y ?>" <?= $y === $year ? 'selected' : '' ?>><?= $y ?></option><?php endfor; ?></select>
+    <div class="form-group" style="margin:0;flex:0 1 auto;min-width:0;">
+      <label for="att-year" style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-muted);margin-bottom:3px;font-weight:700;">Year</label>
+      <select id="att-year" name="year" style="min-width:70px;font-size:0.85rem;padding:5px 9px;font-weight:600;"><?php for ($y = (int) date('Y'); $y >= (int) date('Y') - 4; $y--): ?><option value="<?= $y ?>" <?= $y === $year ? 'selected' : '' ?>><?= $y ?></option><?php endfor; ?></select>
     </div>
-    <div class="form-group" style="margin:0;"><label for="att-from">From</label><input id="att-from" name="from" type="date" value="<?= e($from) ?>"></div>
-    <div class="form-group" style="margin:0;"><label for="att-to">To</label><input id="att-to" name="to" type="date" value="<?= e($to) ?>"></div>
-    <button type="submit" class="btn btn-ghost btn-sm">Run</button>
+    <div class="form-group" style="margin:0;flex:0 1 auto;min-width:0;"><label for="att-from" style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-muted);margin-bottom:3px;font-weight:700;">From</label><input id="att-from" name="from" type="date" value="<?= e($from) ?>" style="font-size:0.85rem;padding:5px 9px;font-weight:600;"></div>
+    <div class="form-group" style="margin:0;flex:0 1 auto;min-width:0;"><label for="att-to" style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-muted);margin-bottom:3px;font-weight:700;">To</label><input id="att-to" name="to" type="date" value="<?= e($to) ?>" style="font-size:0.85rem;padding:5px 9px;font-weight:600;"></div>
+    <button type="submit" class="btn btn-ghost btn-sm" style="margin-bottom:1px;flex:0 0 auto;">Run</button>
   </form>
 </div>
 
