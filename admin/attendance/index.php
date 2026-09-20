@@ -153,36 +153,36 @@ require __DIR__ . '/../../includes/admin_header.php';
     </div>
   </div>
 
-  <form method="get" class="form-row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;">
-    <div class="form-group" style="margin:0;">
+  <form method="get" class="filter-bar">
+    <div class="form-group">
       <label for="att-class">Class</label>
-      <select id="att-class" name="class" style="min-width:160px;">
+      <select id="att-class" name="class" style="min-width:150px;">
         <?php foreach ($classes as $c): ?>
           <option value="<?= e($c) ?>" <?= $c === $class ? 'selected' : '' ?>><?= e($c) ?></option>
         <?php endforeach; ?>
       </select>
     </div>
-    <div class="form-group" style="margin:0;">
+    <div class="form-group">
       <label for="att-term">Term</label>
-      <select id="att-term" name="term">
+      <select id="att-term" name="term" style="min-width:72px;">
         <?php foreach ([1, 2, 3] as $t): ?>
-          <option value="<?= $t ?>" <?= $t === $term ? 'selected' : '' ?>>Term <?= $t ?></option>
+          <option value="<?= $t ?>" <?= $t === $term ? 'selected' : '' ?>>T<?= $t ?></option>
         <?php endforeach; ?>
       </select>
     </div>
-    <div class="form-group" style="margin:0;">
+    <div class="form-group">
       <label for="att-year">Year</label>
-      <select id="att-year" name="year">
+      <select id="att-year" name="year" style="min-width:76px;">
         <?php for ($y = (int) date('Y'); $y >= (int) date('Y') - 4; $y--): ?>
           <option value="<?= $y ?>" <?= $y === $year ? 'selected' : '' ?>><?= $y ?></option>
         <?php endfor; ?>
       </select>
     </div>
-    <div class="form-group" style="margin:0;">
+    <div class="form-group">
       <label for="att-date">Date</label>
       <input id="att-date" name="date" type="date" value="<?= e($date) ?>">
     </div>
-    <button type="submit" class="btn btn-ghost btn-sm">Open</button>
+    <button type="submit" class="btn btn-ghost btn-sm" style="margin-bottom:1px;">Open</button>
   </form>
 </div>
 
