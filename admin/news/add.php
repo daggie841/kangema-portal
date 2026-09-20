@@ -68,7 +68,7 @@ require __DIR__ . '/../../includes/admin_header.php';
 ?>
 <div class="panel">
   <div class="panel-head"><h3>Add News Article</h3><a href="<?= url('/admin/news/list.php') ?>" class="card-link">&larr; Back to list</a></div>
-  <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
+  <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
   <form method="post" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <div class="form-group"><label for="title">Title</label><input id="title" name="title" type="text" maxlength="120" required value="<?= e($_POST['title'] ?? '') ?>"></div>

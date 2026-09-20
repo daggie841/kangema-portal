@@ -55,7 +55,7 @@ require __DIR__ . '/../../includes/admin_header.php';
 ?>
 <div class="panel">
   <div class="panel-head"><h3>Absence Reason Codes</h3></div>
-  <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
+  <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
   <?php if ($ok !== ''): ?><div class="alert show"><?= $ok ?></div><?php endif; ?>
 
   <div class="panel-head" style="border-bottom:1px solid var(--color-border);padding-bottom:10px;"><h3>Add / Edit a code</h3></div>

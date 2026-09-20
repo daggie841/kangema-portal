@@ -187,7 +187,7 @@ require __DIR__ . '/../../includes/admin_header.php';
 </div>
 
 <?php foreach ($errors as $err): ?>
-  <div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div>
+  <?= khs_alert('error', $err) ?>
 <?php endforeach; ?>
 
 <?php if ($class === ''): ?>

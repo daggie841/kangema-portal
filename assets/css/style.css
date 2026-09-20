@@ -604,9 +604,20 @@ table.data-table { width: 100%; border-collapse: collapse; min-width: 560px; }
 .form-note { font-size: 0.8rem; color: var(--color-text-muted); margin-top: 14px; }
 .alert { padding: 10px 12px; border-radius: var(--radius-sm); font-size: 0.9rem; margin-bottom: 12px; display: none; }
 .alert.show { display: block; }
-.alert-success { background: var(--color-success-tint); color: var(--color-success); border: 1px solid var(--color-success); }
+.alert-success, .alert.show { background: var(--color-success-tint); color: var(--color-success); border: 1px solid var(--color-success); }
+.alert-error { background: var(--color-danger-tint); color: var(--color-danger); border: 1px solid var(--color-danger); }
+.alert-warning { background: var(--color-warning-tint); color: var(--color-warning); border: 1px solid var(--color-warning); }
 .alert { transition: opacity .6s ease, transform .6s ease, margin .6s ease, padding .6s ease; }
 .alert.alert-hide { opacity: 0; transform: translateY(-8px); margin-bottom: 0; padding-top: 0; padding-bottom: 0; border-width: 0; pointer-events: none; }
+.alerts-top { margin-bottom: 14px; }
+.alerts-top .alert:last-child { margin-bottom: 0; }
+.form-stack { display: flex; flex-direction: column; gap: 10px; max-width: 380px; align-items: stretch; }
+.form-stack .form-group { margin: 0; }
+.form-stack label, .form-stack .field-label { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted); margin-bottom: 3px; font-weight: 700; }
+.form-stack select, .form-stack input[type="text"], .form-stack input:not([type]) { font-size: 0.9rem; padding: 7px 10px; font-weight: 600; width: 100%; }
+.form-stack .char-counter { align-self: flex-end; }
+.form-stack-check { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
+.form-stack .btn { justify-content: center; }
 
 /* =================== MAP / LOCATION =================== */
 .map-frame { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); height: 380px; }

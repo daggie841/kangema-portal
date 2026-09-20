@@ -39,7 +39,7 @@ require __DIR__ . '/../../includes/admin_header.php';
 ?>
 <div class="panel">
   <div class="panel-head"><h3>Add Facility</h3><a href="<?= url('/admin/facilities/list.php') ?>" class="card-link">&larr; Back to list</a></div>
-  <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
+  <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
   <form method="post" enctype="multipart/form-data" style="max-width:560px;">
     <?= csrf_field() ?>
     <div class="form-group"><label for="name">Facility Name</label><input id="name" name="name" type="text" maxlength="80" required></div>

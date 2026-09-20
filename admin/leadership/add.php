@@ -37,7 +37,7 @@ require __DIR__ . '/../../includes/admin_header.php';
 ?>
 <div class="panel">
   <div class="panel-head"><h3>Add Leadership Profile</h3><a href="<?= url('/admin/leadership/list.php') ?>" class="card-link">&larr; Back to list</a></div>
-  <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
+  <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
   <form method="post" enctype="multipart/form-data" style="max-width:560px;">
     <?= csrf_field() ?>
     <div class="form-row">

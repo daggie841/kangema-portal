@@ -171,6 +171,21 @@ function flash_all(): array {
     return $flashes;
 }
 
+// ---------------- Reusable alert messages ----------------
+function khs_alert(string $type, string $message): string {
+    $type = strtolower($type);
+    if (!in_array($type, ['success', 'error', 'warning', 'info', 'neutral'], true)) $type = 'info';
+    return '<div class="alert show alert-' . $type . '" role="status">' . e($message) . '</div>' . PHP_EOL;
+}
+
+function khs_alerts(array $errors = [], string $ok = '', array $warnings = []): string {
+    $out = '';
+    foreach ($warnings as $w) $out .= khs_alert('warning', $w);
+    foreach ($errors as $er) $out .= khs_alert('error', $er);
+    if ($ok !== '') $out .= khs_alert('success', $ok);
+    return $out;
+}
+
 // ---------------- Misc ----------------
 function slugify(string $text): string {
     $text = strtolower(trim($text));

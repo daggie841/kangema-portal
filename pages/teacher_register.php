@@ -100,7 +100,7 @@ require __DIR__ . '/../includes/header.php';
         <?php else: ?>
           <form class="form-panel" method="post" action="<?= url('/pages/teacher_register.php') ?>">
             <?= csrf_field() ?>
-            <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
+            <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
             <div class="form-row">
               <div class="form-group"><label for="t-name">Full Name</label><input id="t-name" name="full_name" type="text" maxlength="100" required value="<?= e($values['full_name']) ?>"></div>
               <div class="form-group"><label for="t-username">Username</label><input id="t-username" name="username" type="text" maxlength="60" required value="<?= e($values['username']) ?>" placeholder="e.g. j.mwangi"></div>

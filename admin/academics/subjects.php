@@ -97,7 +97,7 @@ require __DIR__ . '/../../includes/admin_header.php';
 ?>
 <div class="panel">
   <div class="panel-head"><h3>Best-Performing Subjects</h3></div>
-  <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
+  <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
   <form method="get" style="margin-bottom:18px;max-width:260px;">
     <div class="form-group">
       <label for="year">Viewing Year</label>

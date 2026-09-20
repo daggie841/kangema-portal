@@ -72,7 +72,7 @@ require __DIR__ . '/../../includes/admin_header.php';
 ?>
 <div class="panel">
   <div class="panel-head"><h3>Add Fee Entry</h3><a href="<?= url('/admin/finance/index.php') ?>" class="card-link">&larr; Back to finance</a></div>
-  <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
+  <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
   <form method="post" enctype="multipart/form-data" style="max-width:520px;">
     <?= csrf_field() ?>
     <div class="form-row">

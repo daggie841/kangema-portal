@@ -97,7 +97,7 @@ require __DIR__ . '/../../includes/admin_header.php';
     <div><?= wf_badge($assignment['status']) ?> &nbsp;<a href="<?= url('/admin/teacher/my_assignments.php') ?>" class="card-link">&larr; My assignments</a></div>
   </div>
 
-  <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
+  <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
 
   <div class="admin-grid-2" style="align-items:flex-start;">
     <div>

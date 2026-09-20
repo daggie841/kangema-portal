@@ -95,25 +95,25 @@ require __DIR__ . '/../../includes/admin_header.php';
   <p class="form-note" style="margin:0;">Define the classes the school uses, for example <strong>Form 1</strong> (no stream) or <strong>Form 2 East</strong>. Active classes are available when taking attendance.</p>
 </div>
 
+<div class="alerts-top"><?= khs_alerts($errors, $ok) ?></div>
+
 <div class="panel">
   <div class="panel-head"><h3>Add a class</h3></div>
-  <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
-  <?php if ($ok !== ''): ?><div class="alert show"><?= e($ok) ?></div><?php endif; ?>
-  <form method="post" class="filter-bar" style="display:flex;align-items:flex-end;gap:8px;flex-wrap:nowrap;">
+  <form method="post" class="form-stack">
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="add">
-    <div class="form-group" style="margin:0;flex:0 1 auto;min-width:0;">
-      <label for="c-form" style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-muted);margin-bottom:3px;font-weight:700;">Form</label>
-      <select id="c-form" name="form" style="min-width:150px;font-size:0.85rem;padding:5px 9px;font-weight:600;">
+    <div class="form-group">
+      <label for="c-form">Form</label>
+      <select id="c-form" name="form">
         <?php foreach ($forms as $fn => $fl): ?><option value="<?= $fn ?>"><?= e($fl) ?></option><?php endforeach; ?>
       </select>
     </div>
-    <div class="form-group" style="margin:0;flex:0 1 auto;min-width:0;">
-      <label for="c-stream" style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-muted);margin-bottom:3px;font-weight:700;">Stream (optional)</label>
-      <input id="c-stream" name="stream" maxlength="40" placeholder="e.g. East, West, A, B" style="min-width:150px;font-size:0.85rem;padding:5px 9px;font-weight:600;">
+    <div class="form-group">
+      <label for="c-stream" class="field-label">Stream (optional)</label>
+      <input id="c-stream" name="stream" maxlength="40" placeholder="e.g. East, West, A, B">
     </div>
-    <label style="display:flex;align-items:center;gap:6px;padding-bottom:9px;font-size:0.8rem;flex:0 0 auto;"><input type="checkbox" name="is_active" value="1" checked> Active</label>
-    <button type="submit" class="btn btn-primary btn-sm" style="flex:0 0 auto;">Add class</button>
+    <label class="form-stack-check"><input type="checkbox" name="is_active" value="1" checked> Active</label>
+    <button type="submit" class="btn btn-primary">Add class</button>
   </form>
 </div>
 
@@ -132,22 +132,22 @@ require __DIR__ . '/../../includes/admin_header.php';
               <details class="manage">
                 <summary>Edit</summary>
                 <div class="manage-body">
-                  <form method="post" action="<?= url('/admin/attendance/classes.php') ?>" class="filter-bar" style="display:flex;align-items:flex-end;gap:8px;flex-wrap:nowrap;">
+                  <form method="post" action="<?= url('/admin/attendance/classes.php') ?>" class="form-stack" style="display:flex;flex-direction:column;gap:10px;width:280px;max-width:100%;">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="edit">
                     <input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
-                    <div class="form-group" style="margin:0;flex:0 1 auto;min-width:0;">
-                      <label for="e-form-<?= (int) $c['id'] ?>" style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-muted);margin-bottom:3px;font-weight:700;">Form</label>
-                      <select id="e-form-<?= (int) $c['id'] ?>" name="form" style="min-width:130px;font-size:0.85rem;padding:5px 9px;font-weight:600;">
+                    <div class="form-group">
+                      <label for="e-form-<?= (int) $c['id'] ?>">Form</label>
+                      <select id="e-form-<?= (int) $c['id'] ?>" name="form" style="width:100%;">
                         <?php foreach ($forms as $fn => $fl): ?><option value="<?= $fn ?>" <?= (int) $c['form'] === $fn ? 'selected' : '' ?>><?= e($fl) ?></option><?php endforeach; ?>
                       </select>
                     </div>
-                    <div class="form-group" style="margin:0;flex:0 1 auto;min-width:0;">
-                      <label for="e-stream-<?= (int) $c['id'] ?>" style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-text-muted);margin-bottom:3px;font-weight:700;">Stream</label>
-                      <input id="e-stream-<?= (int) $c['id'] ?>" name="stream" maxlength="40" value="<?= e($c['stream'] ?? '') ?>" style="min-width:110px;font-size:0.85rem;padding:5px 9px;font-weight:600;">
+                    <div class="form-group">
+                      <label for="e-stream-<?= (int) $c['id'] ?>" class="field-label">Stream</label>
+                      <input id="e-stream-<?= (int) $c['id'] ?>" name="stream" maxlength="40" value="<?= e($c['stream'] ?? '') ?>" style="width:100%;">
                     </div>
-                    <label style="display:flex;align-items:center;gap:6px;padding-bottom:9px;font-size:0.8rem;white-space:nowrap;flex:0 0 auto;"><input type="checkbox" name="is_active" value="1" <?= (int) $c['is_active'] === 1 ? 'checked' : '' ?>> Active</label>
-                    <button type="submit" class="btn btn-primary btn-sm" style="flex:0 0 auto;">Save</button>
+                    <label class="form-stack-check"><input type="checkbox" name="is_active" value="1" <?= (int) $c['is_active'] === 1 ? 'checked' : '' ?>> Active</label>
+                    <button type="submit" class="btn btn-primary btn-sm">Save</button>
                   </form>
                 </div>
               </details>

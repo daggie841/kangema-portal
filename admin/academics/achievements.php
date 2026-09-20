@@ -89,7 +89,7 @@ require __DIR__ . '/../../includes/admin_header.php';
 
 <div class="panel">
   <h3 style="font-size:1rem;margin-bottom:12px;">Add Achievement</h3>
-  <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
+  <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
   <form method="post" style="max-width:560px;">
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="add">

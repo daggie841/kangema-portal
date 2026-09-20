@@ -61,7 +61,7 @@ require __DIR__ . '/../../includes/admin_header.php';
 <div class="panel">
   <div class="panel-head"><h3>Homepage &amp; School Settings</h3></div>
   <p class="form-note">Changes here update the public website immediately &mdash; no code changes required.</p>
-  <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
+  <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
   <form method="post" style="max-width:680px;">
     <?= csrf_field() ?>
     <?php foreach ($editableKeys as $key => $label): ?>

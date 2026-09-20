@@ -57,7 +57,7 @@ require __DIR__ . '/../../includes/admin_header.php';
 ?>
 <div class="panel">
   <div class="panel-head"><h3>Add Financial Report</h3><a href="<?= url('/admin/finance/index.php#reports') ?>" class="card-link">&larr; Back to finance</a></div>
-  <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
+  <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
   <form method="post" enctype="multipart/form-data" style="max-width:560px;">
     <?= csrf_field() ?>
     <div class="form-group"><label for="r-title">Report Title</label><input id="r-title" name="title" type="text" maxlength="180" value="<?= e($_POST['title'] ?? '') ?>" required></div>

@@ -94,7 +94,7 @@ if (($_GET['action'] ?? '') === 'resend-otp') {
     </a>
     <p class="sub" style="text-align:center;margin-top:8px;">Authorised staff only. All access is logged for security.</p>
     <?php if ($error): ?>
-      <div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($error) ?></div>
+      <?= khs_alert('error', $error) ?>
     <?php endif; ?>
     <form method="post" action="<?= url('/admin/login.php') ?>">
       <?= csrf_field() ?>

@@ -68,7 +68,7 @@ require __DIR__ . '/../../includes/admin_header.php';
 ?>
 <div class="panel">
   <div class="panel-head"><h3>Change Password — <?= e($alumnus['full_name']) ?></h3><a href="<?= url($back) ?>" class="card-link">&larr; Back to applications</a></div>
-  <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
+  <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
   <p class="form-note">Username: <strong><?= e($alumnus['username']) ?></strong> &middot; Login email: <?= e($alumnus['email']) ?>. The new password is emailed to the alumnus and also shown below — share it manually if email fails. This clears any lockout on the account.</p>
   <form method="post" style="max-width:480px;">
     <?= csrf_field() ?>

@@ -241,7 +241,7 @@ require __DIR__ . '/../../includes/admin_header.php';
 <?php if ($class === ''): ?>
   <div class="panel"><p class="form-note" style="margin:0;">No class selected.</p></div>
 <?php else: ?>
-  <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
+  <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
   <?php if ($ok !== ''): ?><div class="alert show"><?= $ok ?></div><?php endif; ?>
 
   <div class="panel">

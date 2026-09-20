@@ -190,8 +190,8 @@ function sb_can_view($roles): bool {
       </div>
     </div>
     <div class="admin-content">
+      <div class="alerts-top">
       <?php foreach (flash_all() as $flash): ?>
-        <div class="alert show alert-<?= e($flash['type']) ?>" style="<?= $flash['type'] === 'error' ? 'background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);' : '' ?>">
-          <?= e($flash['message']) ?>
-        </div>
+        <?= khs_alert($flash['type'], $flash['message']) ?>
       <?php endforeach; ?>
+      </div>

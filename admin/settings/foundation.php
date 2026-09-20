@@ -110,7 +110,7 @@ $currentCount = mb_strlen((string) ($values['foundation_content'] ?? ''));
 <div class="panel">
   <div class="panel-head"><h3>Our Foundation — "More than academic success"</h3><a href="<?= url('/index.php#foundation') ?>" class="card-link" target="_blank" rel="noopener">View on site &rarr;</a></div>
   <p class="form-note">Edits update the public homepage immediately. The image sits on the left and the content on the right with a "Show more / Show less" toggle.</p>
-  <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
+  <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
   <form method="post" enctype="multipart/form-data" style="max-width:720px;">
     <?= csrf_field() ?>
     <div class="form-group">

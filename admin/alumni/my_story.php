@@ -112,13 +112,11 @@ require __DIR__ . '/../../includes/admin_header.php';
   <?php endif; ?>
 
   <?php if ($story && $story['status'] === 'rejected' && $story['review_note']): ?>
-    <div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);">
-      School feedback: <?= e($story['review_note']) ?>. Please revise your story and resubmit.
-    </div>
+    <?= khs_alert('warning', 'School feedback: ' . $story['review_note'] . '. Please revise your story and resubmit.') ?>
   <?php endif; ?>
 
   <?php foreach ($errors as $err): ?>
-    <div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div>
+    <?= khs_alert('error', $err) ?>
   <?php endforeach; ?>
 
   <form method="post" enctype="multipart/form-data" style="max-width:720px;">

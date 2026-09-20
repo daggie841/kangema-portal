@@ -69,7 +69,7 @@ $history = nl_recent_dispatches((int) ($_GET['page'] ?? 1));
 
 require __DIR__ . '/../../includes/admin_header.php';
 ?>
-<?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
+<?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
 
 <div class="kpi-grid" style="margin-bottom:20px;">
   <div class="panel" style="margin:0;"><div class="stat-value"><?= e($activeCount) ?></div><div class="stat-label">Active subscribers</div></div>

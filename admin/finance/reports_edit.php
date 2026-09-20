@@ -89,7 +89,7 @@ require __DIR__ . '/../../includes/admin_header.php';
 ?>
 <div class="panel">
   <div class="panel-head"><h3>Edit Financial Report</h3><a href="<?= url('/admin/finance/index.php#reports') ?>" class="card-link">&larr; Back to finance</a></div>
-  <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
+  <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
   <?php if ((int) $doc['is_public'] === 0): ?><div class="alert show" style="background:var(--color-warning-tint);color:var(--color-warning);border:1px solid var(--color-warning);margin-bottom:16px;">This report is hidden from the public site.</div><?php endif; ?>
   <form method="post" enctype="multipart/form-data" style="max-width:560px;">
     <?= csrf_field() ?>
