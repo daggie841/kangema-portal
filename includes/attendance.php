@@ -238,7 +238,6 @@ function att_records_map(?string $class, int $term, int $year, string $date, str
 function att_school_day_status(int $term, int $year, ?string $date): array {
     $date = $date ?? date('Y-m-d');
     $today = date('Y-m-d');
-    $dow = (int) date('N', strtotime($date));
     $termRow = null;
     foreach (att_terms() as $t) {
         if ((int) $t['term'] === $term && (int) $t['year'] === $year) { $termRow = $t; break; }
@@ -258,9 +257,6 @@ function att_school_day_status(int $term, int $year, ?string $date): array {
             return ['is_school_day' => false, 'label' => ($override['label'] ?? 'Non-school day'), 'reason' => 'override'];
         }
         return ['is_school_day' => true, 'label' => ($override['label'] ?? 'School day (override)'), 'reason' => 'override'];
-    }
-    if ($dow === 6 || $dow === 7) {
-        return ['is_school_day' => false, 'label' => 'Weekend', 'reason' => 'weekend'];
     }
     if ($date > $today) {
         return ['is_school_day' => false, 'label' => 'Date is in the future.', 'reason' => 'future'];
