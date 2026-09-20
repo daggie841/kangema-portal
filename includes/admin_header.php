@@ -46,6 +46,7 @@ $ADMIN_NAV = [
         ['key' => 'attOverview', 'url' => '/admin/attendance/overview.php', 'label' => 'Overview', 'roles' => ['academic_manager']],
         ['key' => 'attReasons', 'url' => '/admin/attendance/reasons.php', 'label' => 'Reason Codes', 'roles' => ['academic_manager']],
         ['key' => 'attCalendar', 'url' => '/admin/attendance/calendar.php', 'label' => 'School Calendar', 'roles' => ['academic_manager']],
+        ['key' => 'attClasses', 'url' => '/admin/attendance/classes.php', 'label' => 'Manage Classes', 'roles' => ['super_admin']],
     ]],
     ['label' => 'Website Content', 'icon' => '📝', 'items' => [
         ['key' => 'leadership', 'url' => '/admin/leadership/list.php', 'label' => 'History &amp; Leadership', 'roles' => ['content_manager', 'editor']],

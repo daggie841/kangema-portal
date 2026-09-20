@@ -13,6 +13,19 @@ function att_class_label(int $form, ?string $stream): string {
     return ($stream === null || $stream === '') ? $base : $base . ' ' . $stream;
 }
 
+/** Classes defined in the centre-managed list (admin/attendance/classes.php). */
+function att_defined_classes(bool $activeOnly = true): array {
+    try {
+        $sql = 'SELECT id, form, stream, is_active FROM attendance_classes';
+        if ($activeOnly) $sql .= ' WHERE is_active = 1';
+        $sql .= ' ORDER BY form, stream';
+        return db_query($sql)->fetchAll();
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_defined_classes failed: ' . $e->getMessage());
+        return [];
+    }
+}
+
 function att_parse_class(string $classLabel): array {
     $form = 0;
     $stream = null;
