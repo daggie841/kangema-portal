@@ -7,6 +7,9 @@ $activeSidebar = 'users';
 
 $search = trim($_GET['q'] ?? '');
 $roleFilter = trim($_GET['role'] ?? '');
+$tab = $_GET['tab'] ?? ($roleFilter === 'teacher' ? 'teachers' : 'all');
+if ($tab !== 'teachers' && $tab !== 'all') $tab = 'all';
+if ($tab === 'teachers') $roleFilter = 'teacher';
 $page = max(1, (int) ($_GET['page'] ?? 1));
 $perPage = 50;
 $offset = ($page - 1) * $perPage;
@@ -34,9 +37,11 @@ try {
         $params
     )->fetchAll();
     $roles = db_query('SELECT name FROM roles ORDER BY name')->fetchAll();
+    $teacherTotal = (int) db_query("SELECT COUNT(*) c FROM users u JOIN roles r ON r.id = u.role_id WHERE r.name = 'teacher'")->fetch()['c'];
 } catch (Throwable $e) {
     khs_log('app', 'User list query failed: ' . $e->getMessage());
     $rows = []; $total = 0; $roles = [];
+    $teacherTotal = 0;
 }
 $totalPages = max(1, (int) ceil($total / $perPage));
 
@@ -52,17 +57,25 @@ require __DIR__ . '/../../includes/admin_header.php';
     <a href="<?= url('/admin/users/add.php') ?>" class="btn btn-primary btn-sm">+ Add User</a>
   </div>
 
+  <div class="seg-tabs" role="tablist" style="margin-bottom:16px;border-bottom:1px solid var(--color-border);">
+    <a href="?<?= http_build_query(array_merge(array_filter(['q' => $search]), ['tab' => 'all'])) ?>" style="display:inline-block;padding:8px 14px 10px;margin-right:2px;border-bottom:2px solid <?= $tab === 'all' ? 'var(--color-primary)' : 'transparent' ?>;font-weight:600;color:<?= $tab === 'all' ? 'var(--color-primary)' : 'var(--color-text)' ?>;">All Users <span class="form-note">(<?= (int) $total ?>)</span></a>
+    <a href="?<?= http_build_query(array_merge(array_filter(['q' => $search]), ['tab' => 'teachers'])) ?>" style="display:inline-block;padding:8px 14px 10px;margin-right:2px;border-bottom:2px solid <?= $tab === 'teachers' ? 'var(--color-primary)' : 'transparent' ?>;font-weight:600;color:<?= $tab === 'teachers' ? 'var(--color-primary)' : 'var(--color-text)' ?>;">Teachers <span class="form-note">(<?= (int) $teacherTotal ?>)</span></a>
+  </div>
+
   <form method="get" class="form-row" style="margin-bottom:18px;max-width:560px;">
+    <input type="hidden" name="tab" value="<?= e($tab) ?>">
     <div class="admin-search" style="flex:1;">
       <span>&#128269;</span>
       <input type="text" name="q" placeholder="Search name, username or email..." value="<?= e($search) ?>">
     </div>
+    <?php if ($tab !== 'teachers'): ?>
     <select name="role" style="width:auto;" onchange="this.form.submit()">
       <option value="">All roles</option>
       <?php foreach ($roles as $r): ?>
         <option value="<?= e($r['name']) ?>" <?= $roleFilter === $r['name'] ? 'selected' : '' ?>><?= e(role_label($r['name'])) ?></option>
       <?php endforeach; ?>
     </select>
+    <?php endif; ?>
   </form>
 
   <?php if ($rows): ?>
@@ -82,6 +95,9 @@ require __DIR__ . '/../../includes/admin_header.php';
             <?php if ($protected): ?>
               <a href="<?= url('/admin/users/password.php?id=') . (int) $r['id'] ?>" class="card-link">Password</a>
             <?php else: ?>
+              <?php if ($r['role'] === 'teacher'): ?>
+                <a href="<?= url('/admin/users/teacher_assign.php?id=') . (int) $r['id'] ?>" class="card-link" title="Assign classes, term and role/designation">Classes</a>
+              <?php endif; ?>
               <a href="<?= url('/admin/users/edit.php?id=') . (int) $r['id'] ?>" class="card-link">Edit</a>
               <a href="<?= url('/admin/users/password.php?id=') . (int) $r['id'] ?>" class="card-link">Password</a>
               <form method="post" action="<?= url('/admin/users/status.php') ?>" style="display:inline;">
@@ -99,7 +115,7 @@ require __DIR__ . '/../../includes/admin_header.php';
     </table>
   </div>
   <?php if ($totalPages > 1):
-      $qs = array_filter(['q' => $search, 'role' => $roleFilter]);
+      $qs = array_filter(['q' => $search, 'role' => $roleFilter, 'tab' => $tab]);
       ?>
     <div class="flex-between" style="margin-top:14px;flex-wrap:wrap;gap:8px;">
       <div style="display:flex;flex-wrap:wrap;gap:6px;">
