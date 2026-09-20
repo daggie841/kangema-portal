@@ -200,10 +200,11 @@ require __DIR__ . '/../../includes/admin_header.php';
     </div>
     <?php $records = att_records_map($class, $term, $year, $date); ?>
     <table class="data-table keep-table">
-      <thead><tr><th>Student</th><th>Status</th><th>Reason</th></tr></thead>
+      <thead><tr><th>Admission No</th><th>Student</th><th>Status</th><th>Reason</th></tr></thead>
       <tbody>
       <?php foreach ($students as $s): $r = $records[$s['student_id']] ?? null; ?>
         <tr>
+          <td data-label="Admission No"><?= e($s['admission_no'] ?? '—') ?></td>
           <td data-label="Student"><?= e($s['full_name']) ?></td>
           <td data-label="Status"><span class="badge badge-<?= ($r['status'] ?? '') === 'absent' ? 'danger' : 'neutral' ?>"><?= $r ? e(att_status_label($r['status'])) : '—' ?></span></td>
           <td data-label="Reason"><?= $r ? e(att_reason_label($r['reason_code'], $r['reason_detail'], $canSensitive)) : '—' ?></td>
@@ -272,6 +273,7 @@ require __DIR__ . '/../../includes/admin_header.php';
             <tr>
               <th style="width:36px;"><input type="checkbox" id="att-check-all"></th>
               <th>#</th>
+              <th>Admission No</th>
               <th>Student</th>
               <th>Status</th>
               <th>Reason</th>
@@ -283,7 +285,8 @@ require __DIR__ . '/../../includes/admin_header.php';
             <tr class="att-row">
               <td><input type="checkbox" class="att-sel" value="<?= $sid ?>"></td>
               <td data-label="#"><?= $i + 1 ?></td>
-              <td data-label="Student"><?= e($s['full_name']) ?><div class="form-note" style="margin:0;"><?= e($s['admission_no'] ?? '') ?></div></td>
+              <td data-label="Admission No"><?= e($s['admission_no'] ?? '—') ?></td>
+              <td data-label="Student"><?= e($s['full_name']) ?></td>
               <td data-label="Status">
                 <select name="status[<?= $sid ?>]" class="att-status" style="min-width:130px;">
                   <?php foreach (['present', 'absent', 'late', 'left_early', 'excused'] as $st): ?>
