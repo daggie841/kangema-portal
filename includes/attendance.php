@@ -23,13 +23,13 @@ function att_parse_class(string $classLabel): array {
 
 function att_terms(): array {
     try {
-        $rows = db_query('SELECT term, year, starts_on, ends_on, is_active FROM attendance_terms ORDER BY year DESC, term DESC')->fetchAll();
+        $rows = db_query('SELECT id, term, year, starts_on, ends_on, is_active FROM attendance_terms ORDER BY year DESC, term DESC')->fetchAll();
         if ($rows) return $rows;
     } catch (Throwable $e) {
         khs_log('attendance', 'att_terms failed: ' . $e->getMessage());
     }
     $y = (int) date('Y');
-    return [['term' => 3, 'year' => $y, 'starts_on' => date('Y-m-d'), 'ends_on' => date('Y-m-d'), 'is_active' => 1]];
+    return [['id' => 0, 'term' => 3, 'year' => $y, 'starts_on' => date('Y-m-d'), 'ends_on' => date('Y-m-d'), 'is_active' => 1]];
 }
 
 function att_current_term(): array {
