@@ -76,20 +76,86 @@ require __DIR__ . '/../../includes/admin_header.php';
   <?php foreach ($errors as $err): ?><div class="alert show" style="background:var(--color-danger-tint);color:var(--color-danger);border:1px solid var(--color-danger);"><?= e($err) ?></div><?php endforeach; ?>
   <?php if ($ok !== ''): ?><div class="alert show"><?= $ok ?></div><?php endif; ?>
 
-  <div class="panel-head" style="border-bottom:1px solid var(--color-border);padding-bottom:10px;"><h3>Terms</h3></div>
-  <?php foreach ($terms as $t): ?>
-    <form method="post" class="form-row bg-row" style="align-items:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-      <?= csrf_field() ?>
-      <input type="hidden" name="action" value="term_save">
-      <input type="hidden" name="id" value="<?= (int) $t['id'] ?>">
-      <div class="form-group" style="margin:0;"><label>Year</label><input name="year" type="number" value="<?= (int) $t['year'] ?>"></div>
-      <div class="form-group" style="margin:0;"><label>Term</label><select name="term"><?php foreach ([1, 2, 3] as $tn): ?><option value="<?= $tn ?>" <?= (int) $t['term'] === $tn ? 'selected' : '' ?>>Term <?= $tn ?></option><?php endforeach; ?></select></div>
-      <div class="form-group" style="margin:0;"><label>Starts</label><input name="starts_on" type="date" value="<?= e($t['starts_on'] ?? '') ?>"></div>
-      <div class="form-group" style="margin:0;"><label>Ends</label><input name="ends_on" type="date" value="<?= e($t['ends_on'] ?? '') ?>"></div>
-      <label style="display:flex;align-items:center;gap:6px;padding-bottom:10px;"><input type="checkbox" name="is_active" value="1" <?= (int) $t['is_active'] === 1 ? 'checked' : '' ?>> Active term</label>
-      <button type="submit" class="btn btn-ghost btn-sm">Save</button>
-    </form>
-  <?php endforeach; ?>
+  <?php
+  $termMap = [];
+  $years = [];
+  foreach ($terms as $t) {
+      $termMap[(int) $t['year']][(int) $t['term']] = $t;
+      if (!in_array((int) $t['year'], $years, true)) $years[] = (int) $t['year'];
+  }
+  $cy = (int) date('Y');
+  if (!in_array($cy, $years, true)) $years[] = $cy;
+  sort($years, SORT_NUMERIC);
+  ?>
+  <div class="panel-head" style="border-bottom:1px solid var(--color-border);padding-bottom:8px;flex-wrap:wrap;gap:8px;">
+    <h3>Term calendar</h3>
+    <details>
+      <summary class="btn btn-ghost btn-sm" style="list-style:none;cursor:pointer;">+ Add a term</summary>
+      <form method="post" class="form-row" style="align-items:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="term_save">
+        <div class="form-group" style="margin:0;"><label>Year</label><input name="year" type="number" value="<?= $cy ?>"></div>
+        <div class="form-group" style="margin:0;"><label>Term</label><select name="term"><?php foreach ([1, 2, 3] as $tn): ?><option value="<?= $tn ?>">Term <?= $tn ?></option><?php endforeach; ?></select></div>
+        <div class="form-group" style="margin:0;"><label>Starts</label><input name="starts_on" type="date"></div>
+        <div class="form-group" style="margin:0;"><label>Ends</label><input name="ends_on" type="date"></div>
+        <label style="display:flex;align-items:center;gap:6px;padding-bottom:10px;"><input type="checkbox" name="is_active" value="1"> Active term</label>
+        <button type="submit" class="btn btn-primary btn-sm">Add</button>
+      </form>
+    </details>
+  </div>
+
+  <div class="table-wrap" style="margin-top:10px;">
+    <table class="data-table keep-table">
+      <thead><tr><th style="min-width:70px;">Year</th><th>Term 1</th><th>Term 2</th><th>Term 3</th></tr></thead>
+      <tbody>
+      <?php foreach ($years as $y): ?>
+        <tr>
+          <td data-label="Year" style="font-weight:700;color:var(--color-primary);"><?= $y ?></td>
+          <?php foreach ([1, 2, 3] as $tn): $cell = $termMap[$y][$tn] ?? null; ?>
+          <td data-label="Term <?= $tn ?>" style="vertical-align:top;">
+            <?php if ($cell): ?>
+              <div class="cell-dates">
+                <?= $cell['starts_on'] ? e(format_date($cell['starts_on'])) : '—' ?> &rarr; <?= $cell['ends_on'] ? e(format_date($cell['ends_on'])) : '—' ?>
+              </div>
+              <span class="badge <?= (int) $cell['is_active'] === 1 ? 'badge-success' : 'badge-neutral' ?>"><?= (int) $cell['is_active'] === 1 ? 'Active' : 'Set dates' ?></span>
+              <details class="cell-edit" style="margin-top:6px;">
+                <summary class="card-link" style="margin:0;cursor:pointer;">Edit</summary>
+                <form method="post" class="form-grid-sm">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="action" value="term_save">
+                  <input type="hidden" name="id" value="<?= (int) $cell['id'] ?>">
+                  <div class="form-group" style="margin:0;"><label>Year</label><input name="year" type="number" value="<?= (int) $cell['year'] ?>"></div>
+                  <div class="form-group" style="margin:0;"><label>Term</label><select name="term"><?php foreach ([1, 2, 3] as $tn2): ?><option value="<?= $tn2 ?>" <?= $tn2 === (int) $cell['term'] ? 'selected' : '' ?>>Term <?= $tn2 ?></option><?php endforeach; ?></select></div>
+                  <div class="form-group" style="margin:0;"><label>Starts</label><input name="starts_on" type="date" value="<?= e($cell['starts_on'] ?? '') ?>"></div>
+                  <div class="form-group" style="margin:0;"><label>Ends</label><input name="ends_on" type="date" value="<?= e($cell['ends_on'] ?? '') ?>"></div>
+                  <label style="display:flex;align-items:center;gap:6px;margin-top:10px;grid-column:1/-1;"><input type="checkbox" name="is_active" value="1" <?= (int) $cell['is_active'] === 1 ? 'checked' : '' ?>> Active term</label>
+                  <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                </form>
+              </details>
+            <?php else: ?>
+              <span class="form-note" style="margin:0;">—</span>
+              <details class="cell-edit" style="margin-top:6px;">
+                <summary class="card-link" style="margin:0;cursor:pointer;">+ Add term</summary>
+                <form method="post" class="form-grid-sm">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="action" value="term_save">
+                  <div class="form-group" style="margin:0;"><label>Year</label><input name="year" type="number" value="<?= $y ?>"></div>
+                  <input type="hidden" name="term" value="<?= $tn ?>">
+                  <div class="form-group" style="margin:0;"><label>Term</label><strong>Term <?= $tn ?></strong></div>
+                  <div class="form-group" style="margin:0;"><label>Starts</label><input name="starts_on" type="date"></div>
+                  <div class="form-group" style="margin:0;"><label>Ends</label><input name="ends_on" type="date"></div>
+                  <label style="display:flex;align-items:center;gap:6px;margin-top:10px;grid-column:1/-1;"><input type="checkbox" name="is_active" value="1"> Active term</label>
+                  <button type="submit" class="btn btn-primary btn-sm">Add</button>
+                </form>
+              </details>
+            <?php endif; ?>
+          </td>
+          <?php endforeach; ?>
+        </tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
 
   <div class="panel-head" style="border-top:1px solid var(--color-border);margin-top:16px;padding-bottom:10px;"><h3>Add a day override (holiday, exam day, out-of-term session)</h3></div>
   <form method="post" class="form-row" style="align-items:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:14px;">

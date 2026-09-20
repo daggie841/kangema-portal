@@ -518,6 +518,9 @@ table.data-table { width: 100%; border-collapse: collapse; min-width: 560px; }
 
 /* =================== FORMS =================== */
 .form-panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 22px; box-shadow: var(--shadow-sm); }
+.form-grid-sm { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-top: 8px; padding: 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-alt); }
+.cell-dates { font-size: 0.8rem; color: var(--color-text); font-weight: 600; line-height: 1.35; }
+.cell-edit summary::-webkit-details-marker { display: none; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .fees-search {
   display: flex;
