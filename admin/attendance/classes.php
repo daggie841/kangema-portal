@@ -85,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $classes = [];
-try { $classes = db_query('SELECT * FROM attendance_classes ORDER BY form, stream')->fetchAll(); } catch (Throwable $e) {}
+try { $classes = db_query('SELECT * FROM attendance_classes ORDER BY CASE form WHEN 9 THEN 0 WHEN 10 THEN 1 ELSE form + 2 END, stream')->fetchAll(); } catch (Throwable $e) {}
 
 $forms = att_forms();
 require __DIR__ . '/../../includes/admin_header.php';
