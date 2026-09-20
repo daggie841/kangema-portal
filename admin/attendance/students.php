@@ -294,38 +294,44 @@ require __DIR__ . '/../../includes/admin_header.php';
             <td data-label="Adm no"><?= e($s['admission_no'] ?? '—') ?></td>
             <td data-label="UPI"><?= e($s['upi'] ?? '—') ?></td>
             <td data-label="Actions">
-              <details class="manage">
-                <summary>Manage</summary>
-                <div class="manage-body">
-                  <form method="post" action="<?= url('/admin/attendance/students.php') ?>" onsubmit="return confirm('Remove this student from the active register? History is kept.');">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="softdelete">
-                    <input type="hidden" name="class" value="<?= e($class) ?>"><input type="hidden" name="term" value="<?= $term ?>"><input type="hidden" name="year" value="<?= $year ?>">
-                    <input type="hidden" name="enrollment_id" value="<?= (int) $s['id'] ?>">
-                    <select name="remove_status" required>
-                      <option value="withdrawn">Withdrawn</option>
-                      <option value="transferred">Transferred</option>
-                      <option value="expelled">Expelled</option>
-                    </select>
-                    <input type="text" name="leave_reason" placeholder="Reason (required)" required maxlength="200">
-                    <button type="submit" class="btn btn-danger btn-sm manage-btn">Remove</button>
-                  </form>
-                  <form method="post" action="<?= url('/admin/attendance/students.php') ?>">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="transfer">
-                    <input type="hidden" name="class" value="<?= e($class) ?>"><input type="hidden" name="term" value="<?= $term ?>"><input type="hidden" name="year" value="<?= $year ?>">
-                    <input type="hidden" name="enrollment_id" value="<?= (int) $s['id'] ?>">
-                    <select name="target_class" required><?php foreach ($classesList as $c): if ($c === $class) continue; ?><option value="<?= e($c) ?>"><?= e($c) ?></option><?php endforeach; ?><option value="">Custom…</option></select>
-                    <input type="text" name="target_class_custom" placeholder="Custom class" maxlength="80" value="">
-                    <button type="submit" class="btn btn-ghost btn-sm manage-btn">Move</button>
-                  </form>
+              <button type="button" class="card-link" data-open-modal="modal-manage-<?= (int) $s['id'] ?>" style="background:none;border:none;padding:0;cursor:pointer;">Manage</button>
+
+              <?= khs_modal_open('modal-manage-' . (int) $s['id'], 'Manage — ' . $s['full_name']) ?>
+              <div class="form-stack">
+                <div>
+                  <label class="field-label" style="margin-bottom:4px;">History</label>
                   <div class="manage-hist">
                     <?php foreach ($historyMap[(int) $s['student_id']] ?? [] as $row): ?>
                       • <?= e($row['class_label']) ?> — T<?= (int) $row['term'] ?> <?= (int) $row['year'] ?> (<?= e($row['status']) ?>)<br>
                     <?php endforeach; ?>
                   </div>
                 </div>
-              </details>
+                <form method="post" action="<?= url('/admin/attendance/students.php') ?>">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="action" value="transfer">
+                  <input type="hidden" name="class" value="<?= e($class) ?>"><input type="hidden" name="term" value="<?= $term ?>"><input type="hidden" name="year" value="<?= $year ?>">
+                  <input type="hidden" name="enrollment_id" value="<?= (int) $s['id'] ?>">
+                  <label class="field-label" style="margin-bottom:4px;">Move to class</label>
+                  <select name="target_class" required style="width:100%;"><?php foreach ($classesList as $c): if ($c === $class) continue; ?><option value="<?= e($c) ?>"><?= e($c) ?></option><?php endforeach; ?><option value="">Custom…</option></select>
+                  <input type="text" name="target_class_custom" placeholder="Custom class" maxlength="80" value="" style="margin-top:6px;width:100%;">
+                  <button type="submit" class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%;">Move</button>
+                </form>
+                <form method="post" action="<?= url('/admin/attendance/students.php') ?>" onsubmit="return confirm('Remove this student from the active register? History is kept.');">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="action" value="softdelete">
+                  <input type="hidden" name="class" value="<?= e($class) ?>"><input type="hidden" name="term" value="<?= $term ?>"><input type="hidden" name="year" value="<?= $year ?>">
+                  <input type="hidden" name="enrollment_id" value="<?= (int) $s['id'] ?>">
+                  <label class="field-label" style="margin-bottom:4px;">Remove from register</label>
+                  <select name="remove_status" required style="width:100%;">
+                    <option value="withdrawn">Withdrawn</option>
+                    <option value="transferred">Transferred</option>
+                    <option value="expelled">Expelled</option>
+                  </select>
+                  <input type="text" name="leave_reason" placeholder="Reason (required)" required maxlength="200" style="margin-top:6px;width:100%;">
+                  <button type="submit" class="btn btn-danger btn-sm" style="margin-top:8px;width:100%;">Remove</button>
+                </form>
+              </div>
+              <?= khs_modal_close() ?>
             </td>
           </tr>
         <?php endforeach; ?>
