@@ -34,6 +34,7 @@ $ADMIN_NAV = [
     ['key' => 'analytics', 'icon' => '📈', 'url' => '/admin/analytics.php', 'label' => 'Site Traffic', 'roles' => ['super_admin']],
     ['label' => 'Teacher Portal', 'icon' => '🍎', 'items' => [
         ['key' => 'teacherDashboard', 'url' => '/admin/teacher/index.php', 'label' => 'My Dashboard', 'roles' => ['teacher']],
+        ['key' => 'teacherStudents', 'url' => '/admin/teacher/students.php', 'label' => 'My Students', 'roles' => ['teacher']],
         ['key' => 'teacherUpload', 'url' => '/admin/teacher/upload.php', 'label' => 'Upload Assignment', 'roles' => ['teacher']],
         ['key' => 'myAssignments', 'url' => '/admin/teacher/my_assignments.php', 'label' => 'My Assignments', 'roles' => ['teacher']],
         ['key' => 'teacherLessonPlans', 'url' => '/admin/teacher/lesson_plans.php', 'label' => 'Lesson Plans', 'roles' => ['teacher']],
