@@ -553,8 +553,8 @@ table.data-table { width: 100%; border-collapse: collapse; min-width: 560px; }
 }
 .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--color-primary); background: var(--color-surface); }
 
-/* Compact single-column filter (term/year selects stacked, stays tidy on laptop + phone). */
-.filter-inline { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+/* Compact side-by-side filter (term/year selects + button on one line, laptop + phone). */
+.filter-inline { display: flex; flex-wrap: nowrap; align-items: flex-end; gap: 8px; }
 .filter-inline .form-group { margin: 0; min-width: 0; }
 .filter-inline label { font-size: 0.72rem; margin-bottom: 4px; white-space: nowrap; }
 .filter-inline select, .filter-inline input[type="number"], .filter-inline input[type="text"] { font-size: 0.82rem; padding: 5px 8px; }
