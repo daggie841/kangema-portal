@@ -552,6 +552,15 @@ table.data-table { width: 100%; border-collapse: collapse; min-width: 560px; }
   font-family: var(--font-body); font-size: 0.9rem; background: var(--color-bg); color: var(--color-text);
 }
 .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--color-primary); background: var(--color-surface); }
+
+/* Compact single-row filter (term/year selects etc. stay on one line on laptop + phone). */
+.filter-inline { display: flex; flex-wrap: nowrap; align-items: flex-end; gap: 8px; }
+.filter-inline .form-group { margin: 0; min-width: 0; }
+.filter-inline label { font-size: 0.72rem; margin-bottom: 4px; white-space: nowrap; }
+.filter-inline select, .filter-inline input[type="number"], .filter-inline input[type="text"] { font-size: 0.82rem; padding: 5px 8px; }
+.filter-inline select { width: 96px; }
+.filter-inline input[type="number"] { width: 82px; }
+.filter-inline .btn { white-space: nowrap; }
 .password-wrap { position: relative; }
 .password-wrap input { padding-right: 76px; box-sizing: border-box; }
 .password-toggle {

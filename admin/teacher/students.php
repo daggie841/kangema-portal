@@ -38,11 +38,11 @@ require __DIR__ . '/../../includes/admin_header.php';
 
 <div class="panel">
   <div class="panel-head"><h3><?= e($termLabel[$term] ?? ('Term ' . $term)) ?> <?= (int) $year ?></h3></div>
-  <form method="get" class="form-row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;">
-    <div class="form-group" style="margin:0;"><label for="mn-term">Term</label>
+  <form method="get" class="filter-inline">
+    <div class="form-group"><label for="mn-term">Term</label>
       <select id="mn-term" name="term"><?php foreach ([1, 2, 3] as $tn): ?><option value="<?= $tn ?>" <?= $term === $tn ? 'selected' : '' ?>>Term <?= $tn ?></option><?php endforeach; ?></select>
     </div>
-    <div class="form-group" style="margin:0;"><label for="mn-year">Year</label>
+    <div class="form-group"><label for="mn-year">Year</label>
       <input id="mn-year" name="year" type="number" min="2020" max="2100" value="<?= (int) $year ?>">
     </div>
     <button type="submit" class="btn btn-ghost btn-sm">Show students</button>
