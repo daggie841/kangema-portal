@@ -111,3 +111,14 @@ per-date overrides (holidays, exam days, out-of-term sessions).
 - `attendance_students.admission_no` now unique (duplicate test pair renamed 5006 -> 5006-2).
 - `attendance_enrollments.status` gained `'graduated'` (history still preserved).
 - Migration: `database/migration_phase17.sql` (additive only; backup taken before applying).
+
+## Student academic history (Phase 2)
+- New page `admin/attendance/student_history.php` shows a student's admission no, UPI, and a
+  per-year table: class / stream / class teacher (exact assignment for that term+year) /
+  attendance % / status / enrolled-on & left-on, plus an attendance-by-year breakdown.
+- Linked from the Roster "Actions" column and the Manage modal. Teachers may open it only from a
+  class they manage; admins can open any student.
+- Helpers added: `att_student_history_rows()`, `att_student_year_stats(,)`,
+  `att_class_teacher_for_period(,,)` (historical, year-scoped lookup).
+- Promotions create new enrollment rows and never touch old ones or attendance records
+  (verified end-to-end 2026 -> 2027; sample data cleaned up afterwards).
