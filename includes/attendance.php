@@ -320,3 +320,34 @@ function att_reason_label(?string $code, ?string $detail, bool $canViewSensitive
     if ($detail !== null && $detail !== '') return $label . ' — ' . $detail;
     return $label;
 }
+
+/** Academic-year registry (introduced in Phase 1). Rows exist for every year in use. */
+function att_academic_years(): array {
+    try {
+        return db_query('SELECT year, label, status, opened_on, closed_on FROM academic_years ORDER BY year DESC')->fetchAll();
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_academic_years failed: ' . $e->getMessage());
+        return [];
+    }
+}
+
+/** True when the given academic year is open for changes (missing rows count as open). */
+function att_year_is_open(int $year): bool {
+    try {
+        $row = db_query('SELECT status FROM academic_years WHERE year = ? LIMIT 1', [$year])->fetch();
+        return !$row || $row['status'] === 'open';
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_year_is_open failed: ' . $e->getMessage());
+        return true;
+    }
+}
+
+function att_year_label(int $year): string {
+    try {
+        $row = db_query('SELECT label, status FROM academic_years WHERE year = ? LIMIT 1', [$year])->fetch();
+        return $row ? (($row['label'] ?: (string) $year) . ($row['status'] === 'closed' ? ' (closed)' : '')) : (string) $year;
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_year_label failed: ' . $e->getMessage());
+        return (string) $year;
+    }
+}

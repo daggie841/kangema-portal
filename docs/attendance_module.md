@@ -104,3 +104,10 @@ per-date overrides (holidays, exam days, out-of-term sessions).
   `audit_logs`).
 - Test accounts, records and audit rows created during development were removed; the module was
   exercised end-to-end as class teacher, delegated teacher, and administrator.
+## Academic years & permanent identity (Phase 1)
+- `academic_years` registry: year+status(open/closed), backfilled from every year already in
+  use (2026, 2027). Helpers: `att_academic_years()`, `att_year_is_open()`,
+  `att_year_label()`.
+- `attendance_students.admission_no` now unique (duplicate test pair renamed 5006 -> 5006-2).
+- `attendance_enrollments.status` gained `'graduated'` (history still preserved).
+- Migration: `database/migration_phase17.sql` (additive only; backup taken before applying).
