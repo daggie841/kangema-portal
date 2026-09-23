@@ -13,10 +13,14 @@ if ($term < 1 || $term > 3) $term = att_current_term()['term'];
 if ($year < 2020 || $year > 2100) $year = (int) date('Y');
 
 $classes = att_classes_for_term($uid, $term, $year);
-$roster = [];
+$counts = [];
 foreach ($classes as $cl) {
-    $roster[$cl] = att_active_enrollments($cl, $term, $year);
+    $counts[$cl] = count(att_active_enrollments($cl, $term, $year));
 }
+$selected = $_GET['class'] ?? ($classes[0] ?? '');
+if (!in_array($selected, $classes, true)) $selected = $classes[0] ?? '';
+$students = $selected !== '' ? att_active_enrollments($selected, $term, $year) : [];
+
 $termLabel = [1 => 'Term 1', 2 => 'Term 2', 3 => 'Term 3'];
 $urlReg = url('/admin/attendance/index.php');
 $urlRoster = url('/admin/attendance/students.php');
@@ -30,7 +34,6 @@ require __DIR__ . '/../../includes/admin_header.php';
       <a href="<?= url('/admin/teacher/index.php') ?>" class="btn btn-ghost btn-sm">&larr; My Dashboard</a>
     </div>
   </div>
-  <p class="form-note" style="margin:0;">Students enrolled in the classes you are assigned to, for the selected term/year.</p>
 </div>
 
 <div class="panel">
@@ -48,18 +51,25 @@ require __DIR__ . '/../../includes/admin_header.php';
   <?php if (!$classes): ?>
     <p class="form-note" style="margin-top:14px;">No classes assigned for this term/year. An administrator assigns class-teacher duties or delegations — assignments carry over between terms.</p>
   <?php else: ?>
-    <?php $totalStudents = 0; foreach ($roster as $cl => $students) $totalStudents += count($students); ?>
-    <?php if ($totalStudents === 0): ?>
-      <p class="form-note" style="margin-top:14px;">No students are enrolled in your classes for <?= e($termLabel[$term] ?? ('Term ' . $term)) ?> <?= (int) $year ?> yet.</p>
-    <?php endif; ?>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;">
+      <?php foreach ($classes as $cl): ?>
+        <a href="<?= url('/admin/teacher/students.php') ?>?term=<?= $term ?>&year=<?= $year ?>&class=<?= urlencode($cl) ?>"
+           class="btn btn-sm <?= $cl === $selected ? 'btn-primary' : 'btn-ghost' ?>"
+           style="font-size:0.78rem;padding:2px 10px;">
+          <?= e($cl) ?> &middot; <?= (int) ($counts[$cl] ?? 0) ?>
+        </a>
+      <?php endforeach; ?>
+    </div>
 
-    <?php foreach ($roster as $cl => $students): ?>
+    <?php if ($selected === ''): ?>
+      <p class="form-note" style="margin-top:14px;">No students are enrolled in your classes for <?= e($termLabel[$term] ?? ('Term ' . $term)) ?> <?= (int) $year ?> yet.</p>
+    <?php else: ?>
       <div style="border-top:1px solid var(--color-border);margin-top:16px;padding-top:12px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <h3 style="margin:0;"><?= e($cl) ?> <span class="badge badge-neutral"><?= count($students) ?> student<?= count($students) === 1 ? '' : 's' ?></span></h3>
+          <h3 style="margin:0;"><?= e($selected) ?> <span class="badge badge-neutral"><?= count($students) ?> student<?= count($students) === 1 ? '' : 's' ?></span></h3>
           <div class="row-actions">
-            <a href="<?= $urlRoster ?>?class=<?= urlencode($cl) ?>&term=<?= $term ?>&year=<?= $year ?>" class="card-link">Roster</a>
-            <a href="<?= $urlReg ?>?class=<?= urlencode($cl) ?>&term=<?= $term ?>&year=<?= $year ?>&date=<?= e(date('Y-m-d')) ?>" class="card-link">Mark register</a>
+            <a href="<?= $urlRoster ?>?class=<?= urlencode($selected) ?>&term=<?= $term ?>&year=<?= $year ?>" class="card-link">Roster</a>
+            <a href="<?= $urlReg ?>?class=<?= urlencode($selected) ?>&term=<?= $term ?>&year=<?= $year ?>&date=<?= e(date('Y-m-d')) ?>" class="card-link">Mark register</a>
           </div>
         </div>
         <?php if ($students): ?>
@@ -84,7 +94,7 @@ require __DIR__ . '/../../includes/admin_header.php';
           <p class="form-note" style="margin-top:8px;">No students enrolled in this class for this term.</p>
         <?php endif; ?>
       </div>
-    <?php endforeach; ?>
+    <?php endif; ?>
   <?php endif; ?>
 </div>
 <?php require __DIR__ . '/../../includes/admin_footer.php'; ?>
