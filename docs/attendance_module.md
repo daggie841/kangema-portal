@@ -38,10 +38,15 @@ Four separate concerns rather than one wide table:
    promotion, transfer and re-enrolment add new rows.
 3. `attendance_registers` + `attendance_records` — the day's register with per-student
    status/reason rows.
-4. `attendance_delegations` — replacement for editing `attendance_class_teachers`.
+4. `attendance_delegations` — temporary (date-scoped) marking rights, a complement to class
+   teacher duties.
+5. `attendance_class_teachers` — class-teacher duties. Assignments **persist across terms and
+   years** (term/year are metadata, not lookup keys): a teacher stays class teacher until the
+   assignment is revoked (`revoked_at`), reassigned to another teacher (newest non-revoked row
+   wins), or the account is deactivated.
 
 Supporting tables: `attendance_terms`, `attendance_day_overrides`, `attendance_reasons`,
-`attendance_class_teachers`, `attendance_teaching_staff`, `attendance_notices`.
+`attendance_teaching_staff`, `attendance_notices`.
 
 Design notes:
 

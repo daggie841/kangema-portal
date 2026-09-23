@@ -79,11 +79,21 @@ function att_enrollment(int $studentId, string $class, int $term, int $year): ?a
     }
 }
 
+/**
+ * Current class teacher of a class. Class-teacher assignments persist across
+ * terms and years: the newest non-revoked assignment wins, and it is only
+ * valid while the teacher account stays active. Passing term/year only
+ * selects which assignment row was last confirmed; it does not expire the role.
+ */
 function att_class_teacher_id(string $class, int $term, int $year): ?int {
     try {
         $row = db_query(
-            'SELECT teacher_id FROM attendance_class_teachers WHERE class_label = ? AND term = ? AND year = ? LIMIT 1',
-            [$class, $term, $year]
+            'SELECT ct.teacher_id
+             FROM attendance_class_teachers ct
+             JOIN users u ON u.id = ct.teacher_id AND u.is_active = 1
+             WHERE ct.class_label = ? AND ct.revoked_at IS NULL
+             ORDER BY ct.id DESC LIMIT 1',
+            [$class]
         )->fetch();
         return $row ? (int) $row['teacher_id'] : null;
     } catch (Throwable $e) {
@@ -172,10 +182,14 @@ function att_classes_for_term(int $uid, int $term, int $year): array {
             return array_keys($list);
         }
         $rows = db_query(
-            'SELECT class_label FROM attendance_class_teachers WHERE teacher_id = ? AND term = ? AND year = ? GROUP BY class_label',
-            [$uid, $term, $year]
+            'SELECT class_label FROM attendance_class_teachers WHERE teacher_id = ? AND revoked_at IS NULL GROUP BY class_label',
+            [$uid]
         )->fetchAll();
-        foreach ($rows as $r) $list[$r['class_label']] = 1;
+        foreach ($rows as $r) {
+            // Only the current (newest, non-revoked, active-account) class teacher
+            // keeps access — a reassignment hands the class over to the new teacher.
+            if (att_class_teacher_id($r['class_label'], $term, $year) === $uid) $list[$r['class_label']] = 1;
+        }
         $rows = db_query(
             'SELECT class_label FROM attendance_delegations WHERE teacher_id = ? AND term = ? AND year = ? AND revoked_at IS NULL GROUP BY class_label',
             [$uid, $term, $year]
