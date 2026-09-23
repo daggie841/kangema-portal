@@ -351,3 +351,74 @@ function att_year_label(int $year): string {
         return (string) $year;
     }
 }
+
+/**
+ * Class teacher recorded for a specific term/year period (historical fact).
+ * Unlike att_class_teacher_id (which is year-agnostic by design), this returns
+ * the exact assignment row stored for that class + term + year, if any.
+ */
+function att_class_teacher_for_period(string $class, int $term, int $year): ?array {
+    try {
+        $row = db_query(
+            'SELECT ct.teacher_id, u.full_name
+             FROM attendance_class_teachers ct
+             JOIN users u ON u.id = ct.teacher_id AND u.is_active = 1
+             WHERE ct.class_label = ? AND ct.term = ? AND ct.year = ? AND ct.revoked_at IS NULL
+             ORDER BY ct.id DESC LIMIT 1',
+            [$class, $term, $year]
+        )->fetch();
+        return $row ?: null;
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_class_teacher_for_period failed: ' . $e->getMessage());
+        return null;
+    }
+}
+
+/** All enrollment rows of one student, newest first, with the class teacher for that period. */
+function att_student_history_rows(int $studentId): array {
+    try {
+        $rows = db_query(
+            'SELECT e.*, s.full_name, s.admission_no, s.upi, s.gender, s.date_of_birth
+             FROM attendance_enrollments e
+             JOIN attendance_students s ON s.id = e.student_id
+             WHERE e.student_id = ?
+             ORDER BY e.year DESC, e.term DESC, e.id DESC',
+            [$studentId]
+        )->fetchAll();
+        foreach ($rows as &$r) {
+            $t = att_class_teacher_for_period($r['class_label'], (int) $r['term'], (int) $r['year']);
+            $r['teacher_name'] = $t ? $t['full_name'] : null;
+            $r['teacher_id'] = $t ? (int) $t['teacher_id'] : null;
+        }
+        return $rows;
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_student_history_rows failed: ' . $e->getMessage());
+        return [];
+    }
+}
+
+/** Attendance statistics for one student across one academic year. */
+function att_student_year_stats(int $studentId, int $year): array {
+    $out = ['marked' => 0, 'present' => 0, 'absent' => 0, 'late' => 0, 'left_early' => 0, 'excused' => 0, 'pct' => null];
+    try {
+        $r = db_query(
+            'SELECT COUNT(*) AS marked,
+                    SUM(status = "present") AS present,
+                    SUM(status = "absent") AS absent,
+                    SUM(status = "late") AS late,
+                    SUM(status = "left_early") AS left_early,
+                    SUM(status = "excused") AS excused
+             FROM attendance_records WHERE student_id = ? AND year = ?',
+            [$studentId, $year]
+        )->fetch();
+        if ($r) {
+            foreach (['marked', 'present', 'absent', 'late', 'left_early', 'excused'] as $k) {
+                $out[$k] = (int) ($r[$k] ?? 0);
+            }
+            $out['pct'] = $out['marked'] > 0 ? round(($out['present'] + $out['excused']) * 100 / $out['marked'], 1) : null;
+        }
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_student_year_stats failed: ' . $e->getMessage());
+    }
+    return $out;
+}

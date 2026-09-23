@@ -338,6 +338,7 @@ require __DIR__ . '/../../includes/admin_header.php';
             <td data-label="UPI"><?= e($s['upi'] ?? '—') ?></td>
             <td data-label="Actions">
               <button type="button" class="card-link" data-open-modal="modal-manage-<?= (int) $s['id'] ?>" style="background:none;border:none;padding:0;cursor:pointer;">Manage</button>
+              · <a class="card-link" href="<?= e(url('/admin/attendance/student_history') . '?id=' . (int) $s['id'] . '&class=' . urlencode($class) . '&term=' . $term . '&year=' . $year) ?>">History</a>
 
               <?= khs_modal_open('modal-manage-' . (int) $s['id'], 'Manage — ' . $s['full_name']) ?>
               <div class="form-stack">
@@ -347,6 +348,7 @@ require __DIR__ . '/../../includes/admin_header.php';
                     <?php foreach ($historyMap[(int) $s['student_id']] ?? [] as $row): ?>
                       • <?= e($row['class_label']) ?> — T<?= (int) $row['term'] ?> <?= (int) $row['year'] ?> (<?= e($row['status']) ?>)<br>
                     <?php endforeach; ?>
+                    <a href="<?= e(url('/admin/attendance/student_history') . '?id=' . (int) $s['id'] . '&class=' . urlencode($class) . '&term=' . $term . '&year=' . $year) ?>" class="card-link">Full academic history &rarr;</a>
                   </div>
                 </div>
                 <form method="post" action="<?= url('/admin/attendance/students.php') ?>">
