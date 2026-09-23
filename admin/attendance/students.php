@@ -130,6 +130,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $moved = 0;
                     foreach ($groups as $g) {
                         $gTargetClass = att_class_label($targetForm, $g['stream'] ?: null);
+                        $srcTeacherId = att_class_teacher_id($g['class_label'], $term, $year);
+                        if ($srcTeacherId && !att_class_teacher_id($gTargetClass, $targetTerm, $targetYear)) {
+                            db_query(
+                                'INSERT INTO attendance_class_teachers (class_label, term, year, teacher_id, created_by) VALUES (?, ?, ?, ?, ?)',
+                                [$gTargetClass, $targetTerm, $targetYear, $srcTeacherId, $uid]
+                            );
+                            audit('create', 'attendance_class_teacher', (int) db()->lastInsertId(), 'Carried class teacher of ' . $g['class_label'] . ' to ' . $gTargetClass . ' on promotion.');
+                        }
                         foreach (att_active_enrollments($g['class_label'], $term, $year) as $s) {
                             if (att_enrollment((int) $s['student_id'], $gTargetClass, $targetTerm, $targetYear)) continue;
                             db_query(
@@ -144,6 +152,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $ok = 'Bulk promotion complete across all streams: ' . $moved . ' student(s) advanced to ' . (att_forms()[$targetForm] ?? 'next class') . ' (Term ' . $targetTerm . ' ' . $targetYear . '), each keeping their stream.';
                 } else {
                     $targetClass = att_class_label($targetForm, $targetStream);
+                    $srcTeacherId = att_class_teacher_id($class, $term, $year);
+                    if ($srcTeacherId && !att_class_teacher_id($targetClass, $targetTerm, $targetYear)) {
+                        db_query(
+                            'INSERT INTO attendance_class_teachers (class_label, term, year, teacher_id, created_by) VALUES (?, ?, ?, ?, ?)',
+                            [$targetClass, $targetTerm, $targetYear, $srcTeacherId, $uid]
+                        );
+                        audit('create', 'attendance_class_teacher', (int) db()->lastInsertId(), 'Carried class teacher of ' . $class . ' to ' . $targetClass . ' on promotion.');
+                    }
                     $students = att_active_enrollments($class, $term, $year);
                     $moved = 0;
                     foreach ($students as $s) {
@@ -183,6 +199,10 @@ if ($class !== '') {
         )->fetchAll();
         $parse = att_parse_class($class);
         $nextForm = att_next_form($parse['form']) ?? ($parse['form'] > 0 ? $parse['form'] : 1);
+        $nextTerm = $term >= 3 ? 1 : $term + 1;
+        $nextTermYear = $term >= 3 ? $year + 1 : $year;
+        $nextTermRow = db_query('SELECT starts_on FROM attendance_terms WHERE term = ? AND year = ? ORDER BY is_active DESC, year DESC LIMIT 1', [$nextTerm, $nextTermYear])->fetch();
+        $nextTermDate = $nextTermRow && !empty($nextTermRow['starts_on']) ? $nextTermRow['starts_on'] : date('Y-m-d');
         $allEnrollments = db_query(
             'SELECT e.*, s.full_name FROM attendance_enrollments e JOIN attendance_students s ON s.id = e.student_id
              WHERE e.student_id IN (SELECT student_id FROM attendance_enrollments WHERE class_label = ? AND term = ? AND year = ?)
@@ -343,16 +363,17 @@ require __DIR__ . '/../../includes/admin_header.php';
   <div class="panel">
     <div class="panel-head"><h3>Bulk Promotion (whole class)</h3></div>
     <form method="post" class="form-row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;"
-          onsubmit="return confirm('Advance all active students to the next class? This creates a new enrollment for everyone — no history is overwritten.');">
+          onsubmit="return confirm('Advance all active students to the next class and term? This creates a new enrollment for everyone — no history is overwritten.');">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="promote">
       <input type="hidden" name="class" value="<?= e($class) ?>"><input type="hidden" name="term" value="<?= $term ?>"><input type="hidden" name="year" value="<?= $year ?>">
       <div class="form-group" style="margin:0;"><label for="p-form">To form</label><select id="p-form" name="target_form"><?php foreach (att_forms() as $f => $lbl): ?><option value="<?= $f ?>" <?= $f === $nextForm ? 'selected' : '' ?>><?= $lbl ?></option><?php endforeach; ?></select></div>
       <div class="form-group" style="margin:0;"><label for="p-stream">Stream</label><select id="p-stream" name="target_stream"><option value="all" selected>All streams</option><?php foreach ($streams as $g): ?><option value="<?= e($g['stream']) ?>"><?= e($g['stream']) ?></option><?php endforeach; ?></select></div>
-      <div class="form-group" style="margin:0;"><label for="p-term">To term</label><select id="p-term" name="target_term"><?php foreach ([1, 2, 3] as $t): ?><option value="<?= $t ?>" <?= $t === $term ? 'selected' : '' ?>>Term <?= $t ?></option><?php endforeach; ?></select></div>
-      <div class="form-group" style="margin:0;"><label for="p-year">To year</label><select id="p-year" name="target_year"><?php for ($y = (int) date('Y'); $y >= (int) date('Y') - 4; $y--): ?><option value="<?= $y ?>" <?= $y === $year ? 'selected' : '' ?>><?= $y ?></option><?php endfor; ?></select></div>
-      <div class="form-group" style="margin:0;"><label for="p-date">Effective date</label><input id="p-date" name="target_date" type="date" value="<?= e(date('Y-m-d')) ?>"></div>
+      <div class="form-group" style="margin:0;"><label for="p-term">To term</label><select id="p-term" name="target_term"><?php foreach ([1, 2, 3] as $t): ?><option value="<?= $t ?>" <?= $t === $nextTerm ? 'selected' : '' ?>>Term <?= $t ?></option><?php endforeach; ?></select></div>
+      <div class="form-group" style="margin:0;"><label for="p-year">To year</label><select id="p-year" name="target_year"><?php for ($y = (int) date('Y') + 1; $y >= (int) date('Y') - 4; $y--): ?><option value="<?= $y ?>" <?= $y === $nextTermYear ? 'selected' : '' ?>><?= $y ?></option><?php endfor; ?></select></div>
+      <div class="form-group" style="margin:0;"><label for="p-date">Effective date</label><input id="p-date" name="target_date" type="date" value="<?= e($nextTermDate) ?>"></div>
       <button type="submit" class="btn btn-primary btn-sm">Promote class</button>
+      <span style="color:var(--muted);font-size:0.75rem;">Defaults: next class, next term — adjust if promoting mid-term.</span>
     </form>
   </div>
 

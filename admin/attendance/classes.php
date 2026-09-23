@@ -44,12 +44,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } elseif ($stream !== null && !preg_match('/^[A-Za-z0-9 -]{1,40}$/', $stream)) {
                 $errors[] = 'The stream name can only contain letters, numbers, spaces and hyphens.';
             } else {
+                $oldLabel = att_class_label((int) $row['form'], $row['stream']);
+                $newLabel = att_class_label($form, $stream);
                 db_query(
                     'UPDATE attendance_classes SET form = ?, stream = ?, is_active = ? WHERE id = ?',
                     [$form, $stream, $active, $id]
                 );
-                audit('update', 'attendance_class', $id, 'Edited class: ' . att_class_label((int) $row['form'], $row['stream']) . ' -> ' . att_class_label($form, $stream));
-                $ok = 'Class saved as "' . att_class_label($form, $stream) . '".';
+                if ($oldLabel !== $newLabel) {
+                    foreach (db_query(
+                        'SELECT term, year, teacher_id FROM attendance_class_teachers WHERE class_label = ? AND revoked_at IS NULL',
+                        [$oldLabel]
+                    )->fetchAll() as $ct) {
+                        $dup = db_query(
+                            'SELECT id FROM attendance_class_teachers WHERE class_label = ? AND term = ? AND year = ?',
+                            [$newLabel, (int) $ct['term'], (int) $ct['year']]
+                        )->fetch();
+                        if (!$dup) {
+                            db_query(
+                                'INSERT INTO attendance_class_teachers (class_label, term, year, teacher_id, created_by) VALUES (?, ?, ?, ?, ?)',
+                                [$newLabel, (int) $ct['term'], (int) $ct['year'], (int) $ct['teacher_id'], (int) current_user()['id']]
+                            );
+                            audit('update', 'attendance_class_teacher', (int) db()->lastInsertId(), 'Carried class teacher from ' . $oldLabel . ' to ' . $newLabel . ' on class change.');
+                        }
+                    }
+                }
+                audit('update', 'attendance_class', $id, 'Edited class: ' . $oldLabel . ' -> ' . $newLabel);
+                $ok = 'Class saved as "' . $newLabel . '".';
             }
         } elseif ($action === 'toggle') {
             $id = (int) ($_POST['id'] ?? 0);
