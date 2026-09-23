@@ -28,7 +28,9 @@ function sb_active(string $key, string $active): string {
  * roles: '*' = every staff role, array = those roles only, [] = super admin only.
  */
 $ADMIN_NAV = [
-    ['key' => 'dashboard', 'icon' => '📊', 'url' => '/admin/index.php', 'label' => 'Dashboard', 'roles' => '*'],
+    // Teachers and alumni are redirected to their own dashboards by admin/index.php,
+    // so they get a single dashboard link instead of a duplicate "Dashboard" entry.
+    ['key' => 'dashboard', 'icon' => '📊', 'url' => '/admin/index.php', 'label' => 'Dashboard', 'roles' => ['super_admin', 'academic_manager', 'content_manager', 'editor', 'operations_manager', 'finance_manager']],
     ['key' => 'analytics', 'icon' => '📈', 'url' => '/admin/analytics.php', 'label' => 'Site Traffic', 'roles' => ['super_admin']],
     ['label' => 'Teacher Portal', 'icon' => '🍎', 'items' => [
         ['key' => 'teacherDashboard', 'url' => '/admin/teacher/index.php', 'label' => 'My Dashboard', 'roles' => ['teacher']],
