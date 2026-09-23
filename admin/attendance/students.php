@@ -150,6 +150,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                     audit('create', 'attendance_enrollment', $targetForm, 'Bulk promotion of all streams of ' . $class . ': ' . $moved . ' students to ' . (att_forms()[$targetForm] ?? 'next class') . ' T' . $targetTerm . ' ' . $targetYear);
                     $ok = 'Bulk promotion complete across all streams: ' . $moved . ' student(s) advanced to ' . (att_forms()[$targetForm] ?? 'next class') . ' (Term ' . $targetTerm . ' ' . $targetYear . '), each keeping their stream.';
+                    if ($moved === 0) $ok .= ' No students were moved — either the Term ' . $term . ' ' . $year . ' roster for this class is empty, or every active student is already enrolled in the target class/term.';
                 } else {
                     $targetClass = att_class_label($targetForm, $targetStream);
                     $srcTeacherId = att_class_teacher_id($class, $term, $year);
@@ -173,6 +174,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                     audit('create', 'attendance_enrollment', $targetForm, 'Bulk promotion of ' . $class . ': ' . $moved . ' students to ' . $targetClass . ' T' . $targetTerm . ' ' . $targetYear);
                     $ok = 'Bulk promotion complete: ' . $moved . ' student(s) advanced to ' . $targetClass . ' (Term ' . $targetTerm . ' ' . $targetYear . ').';
+                    if ($moved === 0) $ok .= ' No students were moved — either the Term ' . $term . ' ' . $year . ' roster for this class is empty, or every active student is already enrolled in the target class/term.';
                 }
             } elseif ($action === 'csv') {
                 $moved = att_import_csv($class, $term, $year, $uid);
@@ -190,6 +192,20 @@ $removed = [];
 $allEnrollments = [];
 if ($class !== '') {
     $active = att_active_enrollments($class, $term, $year);
+    $prevEnrollHint = null;
+    if (count($active) === 0) {
+        $prevTerm = $term > 1 ? $term - 1 : 3;
+        $prevYear = $term > 1 ? $year : $year - 1;
+        $prevCount = count(att_active_enrollments($class, $prevTerm, $prevYear));
+        if ($prevCount > 0) {
+            $prevEnrollHint = [
+                'count' => $prevCount,
+                'term' => $prevTerm,
+                'year' => $prevYear,
+                'url' => url('/admin/attendance/students') . '?class=' . urlencode($class) . '&term=' . $prevTerm . '&year=' . $prevYear,
+            ];
+        }
+    }
     try {
         $removed = db_query(
             'SELECT e.*, s.full_name, s.admission_no FROM attendance_enrollments e JOIN attendance_students s ON s.id = e.student_id
@@ -263,6 +279,13 @@ require __DIR__ . '/../../includes/admin_header.php';
 <?php else: ?>
   <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
   <?php if ($ok !== ''): ?><div class="alert show"><?= $ok ?></div><?php endif; ?>
+  <?php if ($prevEnrollHint): ?>
+    <div class="alert show alert-warning" style="margin-bottom:14px;">
+      <strong>No enrollments for <?= e($class) ?> yet (Term <?= $term ?> <?= $year ?>).</strong>
+      <?= (int) $prevEnrollHint['count'] ?> active student(s) are still enrolled in Term <?= (int) $prevEnrollHint['term'] ?> <?= (int) $prevEnrollHint['year'] ?>.
+      <a href="<?= e($prevEnrollHint['url']) ?>" style="font-weight:600;text-decoration:underline;">Open the Term <?= (int) $prevEnrollHint['term'] ?> <?= (int) $prevEnrollHint['year'] ?> roster</a> to promote them with the Bulk Promotion panel below.
+    </div>
+  <?php endif; ?>
 
   <div class="panel">
     <div class="panel-head"><h3>Add Student</h3></div>
