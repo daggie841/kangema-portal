@@ -185,7 +185,7 @@ require __DIR__ . '/../../includes/admin_header.php';
                     <button type="button" class="card-link" data-open-modal="modal-manage-<?= (int) $s['id'] ?>" style="background:none;border:none;padding:0;cursor:pointer;">Manage</button>
                     &middot;
                   <?php endif; ?>
-                  <a class="card-link" href="<?= e($urlHistory . '?id=' . (int) $s['id'] . '&class=' . urlencode($selected) . '&term=' . $term . '&year=' . $year) ?>">History</a>
+                  <a class="card-link" href="<?= e($urlHistory . '?id=' . (int) $s['student_id'] . '&class=' . urlencode($selected) . '&term=' . $term . '&year=' . $year) ?>">History</a>
 
                   <?php if ($manageOk): ?>
                   <?= khs_modal_open('modal-manage-' . (int) $s['id'], 'Manage — ' . $s['full_name']) ?>
@@ -196,7 +196,7 @@ require __DIR__ . '/../../includes/admin_header.php';
                         <?php foreach ($historyMap[(int) $s['student_id']] ?? [] as $row): ?>
                           &bull; <?= e($row['class_label']) ?> — T<?= (int) $row['term'] ?> <?= (int) $row['year'] ?> (<?= e($row['status']) ?>)<br>
                         <?php endforeach; ?>
-                        <a href="<?= e($urlHistory . '?id=' . (int) $s['id'] . '&class=' . urlencode($selected) . '&term=' . $term . '&year=' . $year) ?>" class="card-link">Full academic history &rarr;</a>
+                        <a href="<?= e($urlHistory . '?id=' . (int) $s['student_id'] . '&class=' . urlencode($selected) . '&term=' . $term . '&year=' . $year) ?>" class="card-link">Full academic history &rarr;</a>
                       </div>
                     </div>
                     <form method="post" action="<?= url('/admin/teacher/students.php') ?>">
