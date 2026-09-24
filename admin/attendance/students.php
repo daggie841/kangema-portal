@@ -189,7 +189,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $active = [];
 $removed = [];
-$allEnrollments = [];
 if ($class !== '') {
     $active = att_active_enrollments($class, $term, $year);
     $prevEnrollHint = null;
@@ -219,18 +218,9 @@ if ($class !== '') {
         $nextTermYear = $term >= 3 ? $year + 1 : $year;
         $nextTermRow = db_query('SELECT starts_on FROM attendance_terms WHERE term = ? AND year = ? ORDER BY is_active DESC, year DESC LIMIT 1', [$nextTerm, $nextTermYear])->fetch();
         $nextTermDate = $nextTermRow && !empty($nextTermRow['starts_on']) ? $nextTermRow['starts_on'] : date('Y-m-d');
-        $allEnrollments = db_query(
-            'SELECT e.*, s.full_name FROM attendance_enrollments e JOIN attendance_students s ON s.id = e.student_id
-             WHERE e.student_id IN (SELECT student_id FROM attendance_enrollments WHERE class_label = ? AND term = ? AND year = ?)
-             ORDER BY s.full_name, e.year DESC, e.term DESC',
-            [$class, $term, $year]
-        )->fetchAll();
     } catch (Throwable $e) {
         khs_log('attendance', 'Roster load failed: ' . $e->getMessage());
     }
-    $historyMap = [];
-    foreach ($allEnrollments as $row) $historyMap[(int) $row['student_id']][] = $row;
-    $classesList = att_classes_for_term($uid, $term, $year);
     $streams = [];
     try {
         $streams = db_query(
@@ -319,75 +309,6 @@ require __DIR__ . '/../../includes/admin_header.php';
         <button type="submit" class="btn btn-ghost btn-sm">Import</button>
       </form>
     </details>
-  </div>
-
-  <div class="panel">
-    <div class="panel-head">
-      <h3>Active Register (<?= count($active) ?>)</h3>
-      <a href="<?= url('/admin/attendance/index.php') ?>?class=<?= e($class) ?>&term=<?= $term ?>&year=<?= $year ?>" class="card-link">Open register</a>
-    </div>
-    <div class="table-wrap table-wrap-scroll">
-      <table class="data-table keep-table compact">
-        <thead><tr><th style="width:44px;">#</th><th>Student</th><th>Adm no</th><th>UPI</th><th style="width:90px;">Actions</th></tr></thead>
-        <tbody>
-        <?php foreach ($active as $i => $s): ?>
-          <tr>
-            <td data-label="#"><?= $i + 1 ?></td>
-            <td data-label="Student"><?= e($s['full_name']) ?></td>
-            <td data-label="Adm no"><?= e($s['admission_no'] ?? '—') ?></td>
-            <td data-label="UPI"><?= e($s['upi'] ?? '—') ?></td>
-            <td data-label="Actions">
-              <?php if (att_is_admin()): ?>
-                <button type="button" class="card-link" data-open-modal="modal-manage-<?= (int) $s['id'] ?>" style="background:none;border:none;padding:0;cursor:pointer;">Manage</button>
-                &middot;
-              <?php endif; ?>
-              <a class="card-link" href="<?= e(url('/admin/attendance/student_history') . '?id=' . (int) $s['id'] . '&class=' . urlencode($class) . '&term=' . $term . '&year=' . $year) ?>">History</a>
-
-              <?php if (att_is_admin()): ?>
-              <?= khs_modal_open('modal-manage-' . (int) $s['id'], 'Manage — ' . $s['full_name']) ?>
-              <div class="form-stack">
-                <div>
-                  <label class="field-label" style="margin-bottom:4px;">History</label>
-                  <div class="manage-hist">
-                    <?php foreach ($historyMap[(int) $s['student_id']] ?? [] as $row): ?>
-                      &bull; <?= e($row['class_label']) ?> — T<?= (int) $row['term'] ?> <?= (int) $row['year'] ?> (<?= e($row['status']) ?>)<br>
-                    <?php endforeach; ?>
-                    <a href="<?= e(url('/admin/attendance/student_history') . '?id=' . (int) $s['id'] . '&class=' . urlencode($class) . '&term=' . $term . '&year=' . $year) ?>" class="card-link">Full academic history &rarr;</a>
-                  </div>
-                </div>
-                <form method="post" action="<?= url('/admin/attendance/students.php') ?>">
-                  <?= csrf_field() ?>
-                  <input type="hidden" name="action" value="transfer">
-                  <input type="hidden" name="class" value="<?= e($class) ?>"><input type="hidden" name="term" value="<?= $term ?>"><input type="hidden" name="year" value="<?= $year ?>">
-                  <input type="hidden" name="enrollment_id" value="<?= (int) $s['id'] ?>">
-                  <label class="field-label" style="margin-bottom:4px;">Move to class</label>
-                  <select name="target_class" required style="width:100%;"><?php foreach ($classesList as $c): if ($c === $class) continue; ?><option value="<?= e($c) ?>"><?= e($c) ?></option><?php endforeach; ?><option value="">Custom&hellip;</option></select>
-                  <input type="text" name="target_class_custom" placeholder="Custom class" maxlength="80" value="" style="margin-top:6px;width:100%;">
-                  <button type="submit" class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%;">Move</button>
-                </form>
-                <form method="post" action="<?= url('/admin/attendance/students.php') ?>" onsubmit="return confirm('Remove this student from the active register? History is kept.');">
-                  <?= csrf_field() ?>
-                  <input type="hidden" name="action" value="softdelete">
-                  <input type="hidden" name="class" value="<?= e($class) ?>"><input type="hidden" name="term" value="<?= $term ?>"><input type="hidden" name="year" value="<?= $year ?>">
-                  <input type="hidden" name="enrollment_id" value="<?= (int) $s['id'] ?>">
-                  <label class="field-label" style="margin-bottom:4px;">Remove from register</label>
-                  <select name="remove_status" required style="width:100%;">
-                    <option value="withdrawn">Withdrawn</option>
-                    <option value="transferred">Transferred</option>
-                    <option value="expelled">Expelled</option>
-                  </select>
-                  <input type="text" name="leave_reason" placeholder="Reason (required)" required maxlength="200" style="margin-top:6px;width:100%;">
-                  <button type="submit" class="btn btn-danger btn-sm" style="margin-top:8px;width:100%;">Remove</button>
-                </form>
-              </div>
-              <?= khs_modal_close() ?>
-              <?php endif; ?>
-            </td>
-          </tr>
-        <?php endforeach; ?>
-        </tbody>
-      </table>
-    </div>
   </div>
 
   <div class="panel">
