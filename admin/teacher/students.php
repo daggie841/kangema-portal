@@ -20,6 +20,7 @@ foreach ($classes as $cl) {
 $selected = $_GET['class'] ?? ($classes[0] ?? '');
 if (!in_array($selected, $classes, true)) $selected = $classes[0] ?? '';
 $students = $selected !== '' ? att_active_enrollments($selected, $term, $year) : [];
+$selectedSince = $selected !== '' ? att_class_teacher_assignment_year($uid, $selected) : null;
 
 $termLabel = [1 => 'Term 1', 2 => 'Term 2', 3 => 'Term 3'];
 $urlReg = url('/admin/attendance/index.php');
@@ -66,7 +67,9 @@ require __DIR__ . '/../../includes/admin_header.php';
     <?php else: ?>
       <div style="border-top:1px solid var(--color-border);margin-top:16px;padding-top:12px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <h3 style="margin:0;"><?= e($selected) ?> <span class="badge badge-neutral"><?= count($students) ?> student<?= count($students) === 1 ? '' : 's' ?></span></h3>
+          <h3 style="margin:0;"><?= e($selected) ?> <span class="badge badge-neutral"><?= count($students) ?> student<?= count($students) === 1 ? '' : 's' ?></span>
+            <?php if ($selectedSince): ?><span class="badge badge-neutral" style="font-size:0.68rem;">class-teacher since <?= (int) $selectedSince ?></span><?php endif; ?>
+          </h3>
           <div class="row-actions">
             <a href="<?= $urlRoster ?>?class=<?= urlencode($selected) ?>&term=<?= $term ?>&year=<?= $year ?>" class="card-link">Roster</a>
             <a href="<?= $urlReg ?>?class=<?= urlencode($selected) ?>&term=<?= $term ?>&year=<?= $year ?>&date=<?= e(date('Y-m-d')) ?>" class="card-link">Mark register</a>

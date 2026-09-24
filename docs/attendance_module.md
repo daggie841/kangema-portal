@@ -122,3 +122,22 @@ per-date overrides (holidays, exam days, out-of-term sessions).
   `att_class_teacher_for_period(,,)` (historical, year-scoped lookup).
 - Promotions create new enrollment rows and never touch old ones or attendance records
   (verified end-to-end 2026 -> 2027; sample data cleaned up afterwards).
+
+## Teacher class-teacher assignment (Phase 3)
+- `admin/users/teacher_assign.php` is now year-scoped. A **Roster view: term** + **Academic
+  year** selector drives both the roster/transfer section and where new class-teacher duties are
+  saved. Saving a class-teacher assignment writes a canonical `term=1` row for the selected
+  academic year (`attendance_class_teachers`), so "2028 + Form 1B -> Teacher Mary" is expressible
+  directly.
+- One teacher per class & year: repicking a class for the same year upserts the existing row;
+  different years keep separate historical rows. A class in the "Currently class teacher of"
+  list shows the latest year its duty was set/re-affirmed and is de-duplicated.
+- Carry-over behaviour (user decision) is unchanged: duties persist across terms/years until
+  revoked, reassigned to another teacher (newest non-revoked row wins), or the account is
+  deactivated. Un-ticking a class in the form (or **Revoke**) still revokes access everywhere.
+- Teacher dashboard (`admin/teacher/index.php`) and My Students
+  (`admin/teacher/students.php`) label each class-teacher role with the year it was set
+  ("Class teacher · since 2026") using the active (persistent) lookup, so the new academic
+  year's assignment is applied automatically when it is created.
+- Helpers added: `att_teacher_assignments(,)` (exact-year active rows) and
+  `att_class_teacher_assignment_year(,)` (year of the row currently granting the duty).

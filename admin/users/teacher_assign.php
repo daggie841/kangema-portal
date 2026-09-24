@@ -66,7 +66,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             audit('update', 'teacher_profile', $id, 'Set designation "' . $designation . '" for ' . $teacher['full_name']);
             $ok = 'Teacher role / designation saved.';
         } elseif ($action === 'assign_classes') {
-            $term = max(1, min(3, (int) ($_POST['term'] ?? $selTerm)));
             $year = (int) ($_POST['year'] ?? $selYear);
             if ($year < 2020 || $year > 2100) $year = (int) date('Y');
             $selected = array_values(array_filter((array) ($_POST['classes'] ?? []), 'is_string'));
@@ -80,15 +79,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (isset($allowed[$label])) $final[$label] = 1;
             }
 
-            // Selected classes become (or stay) this teacher's class-teacher jobs.
-            // Assignments persist across terms and years until revoked/reassigned.
+            // Ticked classes become this teacher's class-teacher jobs, saved for the
+            // selected ACADEMIC YEAR (term is normalised to 1 — one teacher per class
+            // and year). Duties persist across terms and years until revoked/reassigned.
             foreach (array_keys($final) as $label) {
                 db_query(
                     'INSERT INTO attendance_class_teachers (class_label, term, year, teacher_id, created_by)
-                     VALUES (?, ?, ?, ?, ?)
+                     VALUES (?, 1, ?, ?, ?)
                      ON DUPLICATE KEY UPDATE teacher_id = VALUES(teacher_id), created_by = VALUES(created_by),
                        revoked_at = NULL, revoked_by = NULL',
-                    [$label, $term, $year, $id, (int) current_user()['id']]
+                    [$label, $year, $id, (int) current_user()['id']]
                 );
             }
             // Un-ticking a class revokes this teacher's access to it everywhere —
@@ -106,8 +106,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     array_merge([(int) current_user()['id'], $id], $toRevoke)
                 );
             }
-            audit('update', 'teacher_class_assignments', $id, 'Set class teacher duties (persist across terms) for Term ' . $term . ' ' . $year . ': ' . implode(', ', array_keys($final)));
-            $ok = 'Class teacher assignments saved. This teacher keeps these classes across term/year changes until they are revoked, reassigned, or the account is deactivated.';
+            audit('update', 'teacher_class_assignments', $id, 'Set class teacher duties for academic year ' . $year . ': ' . implode(', ', array_keys($final)));
+            $ok = 'Class teacher assignments saved for academic year ' . $year . '. This teacher keeps these classes across term/year changes until they are revoked, reassigned, or the account is deactivated.';
         } elseif ($action === 'revoke_class') {
             $rClass = trim((string) ($_POST['class'] ?? ''));
             if ($rClass !== '') {
@@ -195,12 +195,16 @@ $defined = att_defined_classes(true);
 $assignments = [];
 try {
     $assignments = db_query(
-        'SELECT class_label, term, year FROM attendance_class_teachers WHERE teacher_id = ? AND revoked_at IS NULL ORDER BY class_label',
+        'SELECT class_label, term, year FROM attendance_class_teachers WHERE teacher_id = ? AND revoked_at IS NULL ORDER BY class_label, year',
         [$id]
     )->fetchAll();
 } catch (Throwable $e) { $assignments = []; }
 $assignedSet = [];
-foreach ($assignments as $a) $assignedSet[$a['class_label']] = 1;
+$assignedYear = [];
+foreach ($assignments as $a) {
+    $assignedSet[$a['class_label']] = 1;
+    $assignedYear[$a['class_label']] = max($assignedYear[$a['class_label']] ?? 0, (int) $a['year']);
+}
 
 $rosterStudents = [];
 if ($rosterClass !== '') {
@@ -247,16 +251,16 @@ require __DIR__ . '/../../includes/admin_header.php';
 </div>
 
 <div class="panel">
-  <div class="panel-head"><h3>Class teacher assignments</h3></div>
+  <div class="panel-head"><h3>Class teacher assignments — academic year <?= (int) $selYear ?></h3></div>
   <form method="get" class="form-row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-    <div class="form-group" style="margin:0;"><label for="t-term">Term</label>
+    <div class="form-group" style="margin:0;"><label for="t-term">Roster view: term</label>
       <select id="t-term" name="term"><?php foreach ([1, 2, 3] as $tn): ?><option value="<?= $tn ?>" <?= $selTerm === $tn ? 'selected' : '' ?>>Term <?= $tn ?></option><?php endforeach; ?></select>
     </div>
-    <div class="form-group" style="margin:0;"><label for="t-year">Year</label>
+    <div class="form-group" style="margin:0;"><label for="t-year">Academic year</label>
       <input id="t-year" name="year" type="number" min="2020" max="2100" value="<?= (int) $selYear ?>">
     </div>
-    <button type="submit" class="btn btn-ghost btn-sm">Change term/year</button>
-    <span class="form-note" style="margin-left:10px;">Used for the roster &amp; transfers view; class-teacher assignments ignore it.</span>
+    <button type="submit" class="btn btn-ghost btn-sm">Change year</button>
+    <span class="form-note" style="margin-left:10px;">New class-teacher assignments are saved against the academic year selected above (one teacher per class &amp; year; duties persist across terms/years until revoked).</span>
   </form>
 
   <?php if ($defined): ?>
@@ -264,32 +268,33 @@ require __DIR__ . '/../../includes/admin_header.php';
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="assign_classes">
       <input type="hidden" name="teacher_id" value="<?= (int) $id ?>">
-      <input type="hidden" name="term" value="<?= (int) $selTerm ?>">
       <input type="hidden" name="year" value="<?= (int) $selYear ?>">
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:14px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:14px;">
         <?php foreach ($defined as $c):
             $label = att_class_label((int) $c['form'], $c['stream']);
             $checked = isset($assignedSet[$label]);
         ?>
           <label style="display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--color-border);border-radius:8px;<?= $checked ? 'background:var(--color-primary-tint);' : 'background:#fff;' ?>">
             <input type="checkbox" name="classes[]" value="<?= e($label) ?>" <?= $checked ? 'checked' : '' ?>> <?= e($label) ?>
+            <?php if (isset($assignedSet[$label])): ?><span class="badge badge-neutral" style="font-size:0.68rem;">since <?= isset($assignedYear[$label]) ? (int) $assignedYear[$label] : '–' ?></span><?php endif; ?>
           </label>
         <?php endforeach; ?>
       </div>
-      <button type="submit" class="btn btn-primary btn-sm">Save class assignments</button>
-      <span class="form-note" style="margin-left:10px;">Tick the classes this teacher is the class teacher of. Assignments carry over when the term or year changes and last until revoked here, reassigned, or the account is deactivated.</span>
+      <button type="submit" class="btn btn-primary btn-sm">Save class assignments for <?= (int) $selYear ?></button>
+      <span class="form-note" style="margin-left:10px;">Tick the classes this teacher is class teacher of for <?= (int) $selYear ?>. A ticked class applies for all terms of the year and carries over until revoked here, reassigned, or the account is deactivated. Un-ticking revokes access.</span>
     </form>
   <?php else: ?>
     <p class="form-note">No classes have been defined yet. <a href="<?= url('/admin/attendance/classes.php') ?>" class="card-link">Add classes first</a>.</p>
   <?php endif; ?>
 
   <?php if ($assignments): ?>
+    <?php $seenLabels = []; ?>
     <div style="margin-top:16px;border-top:1px solid var(--color-border);padding-top:12px;">
       <strong>Currently class teacher of (persists across terms/years):</strong>
       <ul style="margin:8px 0 0 18px;">
-        <?php foreach ($assignments as $a): ?>
+        <?php foreach ($assignments as $a): if (isset($seenLabels[$a['class_label']])) continue; $seenLabels[$a['class_label']] = 1; ?>
           <li style="margin-bottom:6px;">
-            <?= e($a['class_label']) ?>
+            <?= e($a['class_label']) ?> <span class="badge badge-neutral" style="font-size:0.68rem;">since <?= isset($assignedYear[$a['class_label']]) ? (int) $assignedYear[$a['class_label']] : '–' ?></span>
             <form method="post" style="display:inline;" onsubmit="return confirm('Revoke class teacher access to &quot;<?= e($a['class_label']) ?>&quot;? This teacher will no longer edit this class register until reassigned.');">
               <?= csrf_field() ?>
               <input type="hidden" name="action" value="revoke_class">

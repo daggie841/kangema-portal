@@ -54,6 +54,7 @@ $myClasses = att_classes_for_term($uid, $atTerm, $atYear);
 $classesData = [];
 $totals = ['students' => 0, 'registers' => 0, 'pending' => 0];
 foreach ($myClasses as $cl) {
+    $assignedSince = att_class_teacher_assignment_year($uid, $cl);
     $enrolled = count(att_active_enrollments($cl, $atTerm, $atYear));
     $regsTotal = 0;
     $lastReg = null;
@@ -74,7 +75,10 @@ foreach ($myClasses as $cl) {
     $todayReg = att_register($cl, $atTerm, $atYear, $today);
     if ($todayStatus['is_school_day'] && !$todayReg) $totals['pending']++;
 
-    if (att_is_class_teacher($uid, $cl, $atTerm, $atYear)) $role = ['Class teacher', 'badge-success'];
+    if (att_is_class_teacher($uid, $cl, $atTerm, $atYear)) {
+        $role = ['Class teacher', 'badge-success'];
+        if ($assignedSince) $role[0] .= ' · since ' . $assignedSince;
+    }
     elseif (isset($tStaff[$cl])) $role = ['Subject · ' . implode(', ', $tStaff[$cl]), 'badge-neutral'];
     else $role = ['Delegated', 'badge-warning'];
 

@@ -422,3 +422,33 @@ function att_student_year_stats(int $studentId, int $year): array {
     }
     return $out;
 }
+
+/** Classes a teacher is class teacher of, for one academic year (exact-year rows). */
+function att_teacher_assignments(int $teacherId, int $year): array {
+    try {
+        return db_query(
+            'SELECT class_label, term, year FROM attendance_class_teachers
+             WHERE teacher_id = ? AND year = ? AND revoked_at IS NULL ORDER BY class_label',
+            [$teacherId, $year]
+        )->fetchAll();
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_teacher_assignments failed: ' . $e->getMessage());
+        return [];
+    }
+}
+
+/** The academic year of the assignment row that currently gives this teacher the class. */
+function att_class_teacher_assignment_year(int $teacherId, string $class): ?int {
+    try {
+        $row = db_query(
+            'SELECT year FROM attendance_class_teachers
+             WHERE teacher_id = ? AND class_label = ? AND revoked_at IS NULL
+             ORDER BY id DESC LIMIT 1',
+            [$teacherId, $class]
+        )->fetch();
+        return $row ? (int) $row['year'] : null;
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_class_teacher_assignment_year failed: ' . $e->getMessage());
+        return null;
+    }
+}
