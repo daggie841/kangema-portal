@@ -96,7 +96,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'registe
             } else {
                 db_query(
                     'INSERT INTO attendance_records (register_id, student_id, class_label, form, term, year, attendance_date, session, status, reason_code, reason_detail, recorded_by)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     ON DUPLICATE KEY UPDATE
+                       status = VALUES(status),
+                       reason_code = VALUES(reason_code),
+                       reason_detail = VALUES(reason_detail),
+                       recorded_by = VALUES(recorded_by),
+                       edit_count = edit_count + 1,
+                       last_edited_by = VALUES(recorded_by),
+                       last_edited_at = NOW()',
                     [$registerId, $sid, $class, (int) $s['form'], $term, $year, $date, $session, $status, $rcode !== '' ? $rcode : null, $rdetail !== '' ? $rdetail : null, $uid]
                 );
                 $changes++;
@@ -146,7 +154,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'registe
 }
 
 $locked = $register && $register['status'] === 'locked';
-if ($locked && att_can_edit_locked($uid, $class, $term, $year)) {
+$canEditLocked = $locked && att_can_edit_locked($uid, $class, $term, $year);
+$editingLocked = $canEditLocked && ($_GET['edit'] ?? '') === '1';
+if ($editingLocked) {
     flash_set('warning', 'This register is already submitted. Your edits will be recorded with your name, the time and the reason you provide.');
 }
 if ($class !== '' && $day['is_school_day'] && $date < date('Y-m-d') && !$register) {
@@ -199,21 +209,25 @@ require __DIR__ . '/../../includes/admin_header.php';
 
 <?php if ($class === ''): ?>
   <div class="panel"><p class="form-note" style="margin:0;">No classes are assigned to you for this term, and no register access has been granted yet. Contact the school administrator or the class teacher.</p></div>
-<?php elseif ($register && $register['status'] === 'locked' && !att_can_edit_locked($uid, $class, $term, $year)): ?>
+<?php elseif ($register && $register['status'] === 'locked' && !$editingLocked): ?>
   <div class="panel">
     <div class="panel-head">
       <h3><?= e($class) ?> — <?= e(format_date($date)) ?> (read-only)</h3>
       <span class="badge badge-success">Submitted <?= $register['submitted_at'] ? e(format_date($register['submitted_at'], 'd M Y H:i')) : '' ?></span>
+      <?php if ($canEditLocked): ?>
+        <a href="<?= url('/admin/attendance/index.php') ?>?class=<?= urlencode($class) ?>&term=<?= $term ?>&year=<?= $year ?>&date=<?= urlencode($date) ?>&edit=1" class="btn btn-ghost btn-sm">Edit Register</a>
+      <?php endif; ?>
     </div>
-    <?php $records = att_records_map($class, $term, $year, $date); ?>
+    <?php $records = att_records_for_day($term, $year, $date, array_column($students, 'student_id')); ?>
     <table class="data-table keep-table">
-      <thead><tr><th>Admission No</th><th>Student</th><th>Status</th><th>Reason</th></tr></thead>
+      <thead><tr><th>#</th><th>Admission No</th><th>Student</th><th>Status</th><th>Reason</th></tr></thead>
       <tbody>
-      <?php foreach ($students as $s): $r = $records[$s['student_id']] ?? null; ?>
+      <?php foreach ($students as $i => $s): $r = $records[$s['student_id']] ?? null; ?>
         <tr>
+          <td data-label="#"><?= $i + 1 ?></td>
           <td data-label="Admission No"><?= e($s['admission_no'] ?? '—') ?></td>
           <td data-label="Student"><?= e($s['full_name']) ?></td>
-          <td data-label="Status"><span class="badge badge-<?= ($r['status'] ?? '') === 'absent' ? 'danger' : 'neutral' ?>"><?= $r ? e(att_status_label($r['status'])) : '—' ?></span></td>
+          <td data-label="Status"><span class="badge badge-<?= $r ? (($r['status'] === 'absent') ? 'danger' : (($r['status'] === 'late' || $r['status'] === 'left_early') ? 'warning' : (($r['status'] === 'excused') ? 'info' : 'success'))) : 'neutral' ?>"><?= $r ? e(att_status_label($r['status'])) : '—' ?></span></td>
           <td data-label="Reason"><?= $r ? e(att_reason_label($r['reason_code'], $r['reason_detail'], $canSensitive)) : '—' ?></td>
         </tr>
       <?php endforeach; ?>
@@ -225,6 +239,11 @@ require __DIR__ . '/../../includes/admin_header.php';
 <?php else: ?>
   <?php $locked = $register && $register['status'] === 'locked'; ?>
   <div class="panel">
+    <?php if ($editingLocked): ?>
+      <div style="margin-bottom:12px;">
+        <a href="<?= url('/admin/attendance/index.php') ?>?class=<?= urlencode($class) ?>&term=<?= $term ?>&year=<?= $year ?>&date=<?= urlencode($date) ?>" class="btn btn-ghost btn-sm">&larr; Back to read-only view</a>
+      </div>
+    <?php endif; ?>
     <form method="post" id="att-register-form" action="<?= url('/admin/attendance/index.php') ?>">
       <?= csrf_field() ?>
       <input type="hidden" name="form" value="register">

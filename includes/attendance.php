@@ -249,6 +249,25 @@ function att_records_map(?string $class, int $term, int $year, string $date, str
     }
 }
 
+/** Day records keyed by student_id regardless of class_label (unique per student/date/session). */
+function att_records_for_day(int $term, int $year, string $date, array $studentIds, string $session = 'FULL'): array {
+    if (!$studentIds) return [];
+    try {
+        $ids = array_map('intval', array_values(array_unique($studentIds)));
+        $ph = implode(',', array_fill(0, count($ids), '?'));
+        $rows = db_query(
+            'SELECT * FROM attendance_records WHERE student_id IN (' . $ph . ') AND attendance_date = ? AND session = ?',
+            array_merge($ids, [$date, $session])
+        )->fetchAll();
+        $map = [];
+        foreach ($rows as $r) $map[(int) $r['student_id']] = $r;
+        return $map;
+    } catch (Throwable $e) {
+        khs_log('attendance', 'att_records_for_day failed: ' . $e->getMessage());
+        return [];
+    }
+}
+
 function att_school_day_status(int $term, int $year, ?string $date): array {
     $date = $date ?? date('Y-m-d');
     $today = date('Y-m-d');
