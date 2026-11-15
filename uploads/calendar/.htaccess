@@ -1,0 +1,9 @@
+# Calendar notices are private files served through PHP after checking
+# whether the visitor may see the related activity.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
