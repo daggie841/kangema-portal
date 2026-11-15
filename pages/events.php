@@ -20,6 +20,13 @@ require __DIR__ . '/../includes/header.php';
 </section>
 <section class="section" id="events">
   <div class="container">
+    <div class="panel" style="display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:20px;">
+      <div>
+        <h3 style="margin:0 0 4px;">Looking for the full term calendar?</h3>
+        <p class="form-note" style="margin:0;">See every published school activity, filter by category and download the term calendar as a PDF.</p>
+      </div>
+      <a class="btn btn-primary btn-sm" href="<?= url('/pages/calendar.php') ?>">Open the School Calendar</a>
+    </div>
     <?php if ($events): ?>
     <div class="card-grid cols-3">
       <?php foreach ($events as $ev): ?>
