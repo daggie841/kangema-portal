@@ -125,7 +125,7 @@ function sb_can_view($roles): bool {
 <title><?= e($pageTitle) ?> | Admin | Kangema High School</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= url('/assets/css/style.css') ?>">
+<link rel="stylesheet" href="<?= url('/assets/css/style.css') ?>?v=<?= (int) (@filemtime(__DIR__ . '/../assets/css/style.css') ?: 1) ?>">
 </head>
 <body class="admin-body">
 <div class="admin-shell">

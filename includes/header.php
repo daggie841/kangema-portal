@@ -49,7 +49,7 @@ track_page_view(basename($_SERVER['SCRIPT_NAME'] ?? 'index.php'), trim($_SERVER[
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="64x64" href="<?= e(upload_url('uploads/favicon-rounded.png')) ?>">
 <link rel="apple-touch-icon" href="<?= e(upload_url('apple-touch-icon.png')) ?>">
-<link rel="stylesheet" href="<?= url('/assets/css/style.css') ?>">
+<link rel="stylesheet" href="<?= url('/assets/css/style.css') ?>?v=<?= (int) (@filemtime(__DIR__ . '/../assets/css/style.css') ?: 1) ?>">
 </head>
 <body>
 <header class="site-header">
