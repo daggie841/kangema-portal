@@ -123,7 +123,7 @@ require __DIR__ . '/../../includes/admin_header.php';
           <td data-label="Order"><?= (int) $c['sort_order'] ?></td>
           <td data-label="Status"><?= !empty($c['is_active']) ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-neutral">Hidden</span>' ?></td>
           <td data-label="Activities"><?= (int) ($counts[(int) $c['id']] ?? 0) ?></td>
-          <td><a class="card-link" href="<?= url('/admin/calendar/categories.php') ?>?edit=<?= (int) $c['id'] ?>">Edit</a></td>
+          <td><a class="card-link" href="<?= url('/admin/calendar/categories.php') ?>?edit=<?= (int) $c['id'] ?>#edit-category">Edit</a></td>
         </tr>
       <?php endforeach; ?>
       <?php if (!$categories): ?><tr><td colspan="7">No categories yet.</td></tr><?php endif; ?>
@@ -132,7 +132,7 @@ require __DIR__ . '/../../includes/admin_header.php';
   </div>
 </div>
 
-<div class="panel" style="margin-top:20px;">
+<div class="panel" id="edit-category" style="margin-top:20px;scroll-margin-top:80px;">
   <div class="panel-head">
     <h3><?= (int) $form['id'] > 0 ? 'Edit Category' : 'Add a Category' ?></h3>
     <?php if ((int) $form['id'] > 0): ?><a class="card-link" href="<?= url('/admin/calendar/categories.php') ?>">Cancel edit</a><?php endif; ?>
@@ -156,4 +156,24 @@ require __DIR__ . '/../../includes/admin_header.php';
     <button type="submit" class="btn btn-primary"><?= (int) $form['id'] > 0 ? 'Save Category' : 'Add Category' ?></button>
   </form>
 </div>
+<?php if ($editId > 0): ?>
+<script>
+  (function () {
+    if (window.location.hash !== '#edit-category') {
+      window.location.replace(window.location.pathname + window.location.search + '#edit-category');
+    }
+    function revealForm() {
+      var panel = document.getElementById('edit-category');
+      if (panel) panel.scrollIntoView({ block: 'start' });
+      var name = document.getElementById('c-name');
+      if (name) name.focus({ preventScroll: true });
+    }
+    if (document.readyState === 'complete') {
+      revealForm();
+    } else {
+      window.addEventListener('load', revealForm);
+    }
+  })();
+</script>
+<?php endif; ?>
 <?php require __DIR__ . '/../../includes/admin_footer.php'; ?>
