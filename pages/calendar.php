@@ -206,16 +206,24 @@ require __DIR__ . '/../includes/header.php';
               if (!$inMonth) $classes[] = 'is-other';
               if ($key === $today->format('Y-m-d')) $classes[] = 'is-today';
               if ($key === $selectedKey) $classes[] = 'is-selected';
+              if ((int) $day->format('N') >= 6) $classes[] = 'is-weekend';
               if ($events) $classes[] = 'has-events';
+              $dayTitle = $events ? implode(' · ', array_map(static fn($x) => $x['title'], $events)) : '';
           ?>
-            <a class="<?= implode(' ', $classes) ?>" role="gridcell" href="<?= $inMonth ? e($qs(['day' => $key, 'month' => $day->format('Y-m')])) : '#' ?>" <?= $inMonth ? '' : 'tabindex="-1" aria-hidden="true"' ?>>
+            <a class="<?= implode(' ', $classes) ?>" role="gridcell" href="<?= $inMonth ? e($qs(['day' => $key, 'month' => $day->format('Y-m')])) : '#' ?>" <?= $inMonth ? '' : 'tabindex="-1" aria-hidden="true"' ?> <?= $dayTitle ? 'title="' . e($dayTitle) . '"' : '' ?>>
               <span class="cal-day-num"><?= (int) $day->format('j') ?></span>
               <?php if ($events): ?>
-                <span class="cal-dots">
+                <span class="cal-dots" aria-hidden="true">
                   <?php foreach (array_slice($events, 0, 4) as $ev): ?>
                     <span class="cal-dot" style="background:<?= e($ev['category_color'] ?: '#0b4a3a') ?>;"></span>
                   <?php endforeach; ?>
                   <?php if (count($events) > 4): ?><span class="cal-dot-more">+<?= count($events) - 4 ?></span><?php endif; ?>
+                </span>
+                <span class="cal-ev-list">
+                  <?php foreach (array_slice($events, 0, 2) as $ev): ?>
+                    <span class="cal-ev" style="--cal-ev:<?= e($ev['category_color'] ?: '#0b4a3a') ?>;"><?= e($ev['title']) ?></span>
+                  <?php endforeach; ?>
+                  <?php if (count($events) > 2): ?><span class="cal-ev-more">+<?= count($events) - 2 ?> more</span><?php endif; ?>
                 </span>
               <?php endif; ?>
             </a>
