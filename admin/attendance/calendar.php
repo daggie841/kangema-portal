@@ -79,7 +79,8 @@ $activeTerm = att_current_term();
 require __DIR__ . '/../../includes/admin_header.php';
 ?>
 <div class="panel">
-  <div class="panel-head"><h3>School Calendar</h3></div>
+  <div class="panel-head"><h3>School Calendar</h3><a href="<?= url('/admin/calendar/terms.php') ?>" class="card-link">Manage academic years &amp; terms &rarr;</a></div>
+  <p class="form-note">This page manages attendance day overrides and term dates used by registers. School activities, approval and publishing live in the <a href="<?= url('/admin/calendar/index.php') ?>">School Calendar module</a>.</p>
   <div class="alerts-top-fallback">
     <?php foreach ($errors as $err): ?><?= khs_alert('error', $err) ?><?php endforeach; ?>
     <?php if ($ok !== ''): ?><?= khs_alert('success', $ok) ?><?php endif; ?>

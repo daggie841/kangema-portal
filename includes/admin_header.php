@@ -48,8 +48,16 @@ $ADMIN_NAV = [
         ['key' => 'attReport', 'url' => '/admin/attendance/report.php', 'label' => 'Term Report', 'roles' => ['teacher', 'academic_manager']],
         ['key' => 'attOverview', 'url' => '/admin/attendance/overview.php', 'label' => 'Overview', 'roles' => ['academic_manager']],
         ['key' => 'attReasons', 'url' => '/admin/attendance/reasons.php', 'label' => 'Reason Codes', 'roles' => ['academic_manager']],
-        ['key' => 'attCalendar', 'url' => '/admin/attendance/calendar.php', 'label' => 'School Calendar', 'roles' => ['academic_manager']],
+        ['key' => 'attCalendar', 'url' => '/admin/attendance/calendar.php', 'label' => 'Attendance Term Days', 'roles' => ['academic_manager']],
         ['key' => 'attClasses', 'url' => '/admin/attendance/classes.php', 'label' => 'Manage Classes', 'roles' => ['super_admin']],
+    ]],
+    ['label' => 'School Calendar', 'icon' => '🗓️', 'items' => [
+        ['key' => 'calDashboard', 'url' => '/admin/calendar/index.php', 'label' => 'Calendar Overview', 'roles' => ['teacher', 'academic_manager']],
+        ['key' => 'calEvents', 'url' => '/admin/calendar/events.php', 'label' => 'Activities', 'roles' => ['teacher', 'academic_manager']],
+        ['key' => 'calApprovals', 'url' => '/admin/calendar/approvals.php', 'label' => 'Approval Queue', 'roles' => ['academic_manager']],
+        ['key' => 'calTerms', 'url' => '/admin/calendar/terms.php', 'label' => 'Academic Years &amp; Terms', 'roles' => ['academic_manager']],
+        ['key' => 'calCategories', 'url' => '/admin/calendar/categories.php', 'label' => 'Categories', 'roles' => ['academic_manager']],
+        ['key' => 'calGuardians', 'url' => '/admin/calendar/guardians.php', 'label' => 'Guardian Contacts', 'roles' => ['academic_manager']],
     ]],
     ['label' => 'Website Content', 'icon' => '📝', 'items' => [
         ['key' => 'leadership', 'url' => '/admin/leadership/list.php', 'label' => 'History &amp; Leadership', 'roles' => ['content_manager', 'editor']],
