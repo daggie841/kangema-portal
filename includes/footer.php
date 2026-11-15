@@ -60,6 +60,8 @@ try {
         <ul>
           <li><a href="<?= url('/pages/news.php') ?>">News &amp; Announcements</a></li>
           <li><a href="<?= url('/pages/events.php') ?>">Upcoming Events</a></li>
+          <li><a href="<?= url('/pages/calendar.php') ?>">School Calendar</a></li>
+          <li><a href="<?= url('/parent/login.php') ?>">Parent Portal</a></li>
           <li><a href="<?= url('/pages/gallery.php') ?>">Photo Gallery</a></li>
           <li><a href="<?= url('/pages/contact.php#location') ?>">How to Get Here</a></li>
           <li><a href="<?= url('/admin/login.php') ?>">Staff / Admin Login</a></li>

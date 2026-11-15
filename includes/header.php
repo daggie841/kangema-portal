@@ -88,7 +88,15 @@ track_page_view(basename($_SERVER['SCRIPT_NAME'] ?? 'index.php'), trim($_SERVER[
             <li><a href="<?= url('/pages/documents.php') ?>">Document Centre</a></li>
           </ul>
         </li>
-        <li><a href="<?= url('/pages/news.php') ?>" class="<?= nav_class('news', $activeNav) ?>">News &amp; Events</a></li>
+        <li class="has-dropdown">
+          <a href="<?= url('/pages/news.php') ?>" class="<?= in_array($activeNav, ['news', 'calendar', 'parents'], true) ? 'active' : '' ?>" aria-expanded="false">News &amp; Events</a>
+          <ul class="dropdown">
+            <li><a href="<?= url('/pages/news.php') ?>">News &amp; Announcements</a></li>
+            <li><a href="<?= url('/pages/events.php') ?>">Upcoming Events</a></li>
+            <li><a href="<?= url('/pages/calendar.php') ?>">School Calendar</a></li>
+            <li><a href="<?= url('/parent/login.php') ?>">Parent Portal</a></li>
+          </ul>
+        </li>
         <li><a href="<?= url('/pages/blog.php') ?>" class="<?= nav_class('blog', $activeNav) ?>">Blog</a></li>
         <li class="has-dropdown">
           <a href="<?= url('/pages/facilities.php') ?>" class="<?= nav_class('more', $activeNav) ?>" aria-expanded="false">More</a>
