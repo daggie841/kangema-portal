@@ -121,8 +121,12 @@ $qs = static function (array $overrides = []) use ($year, $termNo, $categoryId, 
     return url('/pages/calendar.php') . '?' . http_build_query(array_merge($base, $overrides));
 };
 
-require __DIR__ . '/../includes/header.php';
+$isAjax = isset($_GET['ajax']) && $_GET['ajax'] === '1' && (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest');
+if (!$isAjax) {
+    require __DIR__ . '/../includes/header.php';
+}
 ?>
+<div id="calendar-root">
 <section class="page-hero">
   <div class="container">
     <p class="breadcrumb"><a href="<?= url('/index.php') ?>">Home</a> / School Calendar</p>
@@ -293,4 +297,69 @@ require __DIR__ . '/../includes/header.php';
     <p class="form-note" style="margin-top:16px;">Published by <?= e(setting('school_name', APP_NAME)) ?>. Postponed and cancelled activities stay on the calendar with a clear label. Printed copies may not include later changes.</p>
   </div>
 </section>
+</div>
+<?php if ($isAjax) { exit; } ?>
+<script>
+(function () {
+  'use strict';
+  var ROOT_ID = 'calendar-root';
+  function isCalendarUrl(href) {
+    try {
+      var u = new URL(href, window.location.origin);
+      return /\/pages\/calendar(\.php)?$/.test(u.pathname);
+    } catch (e) { return false; }
+  }
+  function withAjax(url) {
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + 'ajax=1';
+  }
+  async function loadCalendar(url, push) {
+    var root = document.getElementById(ROOT_ID);
+    if (!root) { window.location.href = url; return; }
+    root.style.opacity = '0.55';
+    root.style.pointerEvents = 'none';
+    try {
+      var res = await fetch(withAjax(url), { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var html = await res.text();
+      var parser = new DOMParser();
+      var doc = parser.parseFromString(html, 'text/html');
+      var next = doc.getElementById(ROOT_ID);
+      if (!next) { window.location.href = url; return; }
+      root.replaceWith(next);
+      if (push !== false) {
+        try { history.pushState({ url: url }, '', url); } catch (e) {}
+      }
+      document.title = doc.title || document.title;
+    } catch (err) {
+      window.location.href = url;
+    } finally {
+      var r = document.getElementById(ROOT_ID);
+      if (r) { r.style.opacity = ''; r.style.pointerEvents = ''; }
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a') : null;
+    if (!a) return;
+    var href = a.getAttribute('href');
+    if (!href || href.charAt(0) === '#' || a.target === '_blank') return;
+    if (!isCalendarUrl(href)) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    loadCalendar(href, true);
+  });
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || !form.classList || !form.classList.contains('cal-filters')) return;
+    e.preventDefault();
+    var fd = new FormData(form);
+    var params = new URLSearchParams();
+    fd.forEach(function (v, k) { params.append(k, v); });
+    var url = form.getAttribute('action') + '?' + params.toString();
+    loadCalendar(url, true);
+  });
+  window.addEventListener('popstate', function () {
+    if (isCalendarUrl(window.location.href)) loadCalendar(window.location.href, false);
+  });
+})();
+</script>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
