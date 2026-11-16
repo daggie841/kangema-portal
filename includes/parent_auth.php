@@ -333,7 +333,21 @@ function parent_deliver_otp(): array
 
     $sent = false;
     try {
-        $sent = khs_mail($email, $school . ' — parent verification code', $body);
+        require_once __DIR__ . '/../email/email_template.php';
+        $verifyUrl = url('/parent/verify.php');
+        $bodyHtml = '<p style="margin:0 0 14px 0;color:#374151;">Dear ' . e($name) . ',</p>'
+            . '<p style="margin:0 0 14px 0;color:#374151;">' . e($purpose) . ' for ' . e($school) . '.</p>'
+            . '<p style="margin:0 0 8px 0;color:#374151;">Your one-time verification code is:</p>'
+            . '<p style="margin:0 0 16px 0;text-align:center;font-size:32px;letter-spacing:0.35em;font-weight:700;color:#0b4a3a;">' . e($otp) . '</p>'
+            . '<p style="margin:0 0 14px 0;color:#374151;">The code expires in 10 minutes. If you did not request it, you can ignore this email.</p>'
+            . '<p style="margin:0;color:#6b7280;font-size:12px;">For your security, never share this code with anyone.</p>';
+        $html = khs_email_html(
+            'Your verification code',
+            $bodyHtml,
+            ['url' => $verifyUrl, 'label' => 'Enter your code'],
+            $school
+        );
+        $sent = khs_mail($email, $school . ' — parent verification code', $body, ['html' => $html]);
     } catch (Throwable $e) {
         khs_log('parent', 'OTP email failed: ' . $e->getMessage());
     }
