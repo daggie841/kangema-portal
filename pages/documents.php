@@ -28,8 +28,13 @@ try {
     khs_log('app', 'Public documents query failed: ' . $e->getMessage());
     $docs = []; $categories = [];
 }
-require __DIR__ . '/../includes/header.php';
+
+$isAjax = isset($_GET['ajax']) && $_GET['ajax'] === '1' && (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest');
+if (!$isAjax) {
+    require __DIR__ . '/../includes/header.php';
+}
 ?>
+<div id="documents-root">
 <section class="page-hero">
   <div class="container">
     <p class="breadcrumb"><a href="<?= url('/index.php') ?>">Home</a> / Services / Documents</p>
@@ -73,4 +78,61 @@ require __DIR__ . '/../includes/header.php';
     <?php endif; ?>
   </div>
 </section>
+</div>
+<?php if ($isAjax) { exit; } ?>
+<script>
+(function () {
+  'use strict';
+  var ROOT_ID = 'documents-root';
+  function isDocumentsUrl(href) {
+    try {
+      var u = new URL(href, window.location.origin);
+      return /\/pages\/documents(\.php)?$/.test(u.pathname);
+    } catch (e) { return false; }
+  }
+  function withAjax(url) {
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + 'ajax=1';
+  }
+  async function loadDocuments(url, push) {
+    var root = document.getElementById(ROOT_ID);
+    if (!root) { window.location.href = url; return; }
+    root.style.opacity = '0.55';
+    root.style.pointerEvents = 'none';
+    try {
+      var res = await fetch(withAjax(url), { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var html = await res.text();
+      var parser = new DOMParser();
+      var doc = parser.parseFromString(html, 'text/html');
+      var next = doc.getElementById(ROOT_ID);
+      if (!next) { window.location.href = url; return; }
+      root.replaceWith(next);
+      if (push !== false) {
+        try { history.pushState({ url: url }, '', url); } catch (e) {}
+      }
+      document.title = doc.title || document.title;
+    } catch (err) {
+      window.location.href = url;
+    } finally {
+      var r = document.getElementById(ROOT_ID);
+      if (r) { r.style.opacity = ''; r.style.pointerEvents = ''; }
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a') : null;
+    if (!a) return;
+    var href = a.getAttribute('href');
+    if (!href || href.charAt(0) === '#' || a.target === '_blank') return;
+    if (!isDocumentsUrl(href)) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    // Resolve relative hrefs (e.g. "?cat=2") against current URL.
+    var resolved = new URL(href, window.location.href).href;
+    loadDocuments(resolved, true);
+  });
+  window.addEventListener('popstate', function () {
+    if (isDocumentsUrl(window.location.href)) loadDocuments(window.location.href, false);
+  });
+})();
+</script>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
