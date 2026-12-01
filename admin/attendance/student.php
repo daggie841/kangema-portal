@@ -68,6 +68,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $student = db_query('SELECT * FROM attendance_students WHERE id = ?', [$id])->fetch();
             }
         }
+    } elseif ($action === 'guardian_save') {
+        $gid = (int) ($_POST['guardian_id'] ?? 0);
+        $gName = trim((string) ($_POST['g_full_name'] ?? ''));
+        $gRel = trim((string) ($_POST['g_relationship'] ?? 'Parent'));
+        $gPhone = trim((string) ($_POST['g_phone'] ?? ''));
+        $gEmail = trim((string) ($_POST['g_email'] ?? ''));
+        $primary = isset($_POST['g_is_primary']) ? 1 : 0;
+        if ($gName === '') { $errors[] = 'Enter the guardian\'s full name.'; }
+        elseif ($gEmail === '' || !filter_var($gEmail, FILTER_VALIDATE_EMAIL)) { $errors[] = 'A valid guardian email is required so the parent can activate their account.'; }
+        if (!$errors) {
+            if ($primary) {
+                db_query('UPDATE student_guardians SET is_primary = 0 WHERE student_id = ?', [$id]);
+            }
+            if ($gid > 0) {
+                $row = db_query('SELECT * FROM student_guardians WHERE id = ? AND student_id = ? LIMIT 1', [$gid, $id])->fetch();
+                if (!$row) { $errors[] = 'Guardian not found.'; }
+                else {
+                    db_query(
+                        'UPDATE student_guardians SET full_name = ?, relationship = ?, phone = ?, email = ?, is_primary = ? WHERE id = ?',
+                        [mb_substr($gName, 0, 120), mb_substr($gRel !== '' ? $gRel : 'Guardian', 0, 40), $gPhone !== '' ? mb_substr($gPhone, 0, 30) : null, mb_substr($gEmail, 0, 150), $primary, $gid]
+                    );
+                    audit('update', 'student_guardian', $gid, 'Updated guardian ' . $gName . ' for student #' . $id);
+                    $ok = 'Guardian contact updated.';
+                }
+            } else {
+                db_query(
+                    'INSERT INTO student_guardians (student_id, full_name, relationship, phone, email, is_primary) VALUES (?, ?, ?, ?, ?, ?)',
+                    [$id, mb_substr($gName, 0, 120), mb_substr($gRel !== '' ? $gRel : 'Guardian', 0, 40), $gPhone !== '' ? mb_substr($gPhone, 0, 30) : null, mb_substr($gEmail, 0, 150), $primary]
+                );
+                $gid = (int) db()->lastInsertId();
+                audit('create', 'student_guardian', $gid, 'Added guardian ' . $gName . ' for student #' . $id);
+                $ok = 'Guardian contact added.';
+            }
+        }
+    } elseif ($action === 'guardian_delete') {
+        $gid = (int) ($_POST['guardian_id'] ?? 0);
+        $row = db_query('SELECT * FROM student_guardians WHERE id = ? AND student_id = ? LIMIT 1', [$gid, $id])->fetch();
+        if ($row) {
+            db_query('DELETE FROM student_guardians WHERE id = ?', [$gid]);
+            audit('delete', 'student_guardian', $gid, 'Removed guardian ' . $row['full_name'] . ' for student #' . $id);
+            $ok = 'Guardian contact removed.';
+        } else {
+            $errors[] = 'Guardian not found.';
+        }
     }
 }
 
@@ -168,13 +212,13 @@ require __DIR__ . '/../../includes/admin_header.php';
 </div>
 
 <div class="panel">
-  <div class="panel-head"><h3>Guardian contacts</h3><a class="card-link" href="<?= url('/admin/calendar/guardians.php') ?>?student_id=<?= $id ?>">Manage guardians &rarr;</a></div>
+  <div class="panel-head"><h3>Guardian contacts</h3><a class="card-link" href="<?= url('/admin/calendar/guardians.php') ?>?student_id=<?= $id ?>">Open full guardian manager &rarr;</a></div>
   <?php if (!$guardians): ?>
-    <p class="form-note" style="margin:0;">No guardian contacts recorded. Add one so the parent can activate their portal account.</p>
+    <p class="form-note" style="margin:0 0 12px 0;">No guardian contacts recorded. Add one so the parent can activate their portal account.</p>
   <?php else: ?>
-    <div class="table-wrap" style="border:none;">
+    <div class="table-wrap" style="margin-bottom:16px;">
       <table class="data-table responsive-cards">
-        <thead><tr><th>Name</th><th>Relationship</th><th>Phone</th><th>Email</th><th>Primary</th></tr></thead>
+        <thead><tr><th>Name</th><th>Relationship</th><th>Phone</th><th>Email</th><th>Primary</th><th></th></tr></thead>
         <tbody>
         <?php foreach ($guardians as $g): ?>
           <tr>
@@ -183,12 +227,48 @@ require __DIR__ . '/../../includes/admin_header.php';
             <td data-label="Phone"><?= e($g['phone'] ?: '—') ?></td>
             <td data-label="Email"><?= e($g['email'] ?: '—') ?></td>
             <td data-label="Primary"><?= !empty($g['is_primary']) ? '<span class="badge badge-success">Primary</span>' : '—' ?></td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="card-link" style="background:none;border:none;padding:0;font:inherit;cursor:pointer;"
+                      onclick="document.getElementById('g-edit-<?= (int) $g['id'] ?>').style.display='block';">Edit</button>
+              <form method="post" style="display:inline;" onsubmit="return confirm('Remove this guardian contact?');">
+                <?= csrf_field() ?><input type="hidden" name="action" value="guardian_delete"><input type="hidden" name="guardian_id" value="<?= (int) $g['id'] ?>">
+                <button type="submit" class="card-link" style="background:none;border:none;padding:0;font:inherit;cursor:pointer;">Remove</button>
+              </form>
+            </td>
+          </tr>
+          <tr id="g-edit-<?= (int) $g['id'] ?>" style="display:none;">
+            <td colspan="6" style="padding:0;">
+              <form method="post" class="form-row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;padding:12px;background:var(--color-surface-alt);">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="guardian_save">
+                <input type="hidden" name="guardian_id" value="<?= (int) $g['id'] ?>">
+                <div class="form-group" style="margin:0;"><label>Name</label><input name="g_full_name" type="text" maxlength="120" value="<?= e($g['full_name']) ?>" required></div>
+                <div class="form-group" style="margin:0;"><label>Relationship</label><input name="g_relationship" type="text" maxlength="40" value="<?= e($g['relationship']) ?>"></div>
+                <div class="form-group" style="margin:0;"><label>Phone</label><input name="g_phone" type="tel" maxlength="30" value="<?= e($g['phone'] ?? '') ?>"></div>
+                <div class="form-group" style="margin:0;"><label>Email</label><input name="g_email" type="email" maxlength="150" value="<?= e($g['email'] ?? '') ?>" required></div>
+                <div class="form-group" style="margin:0;display:flex;align-items:flex-end;"><label style="display:flex;gap:6px;align-items:center;margin:0;"><input type="checkbox" name="g_is_primary" value="1" <?= !empty($g['is_primary']) ? 'checked' : '' ?>> Primary</label></div>
+                <button type="submit" class="btn btn-primary btn-sm">Save</button>
+              </form>
+            </td>
           </tr>
         <?php endforeach; ?>
         </tbody>
       </table>
     </div>
   <?php endif; ?>
+
+  <h4 style="margin-top:0;"><?= empty($guardians) ? 'Add a guardian' : 'Add another guardian' ?></h4>
+  <form method="post" class="form-row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="guardian_save">
+    <input type="hidden" name="guardian_id" value="0">
+    <div class="form-group" style="margin:0;"><label for="g-name2">Full name</label><input id="g-name2" name="g_full_name" type="text" maxlength="120" required></div>
+    <div class="form-group" style="margin:0;"><label for="g-rel2">Relationship</label><input id="g-rel2" name="g_relationship" type="text" maxlength="40" value="Parent"></div>
+    <div class="form-group" style="margin:0;"><label for="g-phone2">Phone</label><input id="g-phone2" name="g_phone" type="tel" maxlength="30"></div>
+    <div class="form-group" style="margin:0;"><label for="g-email2">Email (required)</label><input id="g-email2" name="g_email" type="email" maxlength="150" required></div>
+    <div class="form-group" style="margin:0;display:flex;align-items:flex-end;"><label style="display:flex;gap:6px;align-items:center;margin:0;"><input type="checkbox" name="g_is_primary" value="1" <?= empty($guardians) ? 'checked' : '' ?>> Primary</label></div>
+    <button type="submit" class="btn btn-primary btn-sm">Add guardian</button>
+  </form>
 </div>
 
 <div class="panel">
