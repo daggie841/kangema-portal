@@ -101,9 +101,13 @@ $qs = static function (array $overrides = []) use ($year, $termNo, $categoryId, 
     return url('/parent/calendar.php') . '?' . http_build_query(array_merge($base, $overrides));
 };
 
-require __DIR__ . '/../includes/header.php';
-require __DIR__ . '/../includes/parent_nav.php';
+$isAjax = isset($_GET['ajax']) && $_GET['ajax'] === '1' && (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest');
+if (!$isAjax) {
+    require __DIR__ . '/../includes/header.php';
+    require __DIR__ . '/../includes/parent_nav.php';
+}
 ?>
+<div id="parent-calendar-root">
 <section class="page-hero">
   <div class="container">
     <p class="breadcrumb"><a href="<?= url('/index.php') ?>">Home</a> / <a href="<?= url('/parent/index.php') ?>">Parent Portal</a> / Calendar</p>
@@ -215,4 +219,70 @@ require __DIR__ . '/../includes/parent_nav.php';
     <?php endif; ?>
   </div>
 </section>
+</div>
+<?php if ($isAjax) { exit; } ?>
+<script>
+(function () {
+  'use strict';
+  var ROOT_ID = 'parent-calendar-root';
+  function isParentCalendarUrl(href) {
+    try {
+      var u = new URL(href, window.location.origin);
+      return /\/parent\/calendar(\.php)?$/.test(u.pathname);
+    } catch (e) { return false; }
+  }
+  function withAjax(url) {
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + 'ajax=1';
+  }
+  async function load(url, push) {
+    var root = document.getElementById(ROOT_ID);
+    if (!root) { window.location.href = url; return; }
+    root.style.opacity = '0.55';
+    root.style.pointerEvents = 'none';
+    try {
+      var res = await fetch(withAjax(url), { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var html = await res.text();
+      var parser = new DOMParser();
+      var doc = parser.parseFromString(html, 'text/html');
+      var next = doc.getElementById(ROOT_ID);
+      if (!next) { window.location.href = url; return; }
+      root.replaceWith(next);
+      if (push !== false) {
+        try { history.pushState({ url: url }, '', url); } catch (e) {}
+      }
+      document.title = doc.title || document.title;
+    } catch (err) {
+      window.location.href = url;
+    } finally {
+      var r = document.getElementById(ROOT_ID);
+      if (r) { r.style.opacity = ''; r.style.pointerEvents = ''; }
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a') : null;
+    if (!a) return;
+    var href = a.getAttribute('href');
+    if (!href || href.charAt(0) === '#' || a.target === '_blank') return;
+    if (!isParentCalendarUrl(href)) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    var resolved = new URL(href, window.location.href).href;
+    load(resolved, true);
+  });
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || !form.classList || !form.classList.contains('cal-filters')) return;
+    e.preventDefault();
+    var fd = new FormData(form);
+    var params = new URLSearchParams();
+    fd.forEach(function (v, k) { params.append(k, v); });
+    var url = form.getAttribute('action') + '?' + params.toString();
+    load(url, true);
+  });
+  window.addEventListener('popstate', function () {
+    if (isParentCalendarUrl(window.location.href)) load(window.location.href, false);
+  });
+})();
+</script>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
