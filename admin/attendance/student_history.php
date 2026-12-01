@@ -34,7 +34,10 @@ require __DIR__ . '/../../includes/admin_header.php';
 ?>
 <div class="panel-head" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
   <h3 style="margin:0;"><?= e($student['full_name']) ?></h3>
-  <a href="<?= e($back) ?>" class="btn btn-ghost btn-sm">&larr; Back to roster</a>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="<?= url('/admin/attendance/student.php') ?>?id=<?= (int) $student['id'] ?><?= $class !== '' ? '&class=' . urlencode($class) . '&term=' . $term . '&year=' . $year : '' ?>" class="btn btn-primary btn-sm">Edit details</a>
+    <a href="<?= e($back) ?>" class="btn btn-ghost btn-sm">&larr; Back to roster</a>
+  </div>
 </div>
 
 <div class="panel">

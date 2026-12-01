@@ -169,7 +169,7 @@ require __DIR__ . '/../../includes/admin_header.php';
     </div>
   <?php else: ?>
     <p><a class="card-link" href="<?= url('/admin/calendar/guardians.php') ?>">&larr; Choose another student</a></p>
-    <h4 style="margin-top:0;"><?= e($selected['full_name']) ?><?= $selected['admission_no'] ? ' <span class="form-note">' . e($selected['admission_no']) . '</span>' : '' ?></h4>
+    <h4 style="margin-top:0;"><?= e($selected['full_name']) ?><?= $selected['admission_no'] ? ' <span class="form-note">' . e($selected['admission_no']) . '</span>' : '' ?> <a class="card-link" href="<?= url('/admin/attendance/student.php') ?>?id=<?= (int) $selected['id'] ?>">View full profile &rarr;</a></h4>
 
     <?php if ($guardians): ?>
       <div class="table-wrap" style="margin-bottom:16px;">
