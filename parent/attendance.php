@@ -114,13 +114,13 @@ require __DIR__ . '/../includes/parent_nav.php';
         </form>
       </div>
 
-      <div class="stats-strip" style="margin-bottom:24px;grid-template-columns:repeat(4,1fr);">
+      <div class="stats-strip" style="margin-top:0;margin-bottom:24px;grid-template-columns:repeat(4,1fr);">
         <div class="stat-card"><div class="stat-value"><?= $stats['marked'] ?></div><div class="stat-label">Days marked</div></div>
         <div class="stat-card"><div class="stat-value"><?= $stats['present'] ?></div><div class="stat-label">Present</div></div>
         <div class="stat-card"><div class="stat-value"><?= $stats['absent'] ?></div><div class="stat-label">Absent</div></div>
         <div class="stat-card"><div class="stat-value"><?= $stats['late'] ?></div><div class="stat-label">Late</div></div>
       </div>
-      <div class="stats-strip" style="margin-bottom:24px;grid-template-columns:repeat(4,1fr);">
+      <div class="stats-strip" style="margin-top:0;margin-bottom:24px;grid-template-columns:repeat(4,1fr);">
         <div class="stat-card"><div class="stat-value"><?= $stats['left_early'] ?></div><div class="stat-label">Left early</div></div>
         <div class="stat-card"><div class="stat-value"><?= $stats['excused'] ?></div><div class="stat-label">Excused</div></div>
         <div class="stat-card"><div class="stat-value"><?= $rate !== null ? $rate . '%' : '—' ?></div><div class="stat-label">Attendance rate</div></div>
