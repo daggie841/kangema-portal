@@ -13,6 +13,7 @@ $parentChild = $parentUser ? parent_active_child() : null;
 $parentLinks = [
     'dashboard' => ['label' => 'Dashboard', 'url' => '/parent/index.php'],
     'calendar' => ['label' => 'Calendar', 'url' => '/parent/calendar.php'],
+    'attendance' => ['label' => 'Attendance', 'url' => '/parent/attendance.php'],
     'notifications' => ['label' => 'Notifications' . ($parentUnread > 0 ? ' (' . $parentUnread . ')' : ''), 'url' => '/parent/notifications.php'],
     'children' => ['label' => 'My Children', 'url' => '/parent/link_child.php'],
 ];
