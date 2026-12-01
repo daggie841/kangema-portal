@@ -46,19 +46,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $enrolledOn = (string) ($_POST['enrolled_on'] ?? date('Y-m-d'));
                 if ($name === '') { $errors[] = 'Student name is required.'; }
                 else {
-                    $parse = att_parse_class($class);
-                    db_query(
-                        'INSERT INTO attendance_students (full_name, admission_no, upi, gender, date_of_birth, created_by) VALUES (?, ?, ?, ?, ?, ?)',
-                        [$name, $admission, $upi, $gender, $dob !== '' ? $dob : null, $uid]
-                    );
-                    $sid = (int) db()->lastInsertId();
-                    db_query(
-                        'INSERT INTO attendance_enrollments (student_id, class_label, form, stream, term, year, enrolled_on, status, created_by)
-                         VALUES (?, ?, ?, ?, ?, ?, ?, "active", ?)',
-                        [$sid, $class, $parse['form'] ?: 0, $parse['stream'], $term, $year, $enrolledOn, $uid]
-                    );
-                    audit('create', 'attendance_student', $sid, 'Added ' . $name . ' to ' . $class . ' T' . $term . ' ' . $year);
-                    $ok = 'Student ' . $name . ' added to ' . $class . '.';
+                    $gName = trim((string) ($_POST['guardian_name'] ?? ''));
+                    $gRel  = trim((string) ($_POST['guardian_relationship'] ?? 'Parent'));
+                    $gPhone = trim((string) ($_POST['guardian_phone'] ?? ''));
+                    $gEmail = trim((string) ($_POST['guardian_email'] ?? ''));
+                    if ($gEmail !== '' && !filter_var($gEmail, FILTER_VALIDATE_EMAIL)) {
+                        $errors[] = 'Enter a valid guardian email address.';
+                    } elseif ($gName !== '' && $gEmail === '') {
+                        $errors[] = 'A guardian email is required so the parent can activate their account.';
+                    }
+                    if (!$errors) {
+                        $parse = att_parse_class($class);
+                        db_query(
+                            'INSERT INTO attendance_students (full_name, admission_no, upi, gender, date_of_birth, created_by) VALUES (?, ?, ?, ?, ?, ?)',
+                            [$name, $admission, $upi, $gender, $dob !== '' ? $dob : null, $uid]
+                        );
+                        $sid = (int) db()->lastInsertId();
+                        db_query(
+                            'INSERT INTO attendance_enrollments (student_id, class_label, form, stream, term, year, enrolled_on, status, created_by)
+                             VALUES (?, ?, ?, ?, ?, ?, ?, "active", ?)',
+                            [$sid, $class, $parse['form'] ?: 0, $parse['stream'], $term, $year, $enrolledOn, $uid]
+                        );
+                        if ($gName !== '' && $gEmail !== '') {
+                            db_query(
+                                'INSERT INTO student_guardians (student_id, full_name, relationship, phone, email, is_primary) VALUES (?, ?, ?, ?, ?, 1)',
+                                [$sid, mb_substr($gName, 0, 120), mb_substr($gRel !== '' ? $gRel : 'Parent', 0, 40), $gPhone !== '' ? mb_substr($gPhone, 0, 30) : null, mb_substr($gEmail, 0, 150)]
+                            );
+                            audit('create', 'student_guardian', (int) db()->lastInsertId(), 'Added guardian ' . $gName . ' for ' . $name . ' (via roster)');
+                        }
+                        audit('create', 'attendance_student', $sid, 'Added ' . $name . ' to ' . $class . ' T' . $term . ' ' . $year);
+                        $ok = 'Student ' . $name . ' added to ' . $class . '.' . ($gName !== '' ? ' Guardian contact saved — the parent can now activate their account.' : '');
+                    }
                 }
             } elseif ($action === 'softdelete') {
                 $enrollId = (int) ($_POST['enrollment_id'] ?? 0);
@@ -278,7 +296,7 @@ require __DIR__ . '/../../includes/admin_header.php';
   <?php endif; ?>
 
   <div class="panel">
-    <div class="panel-head"><h3>Add Student</h3></div>
+    <div class="panel-head"><h3>Add Student</h3><a class="card-link" href="<?= url('/admin/calendar/guardians.php') ?>">Manage guardian contacts for any student &rarr;</a></div>
     <form method="post" class="form-row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="add">
@@ -291,6 +309,11 @@ require __DIR__ . '/../../includes/admin_header.php';
       <div class="form-group" style="margin:0;"><label for="s-gender">Gender</label><select id="s-gender" name="gender"><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></div>
       <div class="form-group" style="margin:0;"><label for="s-dob">D.O.B</label><input id="s-dob" name="date_of_birth" type="date"></div>
       <div class="form-group" style="margin:0;"><label for="s-enroll">Enrolled on</label><input id="s-enroll" name="enrolled_on" type="date" value="<?= e(date('Y-m-d')) ?>"></div>
+      <div style="flex-basis:100%;margin-top:4px;border-top:1px dashed var(--color-border);padding-top:8px;"></div>
+      <div class="form-group" style="margin:0;"><label for="s-gname">Guardian name</label><input id="s-gname" name="guardian_name" type="text" maxlength="120" placeholder="Parent / guardian full name"></div>
+      <div class="form-group" style="margin:0;"><label for="s-grel">Relationship</label><input id="s-grel" name="guardian_relationship" type="text" maxlength="40" value="Parent" placeholder="Mother, Father, Guardian"></div>
+      <div class="form-group" style="margin:0;"><label for="s-gphone">Guardian phone</label><input id="s-gphone" name="guardian_phone" type="tel" maxlength="30" placeholder="07..."></div>
+      <div class="form-group" style="margin:0;"><label for="s-gemail">Guardian email (required for parent portal)</label><input id="s-gemail" name="guardian_email" type="email" maxlength="150" placeholder="parent@example.com"></div>
       <button type="submit" class="btn btn-primary btn-sm">Add</button>
     </form>
 
