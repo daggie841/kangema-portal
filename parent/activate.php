@@ -29,19 +29,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errors[] = 'There is no email address on file for this guardian. Please contact the school office so a parent account can be activated.';
             } else {
                 $existing = parent_account_by_email($email);
+                $allIds = array_map(static fn($s) => (int) $s['id'], parent_students_by_guardian_email($email));
+                if (!in_array((int) $student['id'], $allIds, true)) $allIds[] = (int) $student['id'];
                 parent_pending_start([
                     'mode' => 'activate',
                     'email' => mb_strtolower($email),
                     'name' => $guardian['full_name'] ?: ($existing['full_name'] ?? 'Parent / Guardian'),
                     'phone' => $guardian['phone'] ?? '',
                     'student_id' => (int) $student['id'],
+                    'student_ids' => $allIds,
                     'admission_no' => (string) $student['admission_no'],
                     'relationship' => (string) ($guardian['relationship'] ?? 'Parent'),
                     'parent_id' => (int) ($existing['id'] ?? 0),
                 ]);
-                $sent = parent_deliver_otp();
+                $nKids = count($allIds);
+            $sent = parent_deliver_otp();
                 if ($sent['ok']) {
-                    flash_set('success', 'We sent a 6-digit code to ' . parent_mask_email($email) . '. Enter it on the next screen.');
+                    flash_set('success', 'We sent a 6-digit code to ' . parent_mask_email($email) . '. ' . ($nKids > 1 ? 'All ' . $nKids . ' children registered under this email will be added.' : 'Enter it on the next screen.'));
                     redirect('/parent/verify.php');
                 }
                 $errors[] = $sent['error'];

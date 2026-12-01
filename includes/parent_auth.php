@@ -193,6 +193,26 @@ function parent_find_guardian_match(string $admissionNo, string $contact): ?arra
 }
 
 /** A guardian email matching the signed-in parent's account email. */
+/**
+ * All students whose guardian record uses this email address.
+ */
+function parent_students_by_guardian_email(string $email): array {
+    $email = mb_strtolower(trim($email));
+    if ($email === '') return [];
+    try {
+        return db_query(
+            'SELECT s.* FROM attendance_students s
+             JOIN student_guardians g ON g.student_id = s.id
+             WHERE LOWER(g.email) = ?
+             GROUP BY s.id ORDER BY s.full_name',
+            [$email]
+        )->fetchAll();
+    } catch (Throwable $e) {
+        khs_log('parent', 'students_by_guardian_email failed: ' . $e->getMessage());
+        return [];
+    }
+}
+
 function parent_can_link_student(int $parentId, string $admissionNo): ?array
 {
     $parent = parent_current();
@@ -216,6 +236,21 @@ function parent_can_link_student(int $parentId, string $admissionNo): ?array
         khs_log('parent', 'Child link match failed: ' . $e->getMessage());
         return null;
     }
+}
+
+/**
+ * All unlinked students a signed-in parent may add, sharing the parent's email.
+ */
+function parent_linkable_students(int $parentId): array {
+    $parent = parent_current();
+    if (!$parent || (int) $parent['id'] !== $parentId) return [];
+    $email = mb_strtolower(trim((string) $parent['email']));
+    $linked = array_map(static fn($x) => (int) $x['id'], parent_children());
+    $out = [];
+    foreach (parent_students_by_guardian_email($email) as $s) {
+        if (!in_array((int) $s['id'], $linked, true)) $out[] = $s;
+    }
+    return $out;
 }
 
 function parent_create_account(string $email, string $name): int

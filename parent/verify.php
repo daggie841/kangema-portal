@@ -59,11 +59,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $parentId = $account ? (int) $account['id'] : parent_create_account($email, (string) ($pending['name'] ?? 'Parent / Guardian'));
                     }
                     db_query('UPDATE parent_accounts SET is_active = 1, email_verified_at = COALESCE(email_verified_at, NOW()) WHERE id = ?', [$parentId]);
-                    parent_link_student($parentId, $studentId, (string) ($pending['relationship'] ?? 'Parent'));
+                    $ids = $pending['student_ids'] ?? [$studentId];
+                    if (!is_array($ids) || !$ids) $ids = [$studentId];
+                    $linkedNames = [];
+                    foreach ($ids as $sid) {
+                        $sid = (int) $sid;
+                        if ($sid <= 0) continue;
+                        $s = cal_student($sid);
+                        if (!$s) continue;
+                        parent_link_student($parentId, $sid, (string) ($pending['relationship'] ?? 'Parent'));
+                        $linkedNames[] = $s['full_name'];
+                    }
                     parent_sign_in($parentId);
                     parent_pending_clear();
-                    flash_set('success', 'Your account is active. ' . $student['full_name'] . ' has been added to your account.');
-                    audit('parent_activate', 'parent_account', $parentId, 'Parent activated account and linked student #' . $studentId);
+                    flash_set('success', 'Your account is active. ' . count($linkedNames) . ' child' . (count($linkedNames) === 1 ? '' : 'ren') . ' added: ' . implode(', ', $linkedNames) . '.');
+                    audit('parent_activate', 'parent_account', $parentId, 'Parent activated account and linked students #' . implode(',', $ids));
                     redirect('/parent/index.php');
                 }
 
@@ -74,16 +84,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (!$parent || (int) $parent['id'] !== $parentId) {
                         throw new RuntimeException('Please sign in again to add a child.');
                     }
-                    $studentId = (int) ($pending['student_id'] ?? 0);
-                    $student = cal_student($studentId);
-                    if (!$student) {
+                    $ids = $pending['student_ids'] ?? [($pending['student_id'] ?? 0)];
+                    if (!is_array($ids) || !$ids) $ids = [(int) ($pending['student_id'] ?? 0)];
+                    $linkedNames = [];
+                    foreach ($ids as $sid) {
+                        $sid = (int) $sid;
+                        if ($sid <= 0) continue;
+                        $s = cal_student($sid);
+                        if (!$s) continue;
+                        parent_link_student($parentId, $sid, (string) ($pending['relationship'] ?? 'Parent'));
+                        $linkedNames[] = $s['full_name'];
+                    }
+                    if (!$linkedNames) {
                         throw new RuntimeException('That student record could not be found.');
                     }
-                    parent_link_student($parentId, $studentId, (string) ($pending['relationship'] ?? 'Parent'));
                     parent_pending_clear();
-                    $_SESSION['parent_child_id'] = $studentId;
-                    audit('parent_link_child', 'parent_account', $parentId, 'Linked student #' . $studentId);
-                    flash_set('success', $student['full_name'] . ' has been added to your account.');
+                    $_SESSION['parent_child_id'] = (int) ($pending['student_id'] ?? $ids[0]);
+                    audit('parent_link_child', 'parent_account', $parentId, 'Linked students #' . implode(',', $ids));
+                    flash_set('success', implode(', ', $linkedNames) . ' added to your account.');
                     redirect('/parent/index.php');
                 }
 
